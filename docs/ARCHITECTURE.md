@@ -83,8 +83,8 @@ The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once
 | `visitormanagement` | Visit scheduling, registrations, visitors, education, safety, bookings, feedback, events, guides | `VisitScheduled`, `VisitRescheduled`, `VisitCancelled` (events) | ALIX6S |
 | `watersupply` | Water sources, consumption, quality, irrigation, quotas, rainwater, drip maintenance, IoT, weather, outages | none | brecheyn |
 | `energysupply` | Energy components, solar generation, consumption, generator backup, carbon footprint, what-if analysis, alerts | none | Dark1920 |
-| `sitesecurity` | Excluded (section 6) | none | TaniaW777 |
-| `cropstorage` | Excluded, empty (section 6) | none | christelle-dehoumon |
+| `cropstorage` | Storage zones (warehouses, cold rooms), stored batches, stock movements with capacity and FIFO rules, quality checks and losses, sensors and threshold alerts, inventory valuation, scenario analysis | none yet (section 6) | christelle-dehoumon |
+| `sitesecurity` | Physical site access: credentials (site passes) held by people of `staff`, gates, access log, clearance zones, Site Security roles and zone assignments | none | TaniaW777 |
 
 Inside a module the layers are `controller`, `service`, `repository`, `entity` and `dto`, plus `config` for its beans. producttransformation groups the same layers by feature (`batch/controller`, `batch/model`, ...).
 
@@ -123,6 +123,8 @@ flowchart LR
         es[energysupply]
         pl[plants]
         ma[machinery]
+        cs[cropstorage]
+        ss[sitesecurity]
     end
     subgraph shared [Shared referentials]
         farm[farm]
@@ -147,6 +149,9 @@ flowchart LR
     es --> notif
     sm --> notif
     ws --> notif
+    cs --> pl
+    cs --> staff
+    ss --> staff
 ```
 
 | Line | Meaning |
@@ -156,13 +161,13 @@ flowchart LR
 
 The rules are enforced by the ArchUnit test `backend/src/test/java/com/infineonbit/sustainablefarm/architecture/ModuleBoundariesTest.java`, run by every backend test run (locally and in CI):
 
-| Rule | Content | Frozen violations (`backend/src/test/resources/archunit_store`) |
-|---|---|---|
-| Module boundaries | A class of `modules.<x>` depends on `modules.<y>` only through `modules.<y>.api` | none |
-| Core | No class of `core` depends on a class of `modules` | not frozen |
-| Errors | No class outside `core` is a `@ControllerAdvice` or is named `*ExceptionHandler` | `sitesecurity.exception.SiteSecurityExceptionHandler`, kept while the module is excluded |
+| Rule | Content |
+|---|---|
+| Module boundaries | A class of `modules.<x>` depends on `modules.<y>` only through `modules.<y>.api` |
+| Core | No class of `core` depends on a class of `modules` |
+| Errors | No class outside `core` is a `@ControllerAdvice` or is named `*ExceptionHandler` |
 
-A new violation fails the test. A fixed frozen violation also fails it until its line is removed from the store by hand.
+The three rules are strict: no violation is frozen, and any violation fails the test.
 
 ### 2.5 The lot chain
 
@@ -235,10 +240,10 @@ Base paths found in the controllers:
 | `watersupply` | `/api/water-supply` | `/sources`, `/consumption`, `/irrigations`, `/quotas`, `/iot`, `/notifications`, `/dashboard`, `/visitor-events` |
 | `salesmarketing` | `/api/sales-marketing` | `/customers`, `/orders`, `/products`, `/product-batches`, `/demand-forecasts`, `/alerts`, `/shipments` |
 | `visitormanagement` | `/api/visitor-management` | `/visitors`, `/registrations`, `/time-slots`, `/events`, `/staff`, `/dashboard` |
-| `sitesecurity` | `/api/v1/sitesecurity` | Excluded module, unchanged |
+| `sitesecurity` | `/api/site-security` | `/overview`, `/credentials`, `/logs`, `/zones`, `/authorization/current` |
 | `staff` | none | No controller: read through `staff.api` only; visitor guides are served by `/api/visitor-management/staff` |
 | `notification` | none | No controller: each module serves its own alerts (`/api/energy-supply/alerts`, `/api/sales-marketing/alerts`, `/api/water-supply/notifications`) from the shared `alert` table |
-| `cropstorage` | none | Empty module; producttransformation keeps its own stub under `/api/product-transformation/crop-storage` |
+| `cropstorage` | `/api/crop-storage` | `/storage-zones`, `/batches`, `/stock-movements`, `/entries`, `/alerts`, `/quality-checks`, `/loss-records`, `/sensors`, `/sensor-readings`, `/suppliers` |
 
 `POST /api/water-supply/visitor-events` stays for external callers; inside the application, visit announcements come from the visitormanagement events (section 2.4).
 
@@ -310,7 +315,7 @@ The router (`src/app/router.jsx`) discovers the modules with `import.meta.glob('
 
 `RootLayout` mounts the toast provider once for the whole application. The sidebar logo leads back to `/`.
 
-Module base paths in the browser: `/machinery`, `/plants`, `/product-transformation`, `/energy-supply`, `/salesmarketing`, `/visitormanagement`, `/watersupply`. The last three kept their former URL (features frozen). `/sitesecurity` is routed but has no `nav`, so it is neither on the launcher nor in the sidebar.
+Module base paths in the browser: `/crop-storage`, `/energy-supply`, `/machinery`, `/plants`, `/product-transformation`, `/salesmarketing`, `/sitesecurity`, `/visitormanagement`, `/watersupply`. salesmarketing, sitesecurity, visitormanagement and watersupply kept their former URL (features frozen). A module appears on the launcher and in the sidebar as soon as its `routes.jsx` exports a `nav`.
 
 ### 3.3 UI kit, tokens and brand
 
@@ -332,11 +337,11 @@ Module base paths in the browser: `/machinery`, `/plants`, `/product-transformat
 | Loading | English is bundled; German and French are loaded on demand, one chunk per file (`shared/i18n/resources.js`) |
 | Memory | The chosen language is stored in `localStorage` under `sf.lang`; `<html lang>` follows it |
 | Parity | `npm run i18n:check` (`scripts/check-i18n.mjs`): same keys, non-empty strings in the three languages |
-| Hard-coded text | ESLint `i18next/no-literal-string` refuses text in JSX and in `aria-label`, `title`, `alt`, `placeholder`, `label`, on all of `src` except tests and the two excluded modules |
+| Hard-coded text | ESLint `i18next/no-literal-string` refuses text in JSX and in `aria-label`, `title`, `alt`, `placeholder`, `label`, on all of `src` except tests |
 
 ### 3.5 Lazy screens
 
-Module screens are declared with `shared/utils/lazyScreen` (`React.lazy`), one chunk per screen, loaded on first visit. The `Suspense` boundaries are in `RootLayout` and `AppLayout`. sitesecurity is loaded the same way, so its own libraries (framer-motion, tailwind-merge) do not weigh on the startup bundle.
+Module screens are declared with `shared/utils/lazyScreen` (`React.lazy`), one chunk per screen, loaded on first visit. The `Suspense` boundaries are in `RootLayout` and `AppLayout`.
 
 ## 4. Configuration
 
@@ -363,28 +368,21 @@ The full list with defaults is in `.env.example` and [Setup](SETUP.md).
 | Module ownership and layout | `scripts/module-ownership-guard.sh` | Workflow `module-ownership.yml` on every PR |
 
 
-## 6. Excluded modules
+## 6. Integration of crop storage and site security
 
-| Module | State | What is done today |
-|---|---|---|
-| `sitesecurity` | Draft on develop | Code left as is: its own API under `/api/v1/sitesecurity`, its own tables `site_security_*`, its own exception handler (the frozen ArchUnit violation), its own dark tokens block, string ids. Routed at `/sitesecurity` but absent from the launcher and the sidebar; excluded from the i18n lint and the design check |
-| `cropstorage` | No code (`.gitkeep` only; `routes.jsx` exports no route) | Nothing; producttransformation keeps its crop storage stub, called in process |
+Both modules were integrated after v1.0.0: crop storage in #27 (migration `V2__cropstorage_init.sql`), site security in #93 (`V3__sitesecurity_shared_person_and_authorization.sql`). They use the shell, the kit, the three languages and the shared people; crop storage also uses the plants varieties and harvests. Site Security zones are clearance levels and crop storage zones are warehouses: neither is a copy of the `farm` zones.
 
-Integrating one of them later requires, in the same branch:
+The integration audit of 2026-11-29 left work in each module, tracked in one GitHub issue per module:
 
-| Step | Work |
+| Module | Remaining work |
 |---|---|
-| 1 | Entities on `BaseEntity` (`Long` ids), enums stored as strings, typed dates, `Money` for amounts |
-| 2 | Shared referentials instead of local copies: security zones on `farm` zones, users on `staff.person`, alerts on `notification` if any, through the owners' `api` packages and `CrossModuleForeignKey` |
-| 3 | API moved to `/api/site-security/...` (or `/api/crop-storage/...`) with record DTOs, `SiteSecurityExceptionHandler` removed and its line deleted from the ArchUnit store |
-| 4 | A new Flyway migration after the baseline for its tables |
-| 5 | Frontend: one URL per screen, the shell (`nav` with `shell: true`) and the kit, light tokens instead of its own block, framer-motion and tailwind-merge removed, texts in `src/locales/<en,de,fr>/<module>.json` |
-| 6 | Removal of the module from `I18N_EXCLUDED` of `frontend/eslint.config.js` |
+| `cropstorage` | Alerts through `notification` (source `CROPSTORAGE`, migration `V4__notification_cropstorage_source.sql`) instead of its own `crop_storage_alert` table; conversions through `core.money.CurrencyConversion`; a stored batch linked to the producttransformation lot it comes from, and a `cropstorage.api` entry point for producttransformation, whose `/crop-storage` stub still answers 503; indexes on foreign key columns; free-text values as enums |
+| `sitesecurity` | Entities on `BaseEntity` with `Long` ids; statuses, types and dates typed instead of strings; foreign keys between its zones, gates and log; errors through the core handler; leftovers of the former account system removed |
 
 ## 7. Open questions
 
 | Topic | Note |
 |---|---|
-| Authentication | Out of scope; to be built once for the platform on `staff.person` |
+| Authentication | To be built once for the platform on `staff.person`: identity in `core`, roles and permissions declared by each module (next step, ADR to come) |
 | Event persistence | Spring events are not persisted: a listener failing after commit does not replay. Spring Modulith is the candidate ([ADR 0003](adr/0003-communication-entre-modules.md)) |
 | Plural table names | salesmarketing and watersupply keep plural table names; renaming them is possible at the next baseline since the database is disposable |

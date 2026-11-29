@@ -64,8 +64,8 @@ Owners are listed in `.github/module-owners.conf`. A module owner changes only t
 | ALIX6S | `visitormanagement` |
 | brecheyn | `watersupply` |
 | Dark1920 | `energysupply` |
-| TaniaW777 | `sitesecurity` (excluded module) |
-| christelle-dehoumon | `cropstorage` (excluded module) |
+| TaniaW777 | `sitesecurity` |
+| christelle-dehoumon | `cropstorage` |
 
 Rules:
 
