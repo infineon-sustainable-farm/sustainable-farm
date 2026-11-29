@@ -73,3 +73,7 @@ Les règles de design retenues imposent des tokens partout, un seul jeu d'icône
 | Marque | Les tokens de la marque sont dans `frontend/src/index.css` |
 
 La description complète est dans [ARCHITECTURE.md](../ARCHITECTURE.md#3-frontend).
+
+## Mise à jour du 2026-11-29
+
+cropstorage (#27) et sitesecurity (#93) sont intégrés : ils exportent un `nav`, apparaissent dans le lanceur et la barre latérale, et utilisent le kit et les trois langues. La règle ESLint anti-texte-en-dur couvre désormais tout `src` sauf les tests. Le bloc de tokens FenceLine de `index.css`, les polices Montserrat et IBM Plex Mono et la dépendance framer-motion, qui ne servaient qu'à l'ancien sitesecurity, sont supprimés.

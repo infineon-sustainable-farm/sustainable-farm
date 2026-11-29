@@ -109,3 +109,7 @@ La table complète des chemins est dans [ARCHITECTURE.md](../ARCHITECTURE.md#27-
 | Versionner l'API (`/api/v1`) | Rejetée | Un seul client, livré avec le backend ; le versionnement n'apporte rien aujourd'hui |
 | Un gestionnaire d'erreurs par module | Rejetée | C'est l'état qui a produit 5 formats d'erreur |
 | Exposer les entités directement | Rejetée | Couple le contrat d'API au schéma et expose les relations paresseuses |
+
+## Mise à jour du 2026-11-29
+
+cropstorage (`V2__cropstorage_init.sql`) et sitesecurity (`V3__sitesecurity_shared_person_and_authorization.sql`) ont rejoint le schéma par des migrations après la baseline, et leurs API sont sous `/api/crop-storage` et `/api/site-security`. L'exception d'erreurs de sitesecurity n'existe plus : `CoreExceptionHandler` est le seul gestionnaire. Les écarts restants (identifiants `String` et statuts en texte dans sitesecurity, valeurs libres dans cropstorage) sont suivis dans une issue par module (ARCHITECTURE, section 6).
