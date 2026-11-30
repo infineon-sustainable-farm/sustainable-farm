@@ -1,6 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.config;
 
-import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.CredentialUserRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityCredentialRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.GateRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.LogEntryRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.ZoneRepository;
@@ -27,7 +27,7 @@ class SiteSecurityDemoDataProfileTest {
     @Autowired private ApplicationContext context;
     @Autowired private ZoneRepository zones;
     @Autowired private GateRepository gates;
-    @Autowired private CredentialUserRepository credentials;
+    @Autowired private SiteSecurityCredentialRepository credentials;
     @Autowired private LogEntryRepository logs;
     @Autowired private SiteSecurityIdentityProvider identityProvider;
 

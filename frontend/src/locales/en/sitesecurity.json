@@ -156,7 +156,8 @@
         "critical": "Adds the critical zone: dual verification and supervisor alert on entry."
       },
       "validUntil": "Valid until"
-    }
+    },
+    "notYetOnSite": "Not yet on site"
   },
   "map": {
     "label": "Conceptual perimeter diagram",

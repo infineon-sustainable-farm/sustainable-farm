@@ -1,7 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.service;
 
-/** Carries only the id, so that no personal data travels with the event. */
-public record CredentialNotificationEvent(String credentialId, Type type) {
+/** A credential was granted or revoked: its holder is told by email after the commit. */
+public record CredentialNotificationEvent(Long credentialId, Type type) {
 
     public enum Type {
         GRANTED,

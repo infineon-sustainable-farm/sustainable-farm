@@ -1,6 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.config;
 
-import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.AccountValues.Permission;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.Permission;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

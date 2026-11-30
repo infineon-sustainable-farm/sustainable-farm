@@ -69,7 +69,7 @@ public class SiteSecurityDtos {
     @AllArgsConstructor
     @Builder
     public static class UserDto {
-        private String id;
+        private Long id;
         /** The holder in the shared people directory. */
         private Long personId;
         /** The holder's full name, read from the directory; empty if the person is unknown. */
@@ -80,7 +80,8 @@ public class SiteSecurityDtos {
         private String validUntil;
         private String status;
         private String initials;
-        private String lastActive;
+        /** Last passage at a gate, {@code null} before the first one; the screen formats it. */
+        private java.time.Instant lastActiveAt;
         /** The holder's email, read from the directory. Only filled for the admin role. */
         @ToString.Exclude
         private String email;
@@ -120,8 +121,10 @@ public class SiteSecurityDtos {
     @AllArgsConstructor
     @Builder
     public static class LogEntryDto {
-        private String id;
+        private Long id;
         private String ref;
+        /** When the passage happened; {@code date} (yyyy-MM-dd) and {@code time} (HH:mm:ss) are its UTC parts. */
+        private java.time.Instant occurredAt;
         private String time;
         private String date;
         /** The person who passed, empty for an unidentified subject. */

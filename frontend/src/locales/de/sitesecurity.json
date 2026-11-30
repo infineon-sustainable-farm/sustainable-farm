@@ -156,7 +156,8 @@
         "critical": "Zusätzlich die kritische Zone: doppelte Prüfung und Alarm an die Aufsicht beim Betreten."
       },
       "validUntil": "Gültig bis"
-    }
+    },
+    "notYetOnSite": "Noch nicht vor Ort"
   },
   "map": {
     "label": "Konzeptionelles Perimeterdiagramm",

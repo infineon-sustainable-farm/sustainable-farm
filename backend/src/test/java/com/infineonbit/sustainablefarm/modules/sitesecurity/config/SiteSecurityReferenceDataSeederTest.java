@@ -34,7 +34,7 @@ class SiteSecurityReferenceDataSeederTest {
         ArgumentCaptor<List<ZoneEntity>> zones = ArgumentCaptor.forClass(List.class);
         verify(zoneRepository).saveAll(zones.capture());
         assertEquals(List.of("open", "controlled", "restricted", "critical"),
-                zones.getValue().stream().map(ZoneEntity::getId).toList());
+                zones.getValue().stream().map(ZoneEntity::getCode).toList());
     }
 
     @Test

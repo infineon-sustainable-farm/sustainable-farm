@@ -9,10 +9,11 @@ import { useCredentials } from "../hooks/useCredentials";
 import { useSiteSecurityAccess } from "../hooks/useSiteSecurityAccess";
 import { isAdmin } from "../utils/accessRights";
 import { canRevoke, emailStatusKey } from "../utils/credentialForm";
+import { relativeTime } from "../utils/relativeTime";
 import { translateEnum } from "../utils/status";
 
 function AccessControlContent() {
-  const { t } = useTranslation("sitesecurity");
+  const { t, i18n } = useTranslation("sitesecurity");
   const toast = useToast();
   const { authorization } = useSiteSecurityAccess();
   const canManage = isAdmin(authorization);
@@ -73,7 +74,11 @@ function AccessControlContent() {
       header: t("access.columns.validUntil"),
       cell: (u) => (u.validUntil === "Permanent" ? t("access.permanent") : u.validUntil),
     },
-    { key: "lastActive", header: t("access.columns.lastActive") },
+    {
+      key: "lastActive",
+      header: t("access.columns.lastActive"),
+      cell: (u) => relativeTime(u.lastActiveAt, i18n.language) ?? t("access.notYetOnSite"),
+    },
     {
       key: "status",
       header: t("access.columns.status"),

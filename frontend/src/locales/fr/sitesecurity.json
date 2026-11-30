@@ -156,7 +156,8 @@
         "critical": "Ajoute la zone critique : double vérification et alerte au superviseur à l'entrée."
       },
       "validUntil": "Valable jusqu'au"
-    }
+    },
+    "notYetOnSite": "Pas encore venu sur le site"
   },
   "map": {
     "label": "Schéma de principe du périmètre",

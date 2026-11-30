@@ -14,8 +14,6 @@ import org.springframework.stereotype.Component;
 @Profile("dev")
 public class DevelopmentSiteSecurityIdentityProvider implements SiteSecurityIdentityProvider {
 
-    /** The actor recorded in the audit trail for changes made with this identity. */
-    public static final String DEVELOPMENT_ACTOR = "development";
 
     @Override
     public Optional<SiteSecurityIdentity> current() {

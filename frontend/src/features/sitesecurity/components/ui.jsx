@@ -3,7 +3,7 @@ import { ChevronRight, DoorOpen, IdCard, Lock, ShieldAlert } from "lucide-react"
 import { Badge, Card, StatusBadge } from "../../../shared/ui";
 import { LEVEL_ORDER, levelMeta } from "../api/sitesecurityTypes";
 import { statusTone, translateEnum } from "../utils/status";
-import { cn } from "../utils/cn";
+import { cx } from "../../../shared/ui/cx";
 
 /*
  * Site Security visuals with no equivalent in the shared kit (access level badge, verification
@@ -65,7 +65,7 @@ export function FilterButton({ active, onClick, children, count }) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={cn(
+      className={cx(
         "inline-flex items-center gap-2 rounded-pill border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
         active
           ? "border-primary bg-primary text-on-primary"
@@ -74,7 +74,7 @@ export function FilterButton({ active, onClick, children, count }) {
     >
       {children}
       {typeof count === "number" && (
-        <span className={cn("rounded-pill px-1.5 text-xs", active ? "bg-primary-pressed" : "bg-surface-muted")}>{count}</span>
+        <span className={cx("rounded-pill px-1.5 text-xs", active ? "bg-primary-pressed" : "bg-surface-muted")}>{count}</span>
       )}
     </button>
   );
@@ -85,7 +85,7 @@ export function InlineAlert({ tone = "error", children }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn(
+      className={cx(
         "rounded-tile border px-4 py-3 text-sm",
         tone === "error" ? "border-error-fg bg-error-tint text-error-fg" : "border-warning-fg bg-warning-tint text-warning-fg"
       )}
