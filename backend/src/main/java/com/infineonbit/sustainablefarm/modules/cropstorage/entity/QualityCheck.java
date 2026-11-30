@@ -1,6 +1,8 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.entity;
 
 import com.infineonbit.sustainablefarm.core.entity.BaseEntity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -37,7 +39,9 @@ public class QualityCheck extends BaseEntity {
     @Column(precision = 5, scale = 2)
     private BigDecimal moisturePercent;
 
-    private String qualityGrade;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 2)
+    private QualityGrade qualityGrade;
 
     @NotNull
     @Column(nullable = false)

@@ -2,6 +2,8 @@ package com.infineonbit.sustainablefarm.modules.cropstorage.entity;
 
 import com.infineonbit.sustainablefarm.core.entity.BaseEntity;
 import com.infineonbit.sustainablefarm.core.money.Money;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -37,7 +39,9 @@ public class LossRecord extends BaseEntity {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal quantityKg;
 
-    private String cause;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private LossCause cause;
 
     /** Value of the lost stock, in XOF (CFA franc) as entered on the Quality and Loss screen. */
     @Embedded

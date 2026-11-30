@@ -21,4 +21,6 @@ public interface StorageZoneRepository extends JpaRepository<StorageZone, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select z from StorageZone z where z.id = :id")
     Optional<StorageZone> findForUpdateById(@Param("id") Long id);
+
+    Optional<StorageZone> findByZoneCode(String zoneCode);
 }

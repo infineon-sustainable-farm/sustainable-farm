@@ -4,6 +4,7 @@ import { Button, Card, Field, Input, Select } from "../../../shared/ui";
 import PersonSelect from "../../../app/PersonSelect";
 import { localDateTimeValue } from "../utils/dates";
 import FormMessage from "./FormMessage";
+import { QUALITY_GRADES } from "../utils/enums";
 
 function fieldError(errors, name, aliases = []) {
     for (const key of [name, ...aliases]) {
@@ -70,7 +71,14 @@ export default function QualityCheckForm({ batches, isSubmitting, fieldErrors, s
                         />
                     </Field>
                     <Field label={t("quality.form.grade")} error={fieldError(fieldErrors, "qualityGrade")}>
-                        <Input value={values.qualityGrade} onChange={(event) => update("qualityGrade", event.target.value)} />
+                        <Select value={values.qualityGrade} onChange={(event) => update("qualityGrade", event.target.value)}>
+                            <option value="">{t("form.choose")}</option>
+                            {QUALITY_GRADES.map((grade) => (
+                                <option key={grade} value={grade}>
+                                    {grade}
+                                </option>
+                            ))}
+                        </Select>
                     </Field>
                     <Field label={t("quality.form.result")} required error={fieldError(fieldErrors, "passed")}>
                         <Select value={values.passed} onChange={(event) => update("passed", event.target.value)} required>

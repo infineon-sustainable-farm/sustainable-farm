@@ -15,6 +15,7 @@ import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.CropStorageBatchRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.StockMovementRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.StorageZoneRepository;
+import com.infineonbit.sustainablefarm.core.money.CurrencyConversion;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.RepeatedTest;
@@ -83,6 +84,7 @@ class CropStorageCapacityConcurrencyJpaTest {
     @Autowired private StockMovementRepository movements;
     // Plants and staff are other modules: their lookups are mocked here.
     @MockitoBean private SharedReferences sharedReferences;
+    @MockitoBean private CurrencyConversion currencyConversion;
 
     @AfterEach
     void clear() {

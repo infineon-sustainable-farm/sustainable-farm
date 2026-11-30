@@ -4,7 +4,8 @@ import com.infineonbit.sustainablefarm.modules.staff.api.PersonDirectory;
 import com.infineonbit.sustainablefarm.modules.plants.api.VarietyCatalog;
 import com.infineonbit.sustainablefarm.modules.cropstorage.service.CropStorageMapper;
 import com.infineonbit.sustainablefarm.core.exception.CoreExceptionHandler;
-import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Alert;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.AlertCreateRequest;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropStorageBatch;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.LossRecord;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityCheck;
@@ -22,6 +23,7 @@ import com.infineonbit.sustainablefarm.modules.cropstorage.service.SensorService
 import com.infineonbit.sustainablefarm.modules.cropstorage.service.StockMovementService;
 import com.infineonbit.sustainablefarm.modules.cropstorage.service.StorageZoneService;
 import com.infineonbit.sustainablefarm.modules.cropstorage.service.SupplierService;
+import com.infineonbit.sustainablefarm.modules.plants.api.HarvestLookup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -91,16 +93,19 @@ class CropStorageCreateControllerTest {
     @MockitoBean
     private PersonDirectory personDirectory;
 
+    @MockitoBean
+    private HarvestLookup harvestLookup;
+
     @Test
     void createAlertIgnoresEntityAndNestedServerFields() throws Exception {
-        when(alertService.create(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(alertService.create(any())).thenReturn(new CropStorageResponses.AlertResponse(
+                1L, "DAMAGE", "HIGH", "Observed", "ACTIVE", null, null, null, null));
 
         mockMvc.perform(post("/api/crop-storage/alerts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"id":91,"createdAt":"2000-01-01T00:00:00","type":"DAMAGE",
                                  "severity":"HIGH","message":"Observed","status":"ACTIVE",
-                                 "correctiveAction":"Inspect",
                                  "sensor":{"id":5,"sensorCode":"overposted"},
                                  "storageZone":{"id":6,"zoneCode":"overposted","capacityKg":999},
                                  "batch":{"id":7,"batchCode":"overposted","version":44}}
@@ -108,17 +113,14 @@ class CropStorageCreateControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("DAMAGE"));
 
-        var captor = org.mockito.ArgumentCaptor.forClass(Alert.class);
+        var captor = org.mockito.ArgumentCaptor.forClass(AlertCreateRequest.class);
         verify(alertService).create(captor.capture());
-        Alert saved = captor.getValue();
-        assertNull(saved.getId());
-        assertNull(saved.getCreatedAt());
-        assertEquals(5L, saved.getSensor().getId());
-        assertNull(saved.getSensor().getSensorCode());
-        assertEquals(6L, saved.getStorageZone().getId());
-        assertNull(saved.getStorageZone().getZoneCode());
-        assertEquals(7L, saved.getBatch().getId());
-        assertNull(saved.getBatch().getBatchCode());
+        AlertCreateRequest saved = captor.getValue();
+        // Only the reference ids reach the service; the overposted fields are not even read.
+        assertEquals(5L, saved.sensor().id());
+        assertEquals(6L, saved.storageZone().id());
+        assertEquals(7L, saved.batch().id());
+        assertEquals("DAMAGE", saved.type());
     }
 
     @Test
@@ -160,7 +162,7 @@ class CropStorageCreateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"id":91,"batch":{"id":7,"batchCode":"overposted","version":44},
-                                 "quantityKg":2,"cause":"Damage","recordedAt":"2026-10-30T10:00:00"}
+                                 "quantityKg":2,"cause":"PHYSICAL_DAMAGE","recordedAt":"2026-10-30T10:00:00"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.quantityKg").value(2));

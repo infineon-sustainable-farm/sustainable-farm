@@ -54,7 +54,9 @@ public class CropStorageBatch extends BaseEntity {
     @Column(length = 20)
     private ProductStage productStage;
 
-    private String origin;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private BatchOrigin origin;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
@@ -69,6 +71,14 @@ public class CropStorageBatch extends BaseEntity {
     /** Optional Plants harvest (plants.api.HarvestLookup); null when the batch does not come from Plants. */
     @Column(name = "harvest_id")
     private Long harvestId;
+
+    /** Product Transformation processing batch the goods come from (cross-module foreign key), or null. */
+    @Column(name = "processing_batch_id")
+    private Long processingBatchId;
+
+    /** Product Transformation packaging record (packaged lot) the goods come from (cross-module foreign key), or null. */
+    @Column(name = "packaging_record_id")
+    private Long packagingRecordId;
 
     private LocalDate processingDate;
 
@@ -90,7 +100,9 @@ public class CropStorageBatch extends BaseEntity {
     @Column(precision = 5, scale = 2)
     private BigDecimal moisturePercent;
 
-    private String qualityGrade;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 2)
+    private QualityGrade qualityGrade;
 
     @NotNull
     @Enumerated(EnumType.STRING)

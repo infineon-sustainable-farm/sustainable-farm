@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,4 +49,7 @@ public interface CropStorageBatchRepository extends JpaRepository<CropStorageBat
     // API-005 read: the storage entry of one Product Transformation batch id
     @EntityGraph(attributePaths = {"supplier", "storageZone"})
     Optional<CropStorageBatch> findByBatchCode(String batchCode);
+
+    @EntityGraph(attributePaths = {"supplier", "storageZone"})
+    List<CropStorageBatch> findByIdIn(Collection<Long> ids);
 }

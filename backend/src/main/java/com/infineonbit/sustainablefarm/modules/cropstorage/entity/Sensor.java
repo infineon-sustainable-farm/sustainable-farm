@@ -27,7 +27,9 @@ public class Sensor extends BaseEntity {
     @Column(nullable = false, unique = true)
     private String sensorCode;
 
-    private String sensorType;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private SensorType sensorType;
 
     private String name;
 

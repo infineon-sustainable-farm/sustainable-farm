@@ -3,6 +3,10 @@ package com.infineonbit.sustainablefarm.modules.cropstorage.service;
 import com.infineonbit.sustainablefarm.core.exception.BusinessRuleException;
 import com.infineonbit.sustainablefarm.core.exception.ConflictException;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
+import com.infineonbit.sustainablefarm.core.money.CurrencyCode;
+import com.infineonbit.sustainablefarm.core.money.CurrencyConversion;
+import com.infineonbit.sustainablefarm.core.money.ExchangeRateNotFoundException;
+import com.infineonbit.sustainablefarm.core.money.Money;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.ValuationSummary;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropStorageBatch;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
@@ -16,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,12 +33,6 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class CropStorageBatchService {
 
-    /** Fixed CFA franc peg: 1 EUR = 655.957 XOF. */
-    private static final BigDecimal XOF_PER_EUR = new BigDecimal("655.957");
-
-    /** HYPOTHESIS: indicative USD rate, to be confirmed with finance. */
-    private static final BigDecimal XOF_PER_USD = new BigDecimal("600");
-
     /** HYPOTHESIS: bulk density of packaged dried mango, kg per m3. */
     private static final BigDecimal KG_PER_M3 = new BigDecimal("700");
 
@@ -44,6 +43,7 @@ public class CropStorageBatchService {
     private final SupplierRepository supplierRepository;
     private final StorageZoneRepository storageZoneRepository;
     private final SharedReferences sharedReferences;
+    private final CurrencyConversion currencyConversion;
 
     /**
      * Saves a new batch exactly as received; the batch code follows the team
@@ -140,8 +140,9 @@ public class CropStorageBatchService {
     /**
      * Multi-unit valuation for international reporting. Only kg and FCFA are
      * stored in the database; the other units are derived here:
-     * tonne = kg/1000, lb = kg/0.453592, m3 = kg/700 (HYPOTHESIS density),
-     * EUR = FCFA/655.957 (fixed peg), USD = FCFA/600 (HYPOTHESIS rate).
+     * tonne = kg/1000, lb = kg/0.453592, m3 = kg/700 (HYPOTHESIS density).
+     * EUR and USD come from the platform exchange rates ({@link CurrencyConversion}, rates of
+     * the Plants module); a currency without a recorded rate is {@code null}.
      * The value of one batch is its current quantity multiplied by its
      * value per kg; batches without a value contribute zero.
      *
@@ -163,8 +164,17 @@ public class CropStorageBatchService {
                 totalKg.divide(KG_PER_LB, 3, RoundingMode.HALF_UP),
                 totalKg.divide(KG_PER_M3, 3, RoundingMode.HALF_UP),
                 totalValueFcfa,
-                totalValueFcfa.divide(XOF_PER_EUR, 2, RoundingMode.HALF_UP),
-                totalValueFcfa.divide(XOF_PER_USD, 2, RoundingMode.HALF_UP));
+                convert(totalValueFcfa, CurrencyCode.EUR),
+                convert(totalValueFcfa, CurrencyCode.USD));
+    }
+
+    /** The XOF value in another currency at today's rate, or {@code null} when no rate is recorded. */
+    private BigDecimal convert(BigDecimal valueXof, CurrencyCode target) {
+        try {
+            return currencyConversion.convert(Money.of(valueXof, CurrencyCode.XOF), target, LocalDate.now()).amount();
+        } catch (ExchangeRateNotFoundException noRate) {
+            return null;
+        }
     }
 
     /**

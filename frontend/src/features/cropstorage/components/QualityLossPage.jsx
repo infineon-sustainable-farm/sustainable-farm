@@ -9,6 +9,7 @@ import { fieldErrorsOf, submitErrorOf } from "../utils/mutationErrors";
 import LossRecordForm from "./LossRecordForm";
 import QualityCheckForm from "./QualityCheckForm";
 import QueryState from "./QueryState";
+import { GROUP, enumLabel } from "../utils/enums";
 
 function batchCode(record) {
     return record.batch?.batchCode ?? EMPTY;
@@ -60,7 +61,7 @@ export default function QualityLossPage() {
         { key: "batch", header: t("losses.columns.batch"), cell: batchCode },
         { key: "recordedAt", header: t("losses.columns.recordedAt"), cell: (l) => formatDateTime(l.recordedAt) },
         { key: "quantityKg", header: t("losses.columns.quantity"), align: "right", cell: (l) => formatQuantity(l.quantityKg ?? 0) },
-        { key: "cause", header: t("losses.columns.cause"), cell: (l) => l.cause ?? EMPTY },
+        { key: "cause", header: t("losses.columns.cause"), cell: (l) => enumLabel(t, GROUP.lossCause, l.cause) },
         { key: "valueFcfa", header: t("losses.columns.value"), align: "right", cell: (l) => formatMoney(l.valueFcfa) },
     ];
 

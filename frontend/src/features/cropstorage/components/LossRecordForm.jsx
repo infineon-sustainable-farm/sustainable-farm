@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button, Card, Field, Input, Select } from "../../../shared/ui";
 import { localDateTimeValue } from "../utils/dates";
 import FormMessage from "./FormMessage";
+import { GROUP, LOSS_CAUSES, enumOptions } from "../utils/enums";
 
 function fieldError(errors, name, aliases = []) {
     for (const key of [name, ...aliases]) {
@@ -68,7 +69,14 @@ export default function LossRecordForm({ batches, isSubmitting, fieldErrors, sub
                         />
                     </Field>
                     <Field label={t("losses.form.cause")} error={fieldError(fieldErrors, "cause")} className="sm:col-span-2">
-                        <Input value={values.cause} onChange={(event) => update("cause", event.target.value)} />
+                        <Select value={values.cause} onChange={(event) => update("cause", event.target.value)}>
+                            <option value="">{t("form.choose")}</option>
+                            {enumOptions(t, GROUP.lossCause, LOSS_CAUSES).map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </Select>
                     </Field>
                 </div>
                 <FormMessage error={submitError} success={success ? t("losses.form.success") : null} />
