@@ -1,14 +1,11 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.service;
 
-import com.infineonbit.sustainablefarm.modules.sitesecurity.config.DevelopmentSiteSecurityIdentityProvider;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityIdentity;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityIdentityProvider;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityPrincipal;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityRole;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityOperatorEntity;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityOperatorRepository;
 import java.util.Optional;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,11 +29,9 @@ public class SiteSecurityAuthorizationService {
 
     Optional<SiteSecurityPrincipal> resolve(SiteSecurityIdentity identity) {
         if (identity.development()) {
-            return Optional.of(new SiteSecurityPrincipal(DevelopmentSiteSecurityIdentityProvider.DEVELOPMENT_ACTOR,
-                    SiteSecurityRole.ADMIN, Set.of(), Set.of()));
+            return Optional.of(SiteSecurityPrincipal.development());
         }
         return operatorRepository.findByPersonId(identity.personId())
-                .filter(SiteSecurityOperatorEntity::isAuthorizationActive)
                 .map(SiteSecurityOperatorEntity::toPrincipal);
     }
 }

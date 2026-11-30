@@ -83,7 +83,7 @@ The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once
 | `visitormanagement` | Visit scheduling, registrations, visitors, education, safety, bookings, feedback, events, guides | `VisitScheduled`, `VisitRescheduled`, `VisitCancelled` (events) | ALIX6S |
 | `watersupply` | Water sources, consumption, quality, irrigation, quotas, rainwater, drip maintenance, IoT, weather, outages | none | brecheyn |
 | `energysupply` | Energy components, solar generation, consumption, generator backup, carbon footprint, what-if analysis, alerts | none | Dark1920 |
-| `cropstorage` | Storage zones (warehouses, cold rooms), stored batches, stock movements with capacity and FIFO rules, quality checks and losses, sensors and threshold alerts, inventory valuation, scenario analysis | none yet (section 6) | christelle-dehoumon |
+| `cropstorage` | Storage zones (warehouses, cold rooms), stored batches, stock movements with capacity and FIFO rules, quality checks and losses, sensors and threshold alerts, inventory valuation, scenario analysis | `StorageEntryPort`, `StorageEntry`, `StoredEntry` | christelle-dehoumon |
 | `sitesecurity` | Physical site access: credentials (site passes) held by people of `staff`, gates, access log, clearance zones, Site Security roles and zone assignments | none | TaniaW777 |
 
 Inside a module the layers are `controller`, `service`, `repository`, `entity` and `dto`, plus `config` for its beans. producttransformation groups the same layers by feature (`batch/controller`, `batch/model`, ...).
@@ -372,12 +372,12 @@ The full list with defaults is in `.env.example` and [Setup](SETUP.md).
 
 Both modules were integrated after v1.0.0: crop storage in #27 (migration `V2__cropstorage_init.sql`), site security in #93 (`V3__sitesecurity_shared_person_and_authorization.sql`). They use the shell, the kit, the three languages and the shared people; crop storage also uses the plants varieties and harvests. Site Security zones are clearance levels and crop storage zones are warehouses: neither is a copy of the `farm` zones.
 
-The integration audit of 2026-11-29 left work in each module, tracked in one GitHub issue per module:
+The integration audit of 2026-11-29 left work in each module; the admin fixed it (#108, #109):
 
-| Module | Remaining work |
+| Module | Done |
 |---|---|
-| `cropstorage` | Alerts through `notification` (source `CROPSTORAGE`, migration `V4__notification_cropstorage_source.sql`) instead of its own `crop_storage_alert` table; conversions through `core.money.CurrencyConversion`; a stored batch linked to the producttransformation lot it comes from, and a `cropstorage.api` entry point for producttransformation, whose `/crop-storage` stub still answers 503; indexes on foreign key columns; free-text values as enums |
-| `sitesecurity` | Entities on `BaseEntity` with `Long` ids; statuses, types and dates typed instead of strings; foreign keys between its zones, gates and log; errors through the core handler; leftovers of the former account system removed |
+| `cropstorage` | Alerts in the shared `notification` table (source `CROPSTORAGE`), conversions through `core.money.CurrencyConversion`, a stored batch linked to the producttransformation batch and packaged lot it comes from, `cropstorage.api.StorageEntryPort` called in process by producttransformation, indexes on foreign key columns, fixed lists instead of free text (`V5__cropstorage_integration_followup.sql`) |
+| `sitesecurity` | Tables rebuilt on `BaseEntity` with `Long` ids, enums and typed dates, foreign keys between zones, gates, credentials, log entries and operators, errors through the core handler, the former account system and gate token removed (`V6__sitesecurity_integration_followup.sql`). Zones and gates keep a unique `code`, which the API uses; a credential (site pass) is only given to a person of the Staff directory |
 
 ## 7. Open questions
 

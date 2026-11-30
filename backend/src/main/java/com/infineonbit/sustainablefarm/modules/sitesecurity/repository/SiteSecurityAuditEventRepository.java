@@ -1,12 +1,13 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.repository;
 
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityAuditEventEntity;
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-@Repository
-public interface SiteSecurityAuditEventRepository extends JpaRepository<SiteSecurityAuditEventEntity, String> {
+import java.util.List;
 
-    List<SiteSecurityAuditEventEntity> findByTargetIdOrderByOccurredAtAsc(String targetId);
+@Repository
+public interface SiteSecurityAuditEventRepository extends JpaRepository<SiteSecurityAuditEventEntity, Long> {
+
+    List<SiteSecurityAuditEventEntity> findByCredentialIdOrderByOccurredAtAsc(Long credentialId);
 }

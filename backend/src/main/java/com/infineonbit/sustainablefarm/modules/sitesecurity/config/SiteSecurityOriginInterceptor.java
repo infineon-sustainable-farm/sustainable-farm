@@ -2,7 +2,6 @@ package com.infineonbit.sustainablefarm.modules.sitesecurity.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,13 +12,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.cors.CorsUtils;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
  * A guard against cross-site requests: every write must come from one of the
  * frontend origins listed in APP_CORS_ORIGINS. Browsers always send Origin on
- * such requests. The gate scanner is not a browser, so a request with a Bearer
- * token is left to the access check.
+ * such requests.
  */
 @Component
 public class SiteSecurityOriginInterceptor implements HandlerInterceptor {
@@ -38,9 +37,8 @@ public class SiteSecurityOriginInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
-            throws IOException {
-        if (READ_METHODS.contains(request.getMethod()) || CorsUtils.isPreFlightRequest(request)
-                || isBearer(request.getHeader(HttpHeaders.AUTHORIZATION))) {
+{
+        if (READ_METHODS.contains(request.getMethod()) || CorsUtils.isPreFlightRequest(request)) {
             return true;
         }
         String origin = request.getHeader(HttpHeaders.ORIGIN);
@@ -49,12 +47,7 @@ public class SiteSecurityOriginInterceptor implements HandlerInterceptor {
         }
         log.warn("Site Security write refused (origin not allowed): {} {}",
                 request.getMethod(), request.getRequestURI());
-        SiteSecurityAccessInterceptor.writeError(response, HttpStatus.FORBIDDEN,
-                "This request must come from the Site Security app.");
-        return false;
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This request must come from the Site Security app.");
     }
 
-    private static boolean isBearer(String authorization) {
-        return authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7);
-    }
 }

@@ -4,7 +4,7 @@ import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityA
 import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityPrincipal;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.config.UserPermission;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.*;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.AccountValues.Permission;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.Permission;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.service.LogFilter;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.service.SiteSecurityService;
 import jakarta.validation.Valid;
@@ -54,7 +54,7 @@ public class SiteSecurityController {
     }
 
     @PostMapping("/credentials/{id}/revoke")
-    public ResponseEntity<UserDto> revokeCredential(@PathVariable String id,
+    public ResponseEntity<UserDto> revokeCredential(@PathVariable Long id,
             @RequestAttribute(SiteSecurityAccessInterceptor.PRINCIPAL_ATTRIBUTE) SiteSecurityPrincipal caller) {
         return ResponseEntity.ok(siteSecurityService.revokeCredential(id, caller));
     }

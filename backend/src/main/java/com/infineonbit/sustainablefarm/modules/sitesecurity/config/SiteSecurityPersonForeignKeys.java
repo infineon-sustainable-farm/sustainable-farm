@@ -7,7 +7,8 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Foreign keys from Site Security to the people referential of the staff module (ADR 0004),
- * created by {@code V2__sitesecurity_shared_person_and_authorization.sql} and checked at startup
+ * created by {@code V3__sitesecurity_shared_person_and_authorization.sql} and rebuilt by
+ * {@code V6__sitesecurity_integration_followup.sql}, and checked at startup
  * by {@code core.schema.CrossModuleForeignKeyInstaller}: a person who holds a Site Security role,
  * a credential or a logged passage cannot be deleted.
  */
@@ -21,7 +22,7 @@ public class SiteSecurityPersonForeignKeys {
 
     @Bean
     CrossModuleForeignKey siteSecurityCredentialPersonForeignKey() {
-        return toPerson("fk_site_security_users_person", "site_security_users");
+        return toPerson("fk_site_security_credentials_person", "site_security_credentials");
     }
 
     @Bean

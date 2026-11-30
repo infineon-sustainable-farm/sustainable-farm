@@ -1,12 +1,15 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.config;
 
-import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialUserEntity;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityCredential;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.ZoneEntity;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.LogEntryEntity;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.CredentialUserRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityCredentialRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.ZoneRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.GateRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.LogEntryRepository;
 import com.infineonbit.sustainablefarm.modules.staff.api.InMemoryPersonDirectory;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,10 +29,13 @@ import static org.mockito.Mockito.when;
 class SiteSecurityDevDataSeederTest {
 
     @Mock
+    private ZoneRepository zoneRepository;
+
+    @Mock
     private GateRepository gateRepository;
 
     @Mock
-    private CredentialUserRepository userRepository;
+    private SiteSecurityCredentialRepository userRepository;
 
     @Mock
     private LogEntryRepository logRepository;
@@ -40,7 +46,10 @@ class SiteSecurityDevDataSeederTest {
     @BeforeEach
     void setUp() {
         people = new InMemoryPersonDirectory();
-        seeder = new SiteSecurityDevDataSeeder(gateRepository, userRepository, logRepository, people);
+        seeder = new SiteSecurityDevDataSeeder(zoneRepository, gateRepository, userRepository, logRepository, people);
+        // The zones are reference data, loaded before this seeder.
+        when(zoneRepository.findAll()).thenReturn(Stream.of("open", "controlled", "restricted", "critical")
+                .map(code -> new ZoneEntity(code, code, null, null, null, List.of())).toList());
     }
 
     @Test
@@ -68,10 +77,10 @@ class SiteSecurityDevDataSeederTest {
 
         seeder.seed();
 
-        ArgumentCaptor<List<CredentialUserEntity>> credentials = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<SiteSecurityCredential>> credentials = ArgumentCaptor.forClass(List.class);
         verify(userRepository).saveAll(credentials.capture());
         assertEquals(List.of(first, second),
-                credentials.getValue().stream().map(CredentialUserEntity::getPersonId).toList());
+                credentials.getValue().stream().map(SiteSecurityCredential::getPersonId).toList());
 
         ArgumentCaptor<List<LogEntryEntity>> logs = ArgumentCaptor.forClass(List.class);
         verify(logRepository).saveAll(logs.capture());

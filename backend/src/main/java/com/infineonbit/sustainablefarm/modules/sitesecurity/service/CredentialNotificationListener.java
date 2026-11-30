@@ -2,10 +2,9 @@ package com.infineonbit.sustainablefarm.modules.sitesecurity.service;
 
 import com.infineonbit.sustainablefarm.core.notification.NotificationService;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialNotificationStatus;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialUserEntity;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.ZoneEntity;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.CredentialUserRepository;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.ZoneRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialStatus;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityCredential;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityCredentialRepository;
 import com.infineonbit.sustainablefarm.modules.staff.api.PersonDirectory;
 import com.infineonbit.sustainablefarm.modules.staff.api.PersonDto;
 import lombok.RequiredArgsConstructor;
@@ -27,17 +26,15 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class CredentialNotificationListener {
 
     private static final Logger log = LoggerFactory.getLogger(CredentialNotificationListener.class);
-    private static final String REVOKED_STATUS = "Revoked";
 
-    private final CredentialUserRepository credentialRepository;
-    private final ZoneRepository zoneRepository;
+    private final SiteSecurityCredentialRepository credentialRepository;
     private final PersonDirectory personDirectory;
     private final NotificationService notificationService;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onCredentialNotification(CredentialNotificationEvent event) {
-        CredentialUserEntity credential = credentialRepository.findById(event.credentialId()).orElse(null);
+        SiteSecurityCredential credential = credentialRepository.findById(event.credentialId()).orElse(null);
         if (credential == null) {
             return;
         }
@@ -46,26 +43,23 @@ public class CredentialNotificationListener {
             return;
         }
         boolean isGrant = event.type() == CredentialNotificationEvent.Type.GRANTED;
-        if (isGrant && REVOKED_STATUS.equals(credential.getStatus())) {
+        if (isGrant && credential.getStatus() == CredentialStatus.REVOKED) {
             return;
         }
 
         CredentialNotificationStatus result = send(event, credential, person);
         if (isGrant) {
-            credentialRepository.updateGrantNotificationStatus(credential.getId(), result);
+            credentialRepository.updateGrantNotificationStatus(credential.getId(), result, CredentialStatus.REVOKED);
         } else {
             credentialRepository.updateNotificationStatus(credential.getId(), result);
         }
     }
 
-    private CredentialNotificationStatus send(CredentialNotificationEvent event, CredentialUserEntity credential,
+    private CredentialNotificationStatus send(CredentialNotificationEvent event, SiteSecurityCredential credential,
             PersonDto person) {
         try {
-            String zoneName = zoneRepository.findById(credential.getLevel())
-                    .map(ZoneEntity::getName)
-                    .orElse(credential.getLevel());
             CredentialEmailBuilder.MailContent mail =
-                    CredentialEmailBuilder.build(event.type(), credential, person.fullName(), zoneName);
+                    CredentialEmailBuilder.build(event.type(), credential, person.fullName());
             if (notificationService.send(person.email(), mail.subject(), mail.html())) {
                 return CredentialNotificationStatus.SENT;
             }
