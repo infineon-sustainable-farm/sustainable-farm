@@ -34,7 +34,7 @@ public class CredentialNotificationListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onCredentialNotification(CredentialNotificationEvent event) {
-        SiteSecurityCredential credential = credentialRepository.findById(event.credentialId()).orElse(null);
+        SiteSecurityCredential credential = credentialRepository.findWithZoneById(event.credentialId()).orElse(null);
         if (credential == null) {
             return;
         }

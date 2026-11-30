@@ -41,7 +41,7 @@ public class SiteSecurityCredential extends BaseEntity {
     private HolderType type;
 
     /** Highest clearance zone of the pass; it also covers the zones below. */
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "zone_id", nullable = false)
     private ZoneEntity zone;
 

@@ -38,7 +38,7 @@ public class LogEntryEntity extends BaseEntity {
     @Column(nullable = false, length = 16)
     private HolderType type;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "zone_id", nullable = false)
     private ZoneEntity zone;
 
@@ -50,7 +50,7 @@ public class LogEntryEntity extends BaseEntity {
     @Column(nullable = false, length = 16)
     private AccessOutcome status;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "gate_id")
     private GateEntity gate;
 

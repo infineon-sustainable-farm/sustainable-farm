@@ -30,7 +30,7 @@ public class GateEntity extends BaseEntity {
     @Column(name = "short_name", nullable = false, length = 50)
     private String shortName;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "zone_id", nullable = false)
     private ZoneEntity zone;
 
