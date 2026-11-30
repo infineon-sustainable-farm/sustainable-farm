@@ -10,6 +10,8 @@ export const GROUP = Object.freeze({
     alertStatus: "alertStatus",
     alertType: "alertType",
     severity: "severity",
+    origin: "origin",
+    lossCause: "lossCause",
 });
 
 export const BATCH_STATUSES = ["STORED", "DISPATCHED"];
@@ -18,6 +20,9 @@ export const PRODUCT_TYPES = ["FRESH_MANGO", "DRIED_MANGO"];
 export const PRODUCT_STAGES = ["FRESH", "DRIED", "PACKAGED", "WASTE", "RETURNED"];
 export const MOVEMENT_TYPES = ["IN", "OUT", "TRANSFER"];
 export const ALERT_STATUSES = ["ACTIVE", "ACKNOWLEDGED", "RESOLVED"];
+export const ORIGINS = ["FARM", "SUPPLIER"];
+export const QUALITY_GRADES = ["A", "B", "C"];
+export const LOSS_CAUSES = ["OVERRIPE", "MOULD_OR_MOISTURE", "PHYSICAL_DAMAGE", "OTHER"];
 
 /** Translated label of an enum value; unknown values are shown as received. */
 export function enumLabel(t, group, value) {

@@ -1,6 +1,11 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.service;
 
 import com.infineonbit.sustainablefarm.core.exception.ConflictException;
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityGrade;
+import com.infineonbit.sustainablefarm.modules.cropstorage.api.StoredEntry;
+import com.infineonbit.sustainablefarm.modules.cropstorage.api.StorageEntryPort;
+import com.infineonbit.sustainablefarm.modules.cropstorage.api.StorageEntry;
+import com.infineonbit.sustainablefarm.core.exception.BadRequestException;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.StorageEntryRequest;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.StorageEntryResponse;
@@ -47,7 +52,7 @@ import java.util.Objects;
  */
 @Service
 @RequiredArgsConstructor
-public class StorageEntryService {
+public class StorageEntryService implements StorageEntryPort {
 
     static final BatchStatus ENTRY_STATUS = BatchStatus.STORED;
 
@@ -56,36 +61,91 @@ public class StorageEntryService {
     private final StockMovementRepository stockMovementRepository;
     private final SharedReferences sharedReferences;
 
+    /** API-005 over HTTP: the same entry as {@link #store(StorageEntry)}, with the HTTP answer. */
     @Transactional
     public StorageEntryResponse registerEntry(StorageEntryRequest request) {
-        if (batchRepository.existsByBatchCode(request.batchId())) {
-            throw new ConflictException("Storage entry already registered for batch_id " + request.batchId());
-        }
-        // Validated upstream as digits only; it must also be a known Plants harvest (400).
         Long harvestId = request.harvestId() == null ? null : Long.valueOf(request.harvestId());
+        Entry entry = register(new StorageEntry(
+                request.batchId(),
+                request.packagingId(),
+                request.driedQuantityKg(),
+                // The calendar date of packaging in UTC, not in the sender's offset.
+                request.packagingDate().withOffsetSameInstant(ZoneOffset.UTC).toLocalDate(),
+                request.targetStorageLocationId(),
+                request.productGrade(),
+                harvestId,
+                request.varietyId()));
+        return new StorageEntryResponse(
+                String.valueOf(entry.batch().getId()),
+                String.valueOf(entry.zone().getId()),
+                toUtc(entry.batch().getCreatedAt()),
+                entry.availableAfterKg(),
+                entry.batch().getStatus().name());
+    }
+
+    @Override
+    @Transactional
+    public StoredEntry store(StorageEntry storageEntry) {
+        Entry entry = register(storageEntry);
+        return new StoredEntry(entry.batch().getId(), entry.batch().getBatchCode(), entry.zone().getId(),
+                entry.zone().getZoneCode(), entry.availableAfterKg());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasRoom(String targetZone, BigDecimal quantityKg) {
+        if (targetZone == null || targetZone.isBlank()) {
+            return storageZoneRepository.findAll().stream()
+                    .anyMatch(z -> remainingCapacity(z).compareTo(quantityKg) >= 0);
+        }
+        StorageZone zone = storageZoneRepository.findById(zoneIdOf(targetZone))
+                .orElseThrow(() -> new ResourceNotFoundException("Storage location not found with id " + targetZone));
+        return remainingCapacity(zone).compareTo(quantityKg) >= 0;
+    }
+
+    /** The stored batch, its zone and the room left in the zone after the entry. */
+    private record Entry(CropStorageBatch batch, StorageZone zone, BigDecimal availableAfterKg) {
+    }
+
+    private Entry register(StorageEntry request) {
+        if (request.batchCode() == null || request.batchCode().isBlank()) {
+            throw new BadRequestException("A batch code is required");
+        }
+        if (request.driedQuantityKg() == null || request.driedQuantityKg().signum() <= 0) {
+            throw new BadRequestException("The dried quantity must be positive");
+        }
+        if (batchRepository.existsByBatchCode(request.batchCode())) {
+            throw new ConflictException("Storage entry already registered for batch_id " + request.batchCode());
+        }
+        // A harvest must be a known Plants harvest, a variety a known catalogue variety (400).
+        Long harvestId = request.harvestId();
         sharedReferences.requireHarvest(harvestId);
+        String varietyKey = sharedReferences.varietyKeyOf(request.variety());
         BigDecimal quantity = request.driedQuantityKg();
-        StorageZone zone = lockZoneWithRoom(request, quantity);
+        StorageZone zone = lockZoneWithRoom(request.targetZone(), quantity);
         BigDecimal remainingBefore = remainingCapacity(zone);
 
         CropStorageBatch batch = new CropStorageBatch();
-        batch.setBatchCode(request.batchId());
+        batch.setBatchCode(request.batchCode());
         batch.setProductType(CropProductType.DRIED_MANGO);
         batch.setProductStage(ProductStage.PACKAGED);
-        batch.setQualityGrade(request.productGrade());
+        batch.setQualityGrade(QualityGrade.fromCode(request.productGrade()));
         batch.setStatus(ENTRY_STATUS);
         batch.setStorageZone(zone);
         batch.setInitialQuantityKg(quantity);
-        // The calendar date of packaging in UTC, not in the sender's offset.
-        batch.setPackagingDate(request.packagingDate().withOffsetSameInstant(ZoneOffset.UTC).toLocalDate());
+        batch.setPackagingDate(request.packagingDate());
         batch.setStorageEntryDate(LocalDate.now());
         batch.setHarvestId(harvestId);
+        batch.setVarietyKey(varietyKey);
+        // Links to the Product Transformation lot the goods come from, when PT knows it.
+        batch.setProcessingBatchId(sharedReferences.processingBatchIdOf(request.batchCode()));
+        batch.setPackagingRecordId(sharedReferences.packagedLotIdOf(request.packagedLotCode()));
         CropStorageBatch savedBatch;
         try {
             // Flushed now so that a unique-key refusal surfaces here, inside the transaction.
             savedBatch = batchRepository.saveAndFlush(batch);
         } catch (DataIntegrityViolationException e) {
-            throw new ConflictException("Storage entry already registered for batch_id " + request.batchId());
+            throw new ConflictException("Storage entry already registered for batch_id " + request.batchCode());
         }
 
         StockMovement movement = new StockMovement();
@@ -93,18 +153,14 @@ public class StorageEntryService {
         movement.setQuantityKg(quantity);
         movement.setBatch(savedBatch);
         movement.setToZone(zone);
-        movement.setReason("Product Transformation storage entry, packaging " + request.packagingId());
+        movement.setReason(request.packagedLotCode() == null
+                ? "Product Transformation storage entry"
+                : "Product Transformation storage entry, packaging " + request.packagedLotCode());
         movement.setMovedAt(savedBatch.getCreatedAt() != null
                 ? LocalDateTime.ofInstant(savedBatch.getCreatedAt(), ZoneId.systemDefault())
                 : LocalDateTime.now());
         stockMovementRepository.save(movement);
-
-        return new StorageEntryResponse(
-                String.valueOf(savedBatch.getId()),
-                String.valueOf(zone.getId()),
-                toUtc(savedBatch.getCreatedAt()),
-                remainingBefore.subtract(quantity),
-                savedBatch.getStatus().name());
+        return new Entry(savedBatch, zone, remainingBefore.subtract(quantity));
     }
 
     /**
@@ -143,11 +199,10 @@ public class StorageEntryService {
      * left (HYPOTHESIS until the assignment rule is agreed with Product
      * Transformation). The chosen zone is locked, then its room is checked again.
      */
-    private StorageZone lockZoneWithRoom(StorageEntryRequest request, BigDecimal quantity) {
+    private StorageZone lockZoneWithRoom(String requested, BigDecimal quantity) {
         Long zoneId;
-        String requested = request.targetStorageLocationId();
         if (requested != null && !requested.isBlank()) {
-            zoneId = parseZoneId(requested);
+            zoneId = zoneIdOf(requested);
         } else {
             zoneId = storageZoneRepository.findAll().stream()
                     .filter(z -> remainingCapacity(z).compareTo(quantity) >= 0)
@@ -170,12 +225,15 @@ public class StorageEntryService {
         return zone;
     }
 
-    private static Long parseZoneId(String value) {
+    /** The id of a zone given by its id or by its exact code; unknown values answer 404. */
+    private Long zoneIdOf(String value) {
+        String trimmed = value.trim();
         try {
-            return Long.valueOf(value.trim());
-        } catch (NumberFormatException e) {
-            // No verified mapping from a zone code to a Crop Storage id: refuse, do not guess.
-            throw new ResourceNotFoundException("Storage location not found with id " + value);
+            return Long.valueOf(trimmed);
+        } catch (NumberFormatException notAnId) {
+            return storageZoneRepository.findByZoneCode(trimmed)
+                    .map(StorageZone::getId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Storage location not found with id " + value));
         }
     }
 

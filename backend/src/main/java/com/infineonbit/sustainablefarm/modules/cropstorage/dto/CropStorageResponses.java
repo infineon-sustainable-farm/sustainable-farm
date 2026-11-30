@@ -1,5 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.dto;
 
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.LossCause;
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.SensorType;
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityGrade;
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.BatchOrigin;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.BatchStatus;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropProductType;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.MovementType;
@@ -72,7 +76,7 @@ public final class CropStorageResponses {
             String batchCode,
             CropProductType productType,
             ProductStage productStage,
-            String origin,
+            BatchOrigin origin,
             SupplierRef supplier,
             String varietyKey,
             String mangoVariety,
@@ -84,13 +88,15 @@ public final class CropStorageResponses {
             BigDecimal initialQuantityKg,
             BigDecimal currentQuantityKg,
             BigDecimal moisturePercent,
-            String qualityGrade,
+            QualityGrade qualityGrade,
             BatchStatus status,
             ZoneRef storageZone,
             LocalDate expectedDispatchDate,
             LocalDate expiryDate,
             Integer customerPriority,
             BigDecimal valuePerKgFcfa,
+            Long processingBatchId,
+            Long packagingRecordId,
             Instant createdAt,
             Instant updatedAt) {
     }
@@ -109,7 +115,7 @@ public final class CropStorageResponses {
     public record SensorResponse(
             Long id,
             String sensorCode,
-            String sensorType,
+            SensorType sensorType,
             String name,
             ZoneRef storageZone,
             OperationalStatus status,
@@ -131,7 +137,7 @@ public final class CropStorageResponses {
             Long id,
             BatchRef batch,
             BigDecimal moisturePercent,
-            String qualityGrade,
+            QualityGrade qualityGrade,
             Boolean passed,
             Long inspectorPersonId,
             String inspectorName,
@@ -144,7 +150,7 @@ public final class CropStorageResponses {
             Long id,
             BatchRef batch,
             BigDecimal quantityKg,
-            String cause,
+            LossCause cause,
             BigDecimal valueFcfa,
             LocalDateTime recordedAt) {
     }
@@ -158,8 +164,7 @@ public final class CropStorageResponses {
             SensorRef sensor,
             ZoneRef storageZone,
             BatchRef batch,
-            String correctiveAction,
-            LocalDateTime createdAt) {
+            Instant createdAt) {
     }
 
     /**

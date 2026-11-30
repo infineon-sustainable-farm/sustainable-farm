@@ -1,9 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.controller;
 
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.AlertResponse;
-import com.infineonbit.sustainablefarm.modules.cropstorage.service.CropStorageMapper;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.AlertCreateRequest;
 import com.infineonbit.sustainablefarm.modules.cropstorage.service.AlertService;
+import com.infineonbit.sustainablefarm.modules.notification.api.AlertStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +29,6 @@ import java.util.List;
 public class AlertController {
 
     private final AlertService alertService;
-    private final CropStorageMapper mapper;
 
     /**
      * Creates a manual alert; threshold-crossing alerts are created
@@ -40,7 +39,7 @@ public class AlertController {
      */
     @PostMapping
     public AlertResponse create(@Valid @RequestBody AlertCreateRequest request) {
-        return mapper.alert(alertService.create(request.toEntity()));
+        return alertService.create(request);
     }
 
     /**
@@ -50,7 +49,7 @@ public class AlertController {
      */
     @GetMapping
     public List<AlertResponse> findAll() {
-        return CropStorageMapper.all(alertService.findAll(), mapper::alert);
+        return alertService.findAll();
     }
 
     /**
@@ -62,7 +61,7 @@ public class AlertController {
      */
     @GetMapping("/status/{status}")
     public List<AlertResponse> findByStatus(@PathVariable String status) {
-        return CropStorageMapper.all(alertService.findByStatus(status), mapper::alert);
+        return alertService.findByStatus(status);
     }
 
     /**
@@ -73,7 +72,7 @@ public class AlertController {
      */
     @PatchMapping("/{id}/acknowledge")
     public AlertResponse acknowledge(@PathVariable Long id) {
-        return mapper.alert(alertService.updateStatus(id, "ACKNOWLEDGED"));
+        return alertService.updateStatus(id, AlertStatus.ACKNOWLEDGED);
     }
 
     /**
@@ -84,6 +83,6 @@ public class AlertController {
      */
     @PatchMapping("/{id}/resolve")
     public AlertResponse resolve(@PathVariable Long id) {
-        return mapper.alert(alertService.updateStatus(id, "RESOLVED"));
+        return alertService.updateStatus(id, AlertStatus.RESOLVED);
     }
 }

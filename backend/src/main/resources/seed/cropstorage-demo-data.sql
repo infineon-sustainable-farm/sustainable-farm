@@ -23,21 +23,21 @@ INSERT INTO crop_storage_batch (created_at, updated_at, version, batch_code, pro
                                 initial_quantity_kg, current_quantity_kg, moisture_percent, quality_grade,
                                 status, storage_zone_id, expected_dispatch_date, expiry_date,
                                 customer_priority, value_per_kg_amount, value_per_kg_currency)
-VALUES (now(), now(), 0, 'DEMO-B-001', 'DRIED_MANGO', 'PACKAGED', 'Farm', NULL, 'KENT',
+VALUES (now(), now(), 0, 'DEMO-B-001', 'DRIED_MANGO', 'PACKAGED', 'FARM', NULL, 'KENT',
         current_date - 20, current_date - 19, 800.00, 650.00, 14.00, 'A', 'STORED',
         (SELECT id FROM storage_zone WHERE zone_code = 'DEMO-A1'), current_date + 10, current_date + 160, 2, 600.00, 'XOF'),
-       (now(), now(), 0, 'DEMO-B-002', 'DRIED_MANGO', 'PACKAGED', 'Farm', NULL, 'KEITT',
+       (now(), now(), 0, 'DEMO-B-002', 'DRIED_MANGO', 'PACKAGED', 'FARM', NULL, 'KEITT',
         current_date - 12, current_date - 11, 500.00, 500.00, 15.00, 'A', 'STORED',
         (SELECT id FROM storage_zone WHERE zone_code = 'DEMO-A1'), current_date + 20, current_date + 170, 0, 600.00, 'XOF'),
-       (now(), now(), 0, 'DEMO-B-003', 'DRIED_MANGO', 'DRIED', 'Supplier',
+       (now(), now(), 0, 'DEMO-B-003', 'DRIED_MANGO', 'DRIED', 'SUPPLIER',
         (SELECT id FROM supplier WHERE supplier_code = 'DEMO-SUP-1'), 'AMELIE',
         NULL, current_date - 8, 400.00, 380.00, 16.00, 'B', 'STORED',
         (SELECT id FROM storage_zone WHERE zone_code = 'DEMO-C1'), current_date + 30, current_date + 120, 1, 550.00, 'XOF'),
-       (now(), now(), 0, 'DEMO-B-004', 'FRESH_MANGO', 'FRESH', 'Supplier',
+       (now(), now(), 0, 'DEMO-B-004', 'FRESH_MANGO', 'FRESH', 'SUPPLIER',
         (SELECT id FROM supplier WHERE supplier_code = 'DEMO-SUP-2'), 'KENT',
         NULL, current_date - 2, 300.00, 300.00, NULL, 'A', 'STORED',
         (SELECT id FROM storage_zone WHERE zone_code = 'DEMO-C1'), current_date + 5, current_date + 12, 3, 250.00, 'XOF'),
-       (now(), now(), 0, 'DEMO-B-005', 'DRIED_MANGO', 'PACKAGED', 'Farm', NULL, 'KENT',
+       (now(), now(), 0, 'DEMO-B-005', 'DRIED_MANGO', 'PACKAGED', 'FARM', NULL, 'KENT',
         current_date - 40, current_date - 39, 200.00, 0.00, 14.00, 'A', 'DISPATCHED',
         NULL, current_date - 5, current_date + 140, 0, 600.00, 'XOF');
 
@@ -64,14 +64,21 @@ JOIN (VALUES ('DEMO-S-A1-T', 22.50, 48.00, 3), ('DEMO-S-A1-T', 23.10, 50.00, 2),
      AS r(sensor_code, temperature, humidity, hours_ago) ON r.sensor_code = s.sensor_code;
 
 INSERT INTO quality_check (created_at, updated_at, batch_id, moisture_percent, quality_grade, passed, inspector_person_id, notes, checked_at)
-VALUES (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-001'), 14.00, 'A', true, NULL, 'Demo check', now() - interval '10 days'),
-       (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 17.50, 'B', false, NULL, 'Demo check: moisture above target', now() - interval '4 days');
+VALUES (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-001'), 14.00, 'A', true,
+        (SELECT id FROM person WHERE email = 'aminata.konate@ferme-banfora.example'), 'Demo check', now() - interval '10 days'),
+       (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 17.50, 'B', false,
+        (SELECT id FROM person WHERE email = 'aminata.konate@ferme-banfora.example'), 'Demo check: moisture above target', now() - interval '4 days');
 
 INSERT INTO loss_record (created_at, updated_at, batch_id, quantity_kg, cause, value_amount, value_currency, recorded_at)
-VALUES (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 20.00, 'Mould or moisture', 11000.00, 'XOF', now() - interval '4 days');
+VALUES (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 20.00, 'MOULD_OR_MOISTURE', 11000.00, 'XOF', now() - interval '4 days');
 
-INSERT INTO crop_storage_alert (created_at, type, severity, message, status, sensor_id, storage_zone_id, batch_id, corrective_action)
-VALUES (now() - interval '1 hours', 'TEMPERATURE', 'HIGH', 'Demo alert: temperature 19.4 C above max 18 C in zone DEMO-C1', 'ACTIVE',
-        (SELECT id FROM sensor WHERE sensor_code = 'DEMO-S-C1-T'), (SELECT id FROM storage_zone WHERE zone_code = 'DEMO-C1'), NULL, NULL),
-       (now() - interval '4 days', 'HUMIDITY', 'HIGH', 'Demo alert: moisture above target on batch DEMO-B-003', 'RESOLVED',
-        NULL, (SELECT id FROM storage_zone WHERE zone_code = 'DEMO-C1'), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 'Batch re-dried');
+-- Alerts live in the shared alert table of the notification module (source CROPSTORAGE).
+INSERT INTO alert (created_at, updated_at, source_module, type, severity, status, title, message, related_entity_type,
+                   related_entity_id, is_read, raised_at, resolved_at)
+VALUES (now(), now(), 'CROPSTORAGE', 'TEMPERATURE', 'CRITICAL', 'OPEN', 'TEMPERATURE',
+        'Demo alert: temperature 19.4 C above max 18 C in zone DEMO-C1', 'crop_storage_sensor',
+        (SELECT id::text FROM sensor WHERE sensor_code = 'DEMO-S-C1-T'), false, now() - interval '1 hours', NULL),
+       (now(), now(), 'CROPSTORAGE', 'HUMIDITY', 'CRITICAL', 'RESOLVED', 'HUMIDITY',
+        'Demo alert: moisture above target on batch DEMO-B-003', 'crop_storage_batch',
+        (SELECT id::text FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), false, now() - interval '4 days',
+        now() - interval '3 days');

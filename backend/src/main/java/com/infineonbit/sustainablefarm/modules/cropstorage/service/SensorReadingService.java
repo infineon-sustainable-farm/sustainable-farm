@@ -2,11 +2,9 @@ package com.infineonbit.sustainablefarm.modules.cropstorage.service;
 
 import com.infineonbit.sustainablefarm.core.exception.BusinessRuleException;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
-import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Alert;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Sensor;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.SensorReading;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
-import com.infineonbit.sustainablefarm.modules.cropstorage.repository.AlertRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.SensorReadingRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.SensorRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +24,7 @@ public class SensorReadingService {
 
     private final SensorReadingRepository sensorReadingRepository;
     private final SensorRepository sensorRepository;
-    private final AlertRepository alertRepository;
+    private final AlertService alertService;
 
     /**
      * Saves a new sensor reading, then compares it with the temperature and
@@ -118,23 +116,9 @@ public class SensorReadingService {
         }
     }
 
-    /**
-     * Builds and saves one HIGH / ACTIVE alert linked to the sensor and zone.
-     */
+    /** Raises one HIGH / ACTIVE alert for the sensor, unless one of this type is already active. */
     private void raiseAlert(String type, String message, Sensor sensor, StorageZone zone) {
-        // One ACTIVE alert per sensor and type; re-armed only after acknowledgment or resolution.
-        if (alertRepository.existsBySensorIdAndTypeAndStatus(sensor.getId(), type, "ACTIVE")) {
-            return;
-        }
-
-        Alert alert = new Alert();
-        alert.setType(type);
-        alert.setSeverity("HIGH");
-        alert.setStatus("ACTIVE");
-        alert.setMessage(message);
-        alert.setSensor(sensor);
-        alert.setStorageZone(zone);
-        alertRepository.save(alert);
+        alertService.raiseThresholdAlert(sensor, type, message);
     }
 
     /**

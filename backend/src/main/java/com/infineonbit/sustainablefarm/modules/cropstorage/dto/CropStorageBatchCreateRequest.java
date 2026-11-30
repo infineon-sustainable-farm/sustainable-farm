@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.dto;
 
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityGrade;
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.BatchOrigin;
 import com.infineonbit.sustainablefarm.core.money.CurrencyCode;
 import com.infineonbit.sustainablefarm.core.money.Money;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.BatchStatus;
@@ -25,7 +27,7 @@ public record CropStorageBatchCreateRequest(
         @NotBlank String batchCode,
         @NotNull CropProductType productType,
         ProductStage productStage,
-        String origin,
+        BatchOrigin origin,
         @Valid EntityReferenceRequest supplier,
         String mangoVariety,
         LocalDate harvestDate,
@@ -36,7 +38,7 @@ public record CropStorageBatchCreateRequest(
         @NotNull @PositiveOrZero BigDecimal initialQuantityKg,
         @PositiveOrZero BigDecimal currentQuantityKg,
         @DecimalMin("0.0") @DecimalMax("100.0") BigDecimal moisturePercent,
-        String qualityGrade,
+        QualityGrade qualityGrade,
         @NotNull BatchStatus status,
         @Valid EntityReferenceRequest storageZone,
         LocalDate expectedDispatchDate,

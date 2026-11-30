@@ -1,14 +1,19 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.service;
 
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.MovementType;
-import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Alert;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.AlertCreateRequest;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.EntityReferenceRequest;
+import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
+import com.infineonbit.sustainablefarm.modules.notification.api.AlertBoard;
+import com.infineonbit.sustainablefarm.modules.notification.api.AlertDetails;
+import com.infineonbit.sustainablefarm.modules.notification.api.AlertDto;
+import com.infineonbit.sustainablefarm.modules.notification.api.SourceModule;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropStorageBatch;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Sensor;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.SensorReading;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StockMovement;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Supplier;
-import com.infineonbit.sustainablefarm.modules.cropstorage.repository.AlertRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.CropStorageBatchRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.SensorReadingRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.SensorRepository;
@@ -21,6 +26,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -51,7 +57,8 @@ class CropStorageReferenceResolutionTest {
         request.setSupplier(supplierReference);
         request.setStorageZone(zoneReference);
 
-        new CropStorageBatchService(batches, suppliers, zones, mock(SharedReferences.class)).create(request);
+        new CropStorageBatchService(batches, suppliers, zones, mock(SharedReferences.class),
+                mock(com.infineonbit.sustainablefarm.core.money.CurrencyConversion.class)).create(request);
 
         assertSame(storedSupplier, request.getSupplier());
         assertSame(storedZone, request.getStorageZone());
@@ -60,46 +67,48 @@ class CropStorageReferenceResolutionTest {
     }
 
     @Test
-    void alertCreateReplacesAllNestedReferenceShellsWithStoredReferences() {
-        AlertRepository alerts = mock(AlertRepository.class);
+    void alertCreateChecksEveryReferenceAndRaisesTheAlertAboutTheSensor() {
+        AlertBoard board = mock(AlertBoard.class);
         SensorRepository sensors = mock(SensorRepository.class);
         StorageZoneRepository zones = mock(StorageZoneRepository.class);
         CropStorageBatchRepository batches = mock(CropStorageBatchRepository.class);
         Sensor storedSensor = new Sensor();
-        StorageZone storedZone = new StorageZone();
-        CropStorageBatch storedBatch = new CropStorageBatch();
         storedSensor.setId(5L);
+        StorageZone storedZone = new StorageZone();
         storedZone.setId(6L);
+        CropStorageBatch storedBatch = new CropStorageBatch();
         storedBatch.setId(7L);
-        when(sensors.findWithStorageZoneById(5L)).thenReturn(Optional.of(storedSensor));
+        when(sensors.findById(5L)).thenReturn(Optional.of(storedSensor));
         when(zones.findById(6L)).thenReturn(Optional.of(storedZone));
-        when(batches.findWithRelationshipsById(7L)).thenReturn(Optional.of(storedBatch));
-        when(alerts.save(any(Alert.class))).thenAnswer(invocation -> {
-            Alert saved = invocation.getArgument(0);
-            saved.setId(11L);
-            return saved;
+        when(batches.findById(7L)).thenReturn(Optional.of(storedBatch));
+        when(board.raise(any(), any())).thenAnswer(invocation -> {
+            AlertDetails d = invocation.getArgument(1);
+            return new AlertDto(11L, SourceModule.CROPSTORAGE, null, d.type(), d.severity(), d.status(), d.title(),
+                    d.message(), d.relatedEntityType(), d.relatedEntityId(), null, null, null, false, null,
+                    java.time.Instant.now(), null, java.time.Instant.now(), java.time.Instant.now());
         });
 
-        Alert request = new Alert();
-        Sensor sensorReference = new Sensor();
-        sensorReference.setId(5L);
-        StorageZone zoneReference = new StorageZone();
-        zoneReference.setId(6L);
-        CropStorageBatch batchReference = new CropStorageBatch();
-        batchReference.setId(7L);
-        request.setSensor(sensorReference);
-        request.setStorageZone(zoneReference);
-        request.setBatch(batchReference);
-        when(alerts.findWithRelationshipsById(11L)).thenReturn(Optional.of(request));
+        new AlertService(board, sensors, zones, batches).create(new AlertCreateRequest("DAMAGE", "HIGH", "Observed",
+                "ACTIVE", new EntityReferenceRequest(5L), new EntityReferenceRequest(6L), new EntityReferenceRequest(7L)));
 
-        new AlertService(alerts, sensors, zones, batches).create(request);
+        var details = org.mockito.ArgumentCaptor.forClass(AlertDetails.class);
+        verify(board).raise(org.mockito.ArgumentMatchers.eq(SourceModule.CROPSTORAGE), details.capture());
+        assertEquals("crop_storage_sensor", details.getValue().relatedEntityType());
+        assertEquals("5", details.getValue().relatedEntityId());
+        verify(zones).findById(6L);
+        verify(batches).findById(7L);
+    }
 
-        assertSame(storedSensor, request.getSensor());
-        assertSame(storedZone, request.getStorageZone());
-        assertSame(storedBatch, request.getBatch());
-        verify(sensors).findWithStorageZoneById(5L);
-        verify(batches).findWithRelationshipsById(7L);
-        verify(alerts).findWithRelationshipsById(11L);
+    @Test
+    void alertCreateWithAnUnknownBatchRaisesNothing() {
+        AlertBoard board = mock(AlertBoard.class);
+        CropStorageBatchRepository batches = mock(CropStorageBatchRepository.class);
+        when(batches.findById(7L)).thenReturn(Optional.empty());
+        AlertService service = new AlertService(board, mock(SensorRepository.class), mock(StorageZoneRepository.class), batches);
+
+        org.junit.jupiter.api.Assertions.assertThrows(ResourceNotFoundException.class, () -> service.create(
+                new AlertCreateRequest("DAMAGE", "HIGH", "Observed", "ACTIVE", null, null, new EntityReferenceRequest(7L))));
+        org.mockito.Mockito.verifyNoInteractions(board);
     }
 
     @Test
@@ -124,7 +133,7 @@ class CropStorageReferenceResolutionTest {
     void sensorReadingCreateAttachesStoredSensorInsteadOfRequestShell() {
         SensorReadingRepository readings = mock(SensorReadingRepository.class);
         SensorRepository sensors = mock(SensorRepository.class);
-        AlertRepository alerts = mock(AlertRepository.class);
+        AlertService alerts = mock(AlertService.class);
         Sensor storedSensor = new Sensor();
         storedSensor.setId(5L);
         when(sensors.findWithStorageZoneById(5L)).thenReturn(Optional.of(storedSensor));

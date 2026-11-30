@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.dto;
 
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.SensorType;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.OperationalStatus;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Sensor;
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import java.time.LocalDate;
 
 public record SensorCreateRequest(
         @NotBlank String sensorCode,
-        String sensorType,
+        SensorType sensorType,
         String name,
         @Valid EntityReferenceRequest storageZone,
         @NotNull OperationalStatus status,
