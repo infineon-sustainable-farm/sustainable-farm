@@ -8,6 +8,7 @@ Les décisions d'architecture structurantes de sustainable-farm, issues du plan 
 | [0002](0002-conventions-base-de-donnees-et-api.md) | Conventions de base de données et d'API | Accepted | 2026-11-17 |
 | [0003](0003-communication-entre-modules.md) | Communication entre modules | Accepted | 2026-11-17 |
 | [0004](0004-referentiels-partages.md) | Référentiels partagés | Accepted | 2026-11-17 |
+| [0005](0005-authentification-et-autorisations.md) | Authentification et autorisations | Proposed | 2026-11-29 |
 
 ## Ajouter un ADR
 
