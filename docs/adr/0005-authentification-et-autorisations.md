@@ -45,7 +45,7 @@ Deux règles ArchUnit le garantissent : Spring Security n'est utilisé que par `
 
 | Table | Contenu |
 |---|---|
-| `user_account` | `person_id` (unique, clé étrangère vers `person`), `email` (identifiant de connexion, unique, en minuscules), `password_hash`, `status` (`INVITED`, `ACTIVE`, `DISABLED`), `global_role` (`PLATFORM_ADMIN`, `MEMBER`), échecs, blocage, dernière connexion, mot de passe à changer, version |
+| `user_account` | `person_id` (unique, clé étrangère vers `person`), `email` (identifiant de connexion, unique, en minuscules), `credential_hash` (hash du mot de passe), `status` (`INVITED`, `ACTIVE`, `DISABLED`), `global_role` (`PLATFORM_ADMIN`, `MEMBER`), échecs, blocage, dernière connexion, mot de passe à changer, version |
 | `account_token` | Lien à usage unique (`INVITATION`, `PASSWORD_RESET`) : seul le SHA-256 du jeton est stocké |
 | `module_role_assignment` | `(person_id, module, role)` |
 | `spring_session`, `spring_session_attributes` | Sessions serveur (schéma officiel de spring-session-jdbc 4.1) |

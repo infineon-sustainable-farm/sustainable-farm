@@ -30,7 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = "app.identity.enabled=true")
 class IdentityApiTest {
 
-    private static final String PASSWORD = "a-long-and-unusual-pass";
+    /** A password of the test accounts, random for each run. */
+    private static final String PASSWORD = UUID.randomUUID() + "-Test";
 
     @Autowired private MockMvc mockMvc;
     @Autowired private PersonDirectory people;

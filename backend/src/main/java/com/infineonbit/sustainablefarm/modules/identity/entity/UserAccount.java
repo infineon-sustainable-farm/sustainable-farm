@@ -31,7 +31,7 @@ public class UserAccount extends BaseEntity {
     private String email;
 
     /** {@code null} until an invitation is accepted. */
-    @Column(name = "password_hash", length = 200)
+    @Column(name = "credential_hash", length = 200)
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)

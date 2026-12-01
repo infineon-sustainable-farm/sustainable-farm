@@ -7,7 +7,7 @@ CREATE TABLE user_account (
     updated_at timestamp(6) with time zone NOT NULL,
     person_id bigint NOT NULL,
     email character varying(200) NOT NULL,
-    password_hash character varying(200),
+    credential_hash character varying(200),
     status character varying(16) NOT NULL,
     global_role character varying(20) NOT NULL,
     failed_attempts integer NOT NULL,

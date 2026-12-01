@@ -23,7 +23,8 @@ import java.util.List;
  *       and {@code APP_ADMIN_PASSWORD}, when there is no active admin (temporary password, to change
  *       at the first sign-in);</li>
  *   <li>{@code dev} profile, on a database without accounts: one account per demo person with an
- *       email, password {@value #DEMO_PASSWORD}; the first one is platform admin (docs/SETUP.md).</li>
+ *       email, with the password {@code app.identity.demo-password} ({@code APP_DEMO_PASSWORD},
+ *       set in application-dev.properties only); the first one is platform admin (docs/SETUP.md).</li>
  * </ul>
  */
 @Component
@@ -31,14 +32,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class IdentityStartup {
 
-    /** The password of every demo account, documented in docs/SETUP.md; never used outside dev. */
-    public static final String DEMO_PASSWORD = "farm-demo-2026";
-
     private static final Logger log = LoggerFactory.getLogger(IdentityStartup.class);
 
     private final AccountService accountService;
     private final PersonDirectory personDirectory;
     private final Environment environment;
+
+    @Value("${app.identity.demo-password:}")
+    private String demoPassword;
 
     @Value("${app.identity.admin.email:}")
     private String adminEmail;
@@ -51,14 +52,14 @@ public class IdentityStartup {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onReady() {
-        if (environment.acceptsProfiles(Profiles.of("dev")) && !accountService.hasAccounts()) {
+        if (environment.acceptsProfiles(Profiles.of("dev")) && !demoPassword.isBlank() && !accountService.hasAccounts()) {
             List<PersonDto> people = personDirectory.listActive().stream()
                     .filter(p -> p.email() != null && !p.email().isBlank()).toList();
             for (int i = 0; i < people.size(); i++) {
-                accountService.createDemoAccount(people.get(i), i == 0 ? GlobalRole.PLATFORM_ADMIN : GlobalRole.MEMBER, DEMO_PASSWORD);
+                accountService.createDemoAccount(people.get(i), i == 0 ? GlobalRole.PLATFORM_ADMIN : GlobalRole.MEMBER, demoPassword);
             }
             if (!people.isEmpty()) {
-                log.info("Demo accounts created: {} people, admin {}, password {}", people.size(), people.get(0).email(), DEMO_PASSWORD);
+                log.info("Demo accounts created: {} people, admin {} (password in docs/SETUP.md)", people.size(), people.get(0).email());
             }
         }
         if (!adminEmail.isBlank() && !adminPassword.isBlank()) {
