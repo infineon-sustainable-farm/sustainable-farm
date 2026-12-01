@@ -48,7 +48,7 @@ flowchart LR
 | `sustainable-farm-backend` | `eclipse-temurin:21-jre-alpine`, built with `maven:3.9-eclipse-temurin-21` | `${BACKEND_PORT:-8080}` to 8080 | `backend/Dockerfile` |
 | `sustainable-farm-db` | `postgres:17-alpine` | `${POSTGRES_PORT}` to 5432 | `docker-compose.yml` |
 
-The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once the backend answers `/actuator/health`. There is no authentication yet: `core.config.SecurityConfig` opens every route (out of scope of the integration, see the plan non-goals).
+The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once the backend answers `/actuator/health`. Sign-in, sessions and module roles come from the identity module ([ADR 0005](adr/0005-authentification-et-autorisations.md), section 2.9).
 
 ## 2. Backend
 
@@ -57,7 +57,8 @@ The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once
 | Package | Content |
 |---|---|
 | `com.infineonbit.sustainablefarm` | `SustainableFarmApplication`, the entry point |
-| `core.config` | `SecurityConfig` (one chain for the whole app), `WebConfig` (CORS from `app.cors.allowed-origins`), `OpenApiConfig` |
+| `core.config` | `SecurityConfig` (the open chain, used when the identity module is off), `WebConfig` (CORS from `app.cors.allowed-origins`), `OpenApiConfig`, the demo data seeder |
+| `core.security` | The security contract of the modules (ADR 0005): `CurrentUser`, `CurrentUserProvider`, `ModuleRoleCatalog`, `@RequiresModuleRole` and its interceptor |
 | `core.entity` | `BaseEntity`: `Long` IDENTITY `id`, `created_at` and `updated_at` as `Instant` |
 | `core.exception` | `ApiError`, `CoreExceptionHandler` and the exceptions modules throw |
 | `core.money` | `Money` (embeddable amount and currency), `CurrencyCode`, the `CurrencyConversion` port |
@@ -83,8 +84,8 @@ The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once
 | `visitormanagement` | Visit scheduling, registrations, visitors, education, safety, bookings, feedback, events, guides | `VisitScheduled`, `VisitRescheduled`, `VisitCancelled` (events) | ALIX6S |
 | `watersupply` | Water sources, consumption, quality, irrigation, quotas, rainwater, drip maintenance, IoT, weather, outages | none | brecheyn |
 | `energysupply` | Energy components, solar generation, consumption, generator backup, carbon footprint, what-if analysis, alerts | none | Dark1920 |
-| `sitesecurity` | Excluded (section 6) | none | TaniaW777 |
-| `cropstorage` | Excluded, empty (section 6) | none | christelle-dehoumon |
+| `cropstorage` | Storage zones (warehouses, cold rooms), stored batches, stock movements with capacity and FIFO rules, quality checks and losses, sensors and threshold alerts, inventory valuation, scenario analysis | `StorageEntryPort`, `StorageEntry`, `StoredEntry` | christelle-dehoumon |
+| `sitesecurity` | Physical site access: credentials (site passes) held by people of `staff`, gates, access log, clearance zones, Site Security roles and zone assignments | none | TaniaW777 |
 
 Inside a module the layers are `controller`, `service`, `repository`, `entity` and `dto`, plus `config` for its beans. producttransformation groups the same layers by feature (`batch/controller`, `batch/model`, ...).
 
@@ -123,6 +124,8 @@ flowchart LR
         es[energysupply]
         pl[plants]
         ma[machinery]
+        cs[cropstorage]
+        ss[sitesecurity]
     end
     subgraph shared [Shared referentials]
         farm[farm]
@@ -147,6 +150,9 @@ flowchart LR
     es --> notif
     sm --> notif
     ws --> notif
+    cs --> pl
+    cs --> staff
+    ss --> staff
 ```
 
 | Line | Meaning |
@@ -156,13 +162,13 @@ flowchart LR
 
 The rules are enforced by the ArchUnit test `backend/src/test/java/com/infineonbit/sustainablefarm/architecture/ModuleBoundariesTest.java`, run by every backend test run (locally and in CI):
 
-| Rule | Content | Frozen violations (`backend/src/test/resources/archunit_store`) |
-|---|---|---|
-| Module boundaries | A class of `modules.<x>` depends on `modules.<y>` only through `modules.<y>.api` | none |
-| Core | No class of `core` depends on a class of `modules` | not frozen |
-| Errors | No class outside `core` is a `@ControllerAdvice` or is named `*ExceptionHandler` | `sitesecurity.exception.SiteSecurityExceptionHandler`, kept while the module is excluded |
+| Rule | Content |
+|---|---|
+| Module boundaries | A class of `modules.<x>` depends on `modules.<y>` only through `modules.<y>.api` |
+| Core | No class of `core` depends on a class of `modules` |
+| Errors | No class outside `core` is a `@ControllerAdvice` or is named `*ExceptionHandler` |
 
-A new violation fails the test. A fixed frozen violation also fails it until its line is removed from the store by hand.
+The three rules are strict: no violation is frozen, and any violation fails the test.
 
 ### 2.5 The lot chain
 
@@ -235,10 +241,10 @@ Base paths found in the controllers:
 | `watersupply` | `/api/water-supply` | `/sources`, `/consumption`, `/irrigations`, `/quotas`, `/iot`, `/notifications`, `/dashboard`, `/visitor-events` |
 | `salesmarketing` | `/api/sales-marketing` | `/customers`, `/orders`, `/products`, `/product-batches`, `/demand-forecasts`, `/alerts`, `/shipments` |
 | `visitormanagement` | `/api/visitor-management` | `/visitors`, `/registrations`, `/time-slots`, `/events`, `/staff`, `/dashboard` |
-| `sitesecurity` | `/api/v1/sitesecurity` | Excluded module, unchanged |
+| `sitesecurity` | `/api/site-security` | `/overview`, `/credentials`, `/logs`, `/zones`, `/authorization/current` |
 | `staff` | none | No controller: read through `staff.api` only; visitor guides are served by `/api/visitor-management/staff` |
 | `notification` | none | No controller: each module serves its own alerts (`/api/energy-supply/alerts`, `/api/sales-marketing/alerts`, `/api/water-supply/notifications`) from the shared `alert` table |
-| `cropstorage` | none | Empty module; producttransformation keeps its own stub under `/api/product-transformation/crop-storage` |
+| `cropstorage` | `/api/crop-storage` | `/storage-zones`, `/batches`, `/stock-movements`, `/entries`, `/alerts`, `/quality-checks`, `/loss-records`, `/sensors`, `/sensor-readings`, `/suppliers` |
 
 `POST /api/water-supply/visitor-events` stays for external callers; inside the application, visit announcements come from the visitormanagement events (section 2.4).
 
@@ -271,6 +277,19 @@ Every error response has this body:
 | Any other exception | 500, `Unexpected server error` |
 
 The frontend client (`frontend/src/shared/api/client.js`) turns any error into an `Error` whose `message` is `ApiError.message`, with `status` and `data` attached.
+
+### 2.9 Authentication and module roles
+
+The identity module (`modules.identity`, [ADR 0005](adr/0005-authentification-et-autorisations.md)) signs people of the `staff` directory in, keeps server sessions in the database and stores who holds which module role. The modules only read `core.security`:
+
+| A module wants to | It uses |
+|---|---|
+| Offer roles | A `ModuleRoleCatalog` bean in its `config` package; today `ModuleRoleCatalog.editor("<module>")`, one role `EDITOR` |
+| Protect a write route | `@RequiresModuleRole(module = "<module>")` on the controller method or class (EDITOR by default); a platform admin always passes |
+| Know who is calling | `CurrentUserProvider.current()` (empty for nobody, absent when identity is off) |
+| Hide a button in the frontend | `useAccess("<module>").canEdit` from `frontend/src/shared/auth` |
+
+Everyone signed in reads every module; writing needs the module role (routes protected module by module). Detachable: with `APP_IDENTITY_ENABLED=false`, or without `modules.identity` and `frontend/src/app/auth`, the application runs with open access; ArchUnit checks that nothing depends on `identity` and that only `identity` and `core.config` use Spring Security.
 
 ## 3. Frontend
 
@@ -310,7 +329,7 @@ The router (`src/app/router.jsx`) discovers the modules with `import.meta.glob('
 
 `RootLayout` mounts the toast provider once for the whole application. The sidebar logo leads back to `/`.
 
-Module base paths in the browser: `/machinery`, `/plants`, `/product-transformation`, `/energy-supply`, `/salesmarketing`, `/visitormanagement`, `/watersupply`. The last three kept their former URL (features frozen). `/sitesecurity` is routed but has no `nav`, so it is neither on the launcher nor in the sidebar.
+Module base paths in the browser: `/crop-storage`, `/energy-supply`, `/machinery`, `/plants`, `/product-transformation`, `/salesmarketing`, `/sitesecurity`, `/visitormanagement`, `/watersupply`. salesmarketing, sitesecurity, visitormanagement and watersupply kept their former URL (features frozen). A module appears on the launcher and in the sidebar as soon as its `routes.jsx` exports a `nav`.
 
 ### 3.3 UI kit, tokens and brand
 
@@ -332,11 +351,11 @@ Module base paths in the browser: `/machinery`, `/plants`, `/product-transformat
 | Loading | English is bundled; German and French are loaded on demand, one chunk per file (`shared/i18n/resources.js`) |
 | Memory | The chosen language is stored in `localStorage` under `sf.lang`; `<html lang>` follows it |
 | Parity | `npm run i18n:check` (`scripts/check-i18n.mjs`): same keys, non-empty strings in the three languages |
-| Hard-coded text | ESLint `i18next/no-literal-string` refuses text in JSX and in `aria-label`, `title`, `alt`, `placeholder`, `label`, on all of `src` except tests and the two excluded modules |
+| Hard-coded text | ESLint `i18next/no-literal-string` refuses text in JSX and in `aria-label`, `title`, `alt`, `placeholder`, `label`, on all of `src` except tests |
 
 ### 3.5 Lazy screens
 
-Module screens are declared with `shared/utils/lazyScreen` (`React.lazy`), one chunk per screen, loaded on first visit. The `Suspense` boundaries are in `RootLayout` and `AppLayout`. sitesecurity is loaded the same way, so its own libraries (framer-motion, tailwind-merge) do not weigh on the startup bundle.
+Module screens are declared with `shared/utils/lazyScreen` (`React.lazy`), one chunk per screen, loaded on first visit. The `Suspense` boundaries are in `RootLayout` and `AppLayout`.
 
 ## 4. Configuration
 
@@ -348,6 +367,10 @@ Module screens are declared with `shared/utils/lazyScreen` (`React.lazy`), one c
 | `WEATHER_LATITUDE`, `WEATHER_LONGITUDE` | `app.weather.*` | Site coordinates shared by every module (Banfora by default) |
 | `APP_MAIL_ENABLED`, `APP_MAIL_FROM`, `SPRING_MAIL_*` | `app.mail.*`, Spring Mail | Optional real e-mail; console output otherwise |
 | `VITE_API_URL` | frontend build | Empty: the frontend calls the API on its own origin |
+| `APP_IDENTITY_ENABLED` | `app.identity.enabled` | Sign-in and module roles (default `true`); `false` runs with open access |
+| `APP_PUBLIC_URL` | `app.identity.public-url` | Address of the application in the invitation and reset links |
+| `APP_SECURE_COOKIE` | `server.servlet.session.cookie.secure` | `true` behind HTTPS |
+| `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME`, `APP_ADMIN_PASSWORD` | `app.identity.admin.*` | First platform admin, created when there is none (temporary password) |
 
 The full list with defaults is in `.env.example` and [Setup](SETUP.md).
 
@@ -363,28 +386,21 @@ The full list with defaults is in `.env.example` and [Setup](SETUP.md).
 | Module ownership and layout | `scripts/module-ownership-guard.sh` | Workflow `module-ownership.yml` on every PR |
 
 
-## 6. Excluded modules
+## 6. Integration of crop storage and site security
 
-| Module | State | What is done today |
-|---|---|---|
-| `sitesecurity` | Draft on develop | Code left as is: its own API under `/api/v1/sitesecurity`, its own tables `site_security_*`, its own exception handler (the frozen ArchUnit violation), its own dark tokens block, string ids. Routed at `/sitesecurity` but absent from the launcher and the sidebar; excluded from the i18n lint and the design check |
-| `cropstorage` | No code (`.gitkeep` only; `routes.jsx` exports no route) | Nothing; producttransformation keeps its crop storage stub, called in process |
+Both modules were integrated after v1.0.0: crop storage in #27 (migration `V2__cropstorage_init.sql`), site security in #93 (`V3__sitesecurity_shared_person_and_authorization.sql`). They use the shell, the kit, the three languages and the shared people; crop storage also uses the plants varieties and harvests. Site Security zones are clearance levels and crop storage zones are warehouses: neither is a copy of the `farm` zones.
 
-Integrating one of them later requires, in the same branch:
+The integration audit of 2026-11-29 left work in each module; the admin fixed it (#108, #109):
 
-| Step | Work |
+| Module | Done |
 |---|---|
-| 1 | Entities on `BaseEntity` (`Long` ids), enums stored as strings, typed dates, `Money` for amounts |
-| 2 | Shared referentials instead of local copies: security zones on `farm` zones, users on `staff.person`, alerts on `notification` if any, through the owners' `api` packages and `CrossModuleForeignKey` |
-| 3 | API moved to `/api/site-security/...` (or `/api/crop-storage/...`) with record DTOs, `SiteSecurityExceptionHandler` removed and its line deleted from the ArchUnit store |
-| 4 | A new Flyway migration after the baseline for its tables |
-| 5 | Frontend: one URL per screen, the shell (`nav` with `shell: true`) and the kit, light tokens instead of its own block, framer-motion and tailwind-merge removed, texts in `src/locales/<en,de,fr>/<module>.json` |
-| 6 | Removal of the module from `I18N_EXCLUDED` of `frontend/eslint.config.js` |
+| `cropstorage` | Alerts in the shared `notification` table (source `CROPSTORAGE`), conversions through `core.money.CurrencyConversion`, a stored batch linked to the producttransformation batch and packaged lot it comes from, `cropstorage.api.StorageEntryPort` called in process by producttransformation, indexes on foreign key columns, fixed lists instead of free text (`V5__cropstorage_integration_followup.sql`) |
+| `sitesecurity` | Tables rebuilt on `BaseEntity` with `Long` ids, enums and typed dates, foreign keys between zones, gates, credentials, log entries and operators, errors through the core handler, the former account system and gate token removed (`V6__sitesecurity_integration_followup.sql`). Zones and gates keep a unique `code`, which the API uses; a credential (site pass) is only given to a person of the Staff directory |
 
 ## 7. Open questions
 
 | Topic | Note |
 |---|---|
-| Authentication | Out of scope; to be built once for the platform on `staff.person` |
+| Module roles in use | The foundation is in place (ADR 0005); each module still has to protect its write routes and hide its buttons (step 3) |
 | Event persistence | Spring events are not persisted: a listener failing after commit does not replay. Spring Modulith is the candidate ([ADR 0003](adr/0003-communication-entre-modules.md)) |
 | Plural table names | salesmarketing and watersupply keep plural table names; renaming them is possible at the next baseline since the database is disposable |

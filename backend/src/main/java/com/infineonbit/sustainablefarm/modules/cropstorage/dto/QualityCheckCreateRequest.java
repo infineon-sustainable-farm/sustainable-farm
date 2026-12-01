@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.dto;
 
+import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityGrade;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityCheck;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
 public record QualityCheckCreateRequest(
         @NotNull @Valid EntityReferenceRequest batch,
         @DecimalMin("0.0") @DecimalMax("100.0") BigDecimal moisturePercent,
-        String qualityGrade,
+        QualityGrade qualityGrade,
         @NotNull Boolean passed,
         Long inspectorPersonId,
         String notes,

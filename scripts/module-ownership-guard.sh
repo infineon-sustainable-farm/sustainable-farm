@@ -158,6 +158,7 @@ path_allowed() { # <status> <path>
     return 1
 }
 
+
 if [ "$IS_ADMIN" -eq 0 ] && [ -n "$MODULE" ]; then
     # --no-renames: a rename is checked as a deletion plus an addition.
     while IFS=$'\t' read -r status path; do

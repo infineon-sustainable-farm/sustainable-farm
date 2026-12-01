@@ -14,13 +14,17 @@ import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
 import com.infineonbit.sustainablefarm.modules.cropstorage.CropStorageH2IsolationGuard;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.StorageEntryRequest;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.StorageEntryResponse;
-import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Alert;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.AlertResponse;
+import com.infineonbit.sustainablefarm.core.money.CurrencyConversion;
+import com.infineonbit.sustainablefarm.core.money.ExchangeRateNotFoundException;
+import com.infineonbit.sustainablefarm.modules.notification.api.AlertStatus;
+import com.infineonbit.sustainablefarm.modules.notification.service.AlertBoardService;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropStorageBatch;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Sensor;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.SensorReading;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StockMovement;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
-import com.infineonbit.sustainablefarm.modules.cropstorage.repository.AlertRepository;
+import com.infineonbit.sustainablefarm.modules.notification.repository.AlertRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.CropStorageBatchRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.SensorReadingRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.SensorRepository;
@@ -86,7 +90,7 @@ import static org.mockito.Mockito.when;
         "spring.sql.init.mode=never"
 })
 @Import({StorageEntryService.class, StockMovementService.class, CropStorageBatchService.class,
-        SensorReadingService.class, AlertService.class})
+        SensorReadingService.class, AlertService.class, AlertBoardService.class})
 @ContextConfiguration(initializers = CropStorageH2IsolationGuard.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class CropStorageBusinessRulesJpaTest {
@@ -108,6 +112,8 @@ class CropStorageBusinessRulesJpaTest {
     @Autowired private AlertRepository alerts;
     // Plants and staff are other modules: their lookups are mocked here.
     @MockitoBean private SharedReferences sharedReferences;
+    // Exchange rates belong to Plants: the conversion is mocked here.
+    @MockitoBean private CurrencyConversion currencyConversion;
 
     @BeforeEach
     void assertIsolatedDatabase() throws SQLException {
@@ -340,6 +346,12 @@ class CropStorageBusinessRulesJpaTest {
         valued.setValuePerKg(Money.of("600.00", CurrencyCode.XOF));
         batches.save(valued);
         batch(zone, "500", 0, LocalDate.now()); // no value: contributes kg, not FCFA
+        // Plants knows the EUR rate only: USD has no rate and is reported as unknown.
+        when(currencyConversion.convert(any(), org.mockito.ArgumentMatchers.eq(CurrencyCode.EUR), any()))
+                .thenAnswer(i -> Money.of(((Money) i.getArgument(0)).amount()
+                        .divide(new BigDecimal("655.957"), 2, java.math.RoundingMode.HALF_UP), CurrencyCode.EUR));
+        when(currencyConversion.convert(any(), org.mockito.ArgumentMatchers.eq(CurrencyCode.USD), any()))
+                .thenThrow(new ExchangeRateNotFoundException(CurrencyCode.XOF, CurrencyCode.USD));
 
         ValuationSummary summary = batchService.summary();
 
@@ -347,10 +359,10 @@ class CropStorageBusinessRulesJpaTest {
         assertEquals(0, new BigDecimal("1.500").compareTo(summary.totalTonnes()));
         assertEquals(0, new BigDecimal("3306.937").compareTo(summary.totalLb()));
         assertEquals(0, new BigDecimal("2.143").compareTo(summary.totalM3()));
-        // EUR: fixed peg 655.957; USD: HYPOTHESIS rate 600 FCFA, as documented in the service.
+        // EUR and USD come from the platform rates (CurrencyConversion), not from constants.
         assertEquals(0, new BigDecimal("600000").compareTo(summary.totalValueFcfa()));
         assertEquals(0, new BigDecimal("914.69").compareTo(summary.totalValueEur()));
-        assertEquals(0, new BigDecimal("1000.00").compareTo(summary.totalValueUsd()));
+        assertNull(summary.totalValueUsd());
     }
 
     // ---------- Alerts ----------
@@ -366,14 +378,15 @@ class CropStorageBusinessRulesJpaTest {
         readingService.create(reading(sensor, "31"));
         readingService.create(reading(sensor, "20"));
 
-        List<Alert> active = alerts.findByStatus("ACTIVE");
+        List<AlertResponse> active = alertService.findByStatus("ACTIVE");
         assertEquals(1, active.size());
-        assertEquals("TEMPERATURE", active.get(0).getType());
+        assertEquals("TEMPERATURE", active.get(0).type());
+        assertEquals(sensor.getId(), active.get(0).sensor().id());
 
-        alertService.updateStatus(active.get(0).getId(), "RESOLVED");
+        alertService.updateStatus(active.get(0).id(), AlertStatus.RESOLVED);
         readingService.create(reading(sensor, "32"));
-        assertEquals(1, alerts.findByStatus("ACTIVE").size());
-        assertEquals(2, alerts.count());
+        assertEquals(1, alertService.findByStatus("ACTIVE").size());
+        assertEquals(2, alertService.findAll().size());
     }
 
     // ---------- helpers (synthetic fixtures, not farm data) ----------

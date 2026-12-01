@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, Field, Input, OwnedResourceSelect, Select } from "../../../shared/ui";
 import { OWNER_LINKS } from "../../../app/ownerLinks";
-import { BATCH_STATUSES, GROUP, PRODUCT_STAGES, PRODUCT_TYPES, enumOptions } from "../utils/enums";
+import { BATCH_STATUSES, GROUP, ORIGINS, PRODUCT_STAGES, PRODUCT_TYPES, QUALITY_GRADES, enumOptions } from "../utils/enums";
 import { toBatchPayload } from "../utils/batchPayload";
 import { varietyLabel } from "../utils/varieties";
 import FormMessage from "./FormMessage";
@@ -41,13 +41,13 @@ const FIELDS = [
     { name: "productStage", kind: "enum", group: GROUP.productStage, values: PRODUCT_STAGES, optional: true },
     { name: "status", kind: "enum", group: GROUP.batchStatus, values: BATCH_STATUSES, required: true },
     { name: "mangoVariety", kind: "variety" },
-    { name: "origin" },
+    { name: "origin", kind: "enum", group: GROUP.origin, values: ORIGINS, optional: true },
     { name: "supplierId", kind: "supplier" },
     { name: "storageZoneId", kind: "zone" },
     { name: "initialQuantityKg", props: { type: NUMBER, min: "0", step: "0.01" }, required: true },
     { name: "currentQuantityKg", props: { type: NUMBER, min: "0", step: "0.01" } },
     { name: "moisturePercent", props: { type: NUMBER, min: "0", max: "100", step: "0.01" } },
-    { name: "qualityGrade" },
+    { name: "qualityGrade", kind: "enum", group: "qualityGrade", values: QUALITY_GRADES, optional: true },
     { name: "harvestId", props: { type: NUMBER, min: "1", step: "1" } },
     { name: "harvestDate", props: { type: DATE } },
     { name: "processingDate", props: { type: DATE } },

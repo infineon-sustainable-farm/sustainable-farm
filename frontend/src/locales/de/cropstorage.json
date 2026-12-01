@@ -65,6 +65,16 @@
       "HIGH": "Hoch",
       "MEDIUM": "Mittel",
       "LOW": "Niedrig"
+    },
+    "origin": {
+      "FARM": "Betrieb",
+      "SUPPLIER": "Lieferant"
+    },
+    "lossCause": {
+      "OVERRIPE": "Überreif",
+      "MOULD_OR_MOISTURE": "Schimmel oder Feuchtigkeit",
+      "PHYSICAL_DAMAGE": "Mechanischer Schaden",
+      "OTHER": "Sonstiges"
     }
   },
   "varieties": {

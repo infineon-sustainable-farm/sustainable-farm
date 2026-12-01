@@ -35,6 +35,13 @@ services:
       WEATHER_LONGITUDE: ${WEATHER_LONGITUDE:--4.77}
       # "dev" loads the demo and reference data; empty in production.
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      # Identity (ADR 0005): sign-in and module roles; false = open access, as without the module.
+      APP_IDENTITY_ENABLED: ${APP_IDENTITY_ENABLED:-true}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
+      APP_SECURE_COOKIE: ${APP_SECURE_COOKIE:-false}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
+      APP_ADMIN_NAME: ${APP_ADMIN_NAME:-Platform admin}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     healthcheck:

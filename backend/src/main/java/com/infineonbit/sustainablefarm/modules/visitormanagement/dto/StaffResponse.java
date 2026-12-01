@@ -12,6 +12,8 @@ import java.time.Instant;
 public class StaffResponse {
 
     private Long id;
+    /** The person of the shared directory (staff.api): its account and module roles hang on it. */
+    private Long personId;
     private String fullName;
     private StaffRole role;
     private String email;
@@ -24,6 +26,7 @@ public class StaffResponse {
     public static StaffResponse from(Staff s, PersonDto person) {
         StaffResponse r = new StaffResponse();
         r.id = s.getId();
+        r.personId = person.id();
         r.fullName = person.fullName();
         r.role = s.getRole();
         r.email = person.email();
@@ -32,6 +35,10 @@ public class StaffResponse {
         r.createdAt = s.getCreatedAt();
         r.updatedAt = s.getUpdatedAt();
         return r;
+    }
+
+    public Long getPersonId() {
+        return personId;
     }
 
     public Long getId() {

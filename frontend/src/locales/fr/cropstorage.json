@@ -65,6 +65,16 @@
       "HIGH": "Élevée",
       "MEDIUM": "Moyenne",
       "LOW": "Faible"
+    },
+    "origin": {
+      "FARM": "Ferme",
+      "SUPPLIER": "Fournisseur"
+    },
+    "lossCause": {
+      "OVERRIPE": "Trop mûre",
+      "MOULD_OR_MOISTURE": "Moisissure ou humidité",
+      "PHYSICAL_DAMAGE": "Dommage physique",
+      "OTHER": "Autre"
     }
   },
   "varieties": {

@@ -315,7 +315,9 @@ export default function CropStoragePage() {
             hint:
                 totalEur == null && totalUsd == null
                     ? t("overview.kpi.valueHint")
-                    : `${formatNumber(totalEur)} EUR · ${formatNumber(totalUsd)} USD`,
+                    : [totalEur != null && `${formatNumber(totalEur)} EUR`, totalUsd != null && `${formatNumber(totalUsd)} USD`]
+                          .filter(Boolean)
+                          .join(" · "),
         },
         {
             id: "temperature",
@@ -361,8 +363,12 @@ export default function CropStoragePage() {
                 subtitle={t("overview.subtitle")}
                 meta={
                     <span className="tabular-nums">
-                        {now.toLocaleDateString(currentLocale(), { month: "long", year: "numeric" })}{" "}
-                        {now.toLocaleTimeString(currentLocale(), { hour: "numeric", minute: "2-digit" })}
+                        {now.toLocaleDateString(currentLocale(), {
+                            weekday: "long",
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                        })}
                     </span>
                 }
                 actions={

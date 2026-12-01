@@ -123,3 +123,7 @@ Les trois copies (energysupply `alert`, salesmarketing `alerts`, watersupply `no
 | Ranger les référentiels dans `core` | Rejetée | `core` est de l'infrastructure technique sans métier, et ne doit dépendre d'aucun module (ADR 0003) |
 | Confier ferme et zone à watersupply, personnes à visitormanagement | Rejetée | Des modules métier deviendraient propriétaires de concepts transverses ; des modules de premier rang sont plus clairs (A7) |
 | Table d'équipement propre à producttransformation | Rejetée | Doublon de machinery ; l'extension 1:1 garde les attributs propres à la transformation sans dupliquer l'équipement |
+
+## Mise à jour du 2026-11-29
+
+Les deux modules exclus sont intégrés. sitesecurity rattache ses badges, son journal et ses opérateurs à `person` ; ses zones sont des niveaux d'habilitation, pas des zones de `farm`. cropstorage rattache ses contrôleurs à `person` et ses lots aux variétés et récoltes de `plants` ; ses zones sont des entrepôts. Restent à faire dans cropstorage : ses alertes dans `notification` (la source `CROPSTORAGE` est ajoutée, migration `V4__notification_cropstorage_source.sql`) et le lien d'un lot stocké vers le lot de producttransformation dont il vient.

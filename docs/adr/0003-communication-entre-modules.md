@@ -71,3 +71,7 @@ Packages `api` publiés : `farm.api`, `staff.api`, `notification.api`, `machiner
 | Spring Modulith (vérification des modules, événements persistés) | Reportée | Bonne cible, mais impose sa structure de packages et une dépendance de plus ; réévaluée après le Lot 2 |
 | Test ArchUnit | Retenue | Simple (taille XS), sans impact sur le code de production, vérifié en CI |
 | Modules Maven séparés | Rejetée | Restructuration lourde du build pour un gain que le test ArchUnit apporte déjà |
+
+## Mise à jour du 2026-11-29
+
+sitesecurity a supprimé son `SiteSecurityExceptionHandler` à son intégration (#93). La règle des erreurs n'a plus de violation gelée : le gel ArchUnit (`FreezingArchRule`, `archunit_store`, `archunit.properties`) est retiré et les trois règles sont strictes. cropstorage et sitesecurity passent par les paquets `api` de `staff` et, pour cropstorage, de `plants`.

@@ -20,9 +20,10 @@ import javax.sql.DataSource;
 /**
  * Loads the fictional demo data of Crop Storage, {@code seed/cropstorage-demo-data.sql}, in the
  * {@code dev} profile only, like core.config.DemoDataSeeder does for the shared data set. It
- * references only the Plants variety catalogue, loaded before any runner, so its order among
- * the runners does not matter. One transaction, and only when storage_zone is empty: a restart
- * or a database where someone entered a zone gets no row from it.
+ * references the Plants variety catalogue, loaded before any runner, and the people of the
+ * shared data set (the quality inspector), so it runs after core.config.DemoDataSeeder. One
+ * transaction, and only when storage_zone is empty: a restart or a database where someone
+ * entered a zone gets no row from it.
  */
 @Component
 @Profile("dev")

@@ -4,13 +4,16 @@ import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropProductTyp
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.BatchStatus;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.OperationalStatus;
 import com.infineonbit.sustainablefarm.SustainableFarmApplication;
-import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Alert;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.AlertCreateRequest;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.AlertResponse;
+import com.infineonbit.sustainablefarm.modules.cropstorage.dto.EntityReferenceRequest;
+import com.infineonbit.sustainablefarm.modules.cropstorage.service.AlertService;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropStorageBatch;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Sensor;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.SensorReading;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Supplier;
-import com.infineonbit.sustainablefarm.modules.cropstorage.repository.AlertRepository;
+import com.infineonbit.sustainablefarm.modules.notification.repository.AlertRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.CropStorageBatchRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.LossRecordRepository;
 import com.infineonbit.sustainablefarm.modules.cropstorage.repository.QualityCheckRepository;
@@ -54,7 +57,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.flyway.enabled=false",
         "spring.jpa.open-in-view=false",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.sql.init.mode=never"
+        "spring.sql.init.mode=never",
+        // The module API with open access, as without the identity module (ADR 0005).
+        "app.identity.enabled=false",
+        "spring.session.jdbc.initialize-schema=always"
 })
 @Import(CropStorageHttpTestConfiguration.class)
 class CropStorageHttpJpaIntegrationTest {
@@ -85,8 +91,12 @@ class CropStorageHttpJpaIntegrationTest {
     @Autowired
     private SensorReadingRepository sensorReadingRepository;
 
+    /** The shared alert table of the notification module, where the Crop Storage alerts live. */
     @Autowired
     private AlertRepository alertRepository;
+
+    @Autowired
+    private AlertService alertService;
 
     @Autowired
     private StockMovementRepository stockMovementRepository;
@@ -141,7 +151,8 @@ class CropStorageHttpJpaIntegrationTest {
         CropStorageBatch batch = createBatch(supplier, zone, "12");
         Sensor sensor = createSensor(zone);
         createReading(sensor);
-        createAlert(sensor, zone, batch);
+        createAlert(sensor, null, null);
+        createAlert(null, null, batch);
 
         mockMvc.perform(get("/api/crop-storage/batches"))
                 .andExpect(status().isOk())
@@ -156,7 +167,9 @@ class CropStorageHttpJpaIntegrationTest {
         mockMvc.perform(get("/api/crop-storage/alerts/status/ACTIVE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].sensor.sensorCode").exists())
-                .andExpect(jsonPath("$[0].batch.batchCode").exists());
+                .andExpect(jsonPath("$[0].storageZone.zoneCode").value(zone.getZoneCode()))
+                .andExpect(jsonPath("$[1].batch.batchCode").value(batch.getBatchCode()))
+                .andExpect(jsonPath("$[1].storageZone.zoneCode").value(zone.getZoneCode()));
     }
 
     @Test
@@ -188,7 +201,7 @@ class CropStorageHttpJpaIntegrationTest {
         mockMvc.perform(post("/api/crop-storage/loss-records")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"batch":{"id":%d},"quantityKg":1,"cause":"Damage",
+                                {"batch":{"id":%d},"quantityKg":1,"cause":"PHYSICAL_DAMAGE",
                                  "recordedAt":"2026-10-30T10:00:00"}
                                 """.formatted(batch.getId())))
                 .andExpect(status().isOk())
@@ -221,13 +234,13 @@ class CropStorageHttpJpaIntegrationTest {
     void alertAcknowledgeAndResolveResponsesKeepLinkedReferencesSerializable() throws Exception {
         StorageZone zone = createZone();
         Sensor sensor = createSensor(zone);
-        Alert alert = createAlert(sensor, zone, null);
+        AlertResponse alert = createAlert(sensor, zone, null);
 
-        mockMvc.perform(patch("/api/crop-storage/alerts/{id}/acknowledge", alert.getId()))
+        mockMvc.perform(patch("/api/crop-storage/alerts/{id}/acknowledge", alert.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACKNOWLEDGED"))
                 .andExpect(jsonPath("$.sensor.sensorCode").exists());
-        mockMvc.perform(patch("/api/crop-storage/alerts/{id}/resolve", alert.getId()))
+        mockMvc.perform(patch("/api/crop-storage/alerts/{id}/resolve", alert.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("RESOLVED"))
                 .andExpect(jsonPath("$.sensor.sensorCode").exists());
@@ -292,7 +305,7 @@ class CropStorageHttpJpaIntegrationTest {
                                  "waste_quantity_kg":1,"packaging_date":"2026-10-30T10:00:00Z",
                                  "packaging_operator_id":"operator-1","packaging_location":"line-1",
                                  "target_storage_location_id":"%d","product_grade":"A",
-                                 "farm_id":"farm-1","block_id":"block-1","variety_id":"variety-1"}
+                                 "farm_id":"farm-1","block_id":"block-1","variety_id":"KENT"}
                                 """.formatted(NEXT_CODE.incrementAndGet(), zone.getId())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.storage_entry_id").isNotEmpty())
@@ -354,15 +367,10 @@ class CropStorageHttpJpaIntegrationTest {
         return sensorReadingRepository.save(reading);
     }
 
-    private Alert createAlert(Sensor sensor, StorageZone zone, CropStorageBatch batch) {
-        Alert alert = new Alert();
-        alert.setType("DAMAGE");
-        alert.setSeverity("HIGH");
-        alert.setMessage("Observed");
-        alert.setStatus("ACTIVE");
-        alert.setSensor(sensor);
-        alert.setStorageZone(zone);
-        alert.setBatch(batch);
-        return alertRepository.save(alert);
+    private AlertResponse createAlert(Sensor sensor, StorageZone zone, CropStorageBatch batch) {
+        return alertService.create(new AlertCreateRequest("DAMAGE", "HIGH", "Observed", "ACTIVE",
+                sensor == null ? null : new EntityReferenceRequest(sensor.getId()),
+                zone == null ? null : new EntityReferenceRequest(zone.getId()),
+                batch == null ? null : new EntityReferenceRequest(batch.getId())));
     }
 }

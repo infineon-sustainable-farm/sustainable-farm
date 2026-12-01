@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { HOME_PHOTO_SIZES, HOME_PHOTO_SRC, HOME_PHOTO_SRCSET } from './homePhoto'
 import LanguageSwitcher from './LanguageSwitcher'
+import UserMenu from './auth/UserMenu'
 import { shellTransition } from './styles'
 
 // The cards sit over the photo or over the page background: the focus outline is drawn inside the
@@ -53,7 +54,10 @@ export default function LauncherPage({ navs }) {
             <img src="/logo.webp" alt="" width="40" height="40" className="size-8 shrink-0 rounded-tile sm:size-10" />
             <p className="min-w-0 text-sm leading-tight font-semibold sm:text-base">{t('appName')}</p>
           </div>
-          <LanguageSwitcher tone="onImage" className="w-36 shrink-0" />
+          <div className="flex shrink-0 items-center gap-3">
+            <UserMenu tone="onImage" className="hidden w-56 sm:flex" />
+            <LanguageSwitcher tone="onImage" className="w-36 shrink-0" />
+          </div>
         </header>
 
         <main className="relative mx-auto flex w-full max-w-(--breakpoint-2xl) flex-1 flex-col justify-center px-4 pt-12 sm:px-8 lg:pt-8">

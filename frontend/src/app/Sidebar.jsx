@@ -3,6 +3,7 @@ import { ArrowLeft, Menu, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import LanguageSwitcher from './LanguageSwitcher'
+import UserMenu from './auth/UserMenu'
 import { focusOnPrimary, shellTransition } from './styles'
 import { useMediaQuery } from './useMediaQuery'
 
@@ -215,6 +216,7 @@ export default function Sidebar({ navs }) {
               <ModuleFooter />
             </div>
           )}
+          <UserMenu />
           <LanguageSwitcher />
         </div>
       </nav>

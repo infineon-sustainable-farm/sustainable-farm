@@ -48,7 +48,8 @@ Owners are listed in `.github/module-owners.conf`. A module owner changes only t
 | `frontend/src/locales/<en\|de\|fr>/<module>.json` | The module owner (the translations of the module, one file per language) |
 | New migration `backend/src/main/resources/db/migration/V<n>__<module>_<description>.sql` | The module owner; existing migrations, the baseline included, are never edited |
 | `backend/.../core/` | Admin |
-| `backend/.../modules/farm/`, `modules/staff/`, `modules/notification/` (shared referentials) | Admin (listed with owner PANK4SS) |
+| `backend/.../modules/farm/`, `modules/staff/`, `modules/notification/` (shared referentials), `modules/identity/` (sign-in and module roles) | Admin (listed with owner PANK4SS) |
+| `backend/.../modules/<module>/config/<Module>RoleCatalog.java` | The module owner: the roles the module offers; protect the write routes with `@RequiresModuleRole(module = "<module>")` and hide the buttons with `useAccess("<module>").canEdit` (ADR 0005) |
 | `frontend/src/app/` (shell, router, launcher) | Admin |
 | `frontend/src/shared/` (`ui`, `api`, `i18n`, `hooks`, `utils`) and `frontend/src/index.css` | Admin |
 | `frontend/src/locales/<language>/common.json` | Admin |
@@ -64,8 +65,8 @@ Owners are listed in `.github/module-owners.conf`. A module owner changes only t
 | ALIX6S | `visitormanagement` |
 | brecheyn | `watersupply` |
 | Dark1920 | `energysupply` |
-| TaniaW777 | `sitesecurity` (excluded module) |
-| christelle-dehoumon | `cropstorage` (excluded module) |
+| TaniaW777 | `sitesecurity` |
+| christelle-dehoumon | `cropstorage` |
 
 Rules:
 

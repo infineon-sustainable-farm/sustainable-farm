@@ -20,14 +20,15 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Loads the one demo data set of every module, {@code seed/demo-data.sql}, at startup in the
  * {@code dev} profile only: never in production nor in the tests.
  *
- * <p>It runs last among the startup runners, after the reference data that every profile
- * loads (the plants variety catalogue, the IoT system person), which the data set references.
+ * <p>It runs after the reference data that every profile loads (the plants variety catalogue,
+ * the IoT system person), which the data set references, and just before the demo data sets of
+ * the modules ({@code LOWEST_PRECEDENCE}), which may reference its people and farms.
  * The script runs in one transaction, and only when the {@code farm} table is empty: a restart,
  * or a database where someone entered a farm, gets no row from it. It is PostgreSQL SQL.</p>
  */
 @Component
 @Profile("dev")
-@Order(Ordered.LOWEST_PRECEDENCE)
+@Order(Ordered.LOWEST_PRECEDENCE - 1)
 public class DemoDataSeeder implements ApplicationRunner {
 
     /** The demo data set. */

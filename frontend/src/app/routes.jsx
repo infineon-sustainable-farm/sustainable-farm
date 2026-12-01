@@ -3,10 +3,14 @@ import LauncherPage from './LauncherPage'
 import NotFoundPage from './NotFoundPage'
 import RootLayout from './RootLayout'
 import RouteError from './RouteError'
+import { authRoutes } from './auth/authRoutes'
+import RequireAuth from './auth/RequireAuth'
 
 /**
  * Route tree of the application, built from the modules (see modules.js):
  *
+ * - the sign-in pages (app/auth, ADR 0005), open;
+ * - behind RequireAuth (open without the identity module):
  * - `/`: the launcher, full screen, one tile per integrated module;
  * - modules that opted into the shell: under AppLayout (the module's own sidebar);
  * - the other modules: as before, each with its own layout;
@@ -25,14 +29,21 @@ export function buildAppRoutes(modules) {
       element: <RootLayout />,
       errorElement: <RouteError fullScreen />,
       children: [
-        { index: true, element: <LauncherPage navs={navs} /> },
-        ...ownLayoutRoutes,
+        ...authRoutes.open,
         {
-          element: <AppLayout navs={navs} />,
+          element: <RequireAuth />,
           children: [
+            ...authRoutes.signedIn,
+            { index: true, element: <LauncherPage navs={navs} /> },
+            ...ownLayoutRoutes,
             {
-              errorElement: <RouteError />,
-              children: [...shellRoutes, { path: '*', element: <NotFoundPage /> }],
+              element: <AppLayout navs={navs} />,
+              children: [
+                {
+                  errorElement: <RouteError />,
+                  children: [...shellRoutes, { path: '*', element: <NotFoundPage /> }],
+                },
+              ],
             },
           ],
         },

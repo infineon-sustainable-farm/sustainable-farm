@@ -1,7 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.cropstorage.service;
 
 import com.infineonbit.sustainablefarm.core.money.Money;
-import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.AlertResponse;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.BatchRef;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.BatchResponse;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.LossRecordResponse;
@@ -14,7 +13,6 @@ import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageRespon
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.SupplierResponse;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.ZoneRef;
 import com.infineonbit.sustainablefarm.modules.cropstorage.dto.CropStorageResponses.ZoneResponse;
-import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Alert;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.CropStorageBatch;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.LossRecord;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.QualityCheck;
@@ -24,13 +22,16 @@ import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StockMovement;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.StorageZone;
 import com.infineonbit.sustainablefarm.modules.cropstorage.entity.Supplier;
 import com.infineonbit.sustainablefarm.modules.plants.api.CatalogVariety;
+import com.infineonbit.sustainablefarm.modules.plants.api.HarvestLookup;
 import com.infineonbit.sustainablefarm.modules.plants.api.VarietyCatalog;
 import com.infineonbit.sustainablefarm.modules.staff.api.PersonDirectory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,6 +50,7 @@ public class CropStorageMapper {
 
     private final VarietyCatalog varietyCatalog;
     private final PersonDirectory personDirectory;
+    private final HarvestLookup harvestLookup;
 
     public ZoneResponse zone(StorageZone z) {
         return new ZoneResponse(z.getId(), z.getZoneCode(), z.getName(), z.getDescription(), z.getCapacityKg(),
@@ -71,15 +73,23 @@ public class CropStorageMapper {
                 ? varietyCatalog.listVarieties().stream()
                         .collect(Collectors.toMap(CatalogVariety::key, CatalogVariety::name, (a, b) -> a))
                 : Map.of();
+        // The harvest date of a Plants harvest is read from Plants, not from a local copy.
+        Map<Long, LocalDate> harvestDates = new HashMap<>();
+        batches.stream().map(CropStorageBatch::getHarvestId).filter(Objects::nonNull).distinct()
+                .forEach(id -> harvestLookup.findHarvest(id)
+                        .ifPresent(h -> harvestDates.put(id, h.harvestDate())));
         return batches.stream().map(b -> new BatchResponse(
                 b.getId(), b.getVersion(), b.getBatchCode(), b.getProductType(), b.getProductStage(),
                 b.getOrigin(), supplierRef(b.getSupplier()), b.getVarietyKey(),
                 b.getVarietyKey() == null ? null : varietyNames.get(b.getVarietyKey()),
-                b.getHarvestDate(), b.getHarvestId(), b.getProcessingDate(), b.getPackagingDate(),
+                b.getHarvestId() != null && harvestDates.containsKey(b.getHarvestId())
+                        ? harvestDates.get(b.getHarvestId()) : b.getHarvestDate(),
+                b.getHarvestId(), b.getProcessingDate(), b.getPackagingDate(),
                 b.getStorageEntryDate(), b.getInitialQuantityKg(), b.getCurrentQuantityKg(),
                 b.getMoisturePercent(), b.getQualityGrade(), b.getStatus(), zoneRef(b.getStorageZone()),
                 b.getExpectedDispatchDate(), b.getExpiryDate(), b.getCustomerPriority(),
-                amount(b.getValuePerKg()), b.getCreatedAt(), b.getUpdatedAt())).toList();
+                amount(b.getValuePerKg()), b.getProcessingBatchId(), b.getPackagingRecordId(),
+                b.getCreatedAt(), b.getUpdatedAt())).toList();
     }
 
     public MovementResponse movement(StockMovement m) {
@@ -117,11 +127,6 @@ public class CropStorageMapper {
                 amount(l.getValue()), l.getRecordedAt());
     }
 
-    public AlertResponse alert(Alert a) {
-        return new AlertResponse(a.getId(), a.getType(), a.getSeverity(), a.getMessage(), a.getStatus(),
-                sensorRef(a.getSensor()), zoneRef(a.getStorageZone()), batchRef(a.getBatch()),
-                a.getCorrectiveAction(), a.getCreatedAt());
-    }
 
     public static <T, R> List<R> all(Collection<T> rows, Function<T, R> mapping) {
         return rows.stream().map(mapping).toList();

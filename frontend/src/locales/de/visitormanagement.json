@@ -433,7 +433,8 @@
       "phoneTooLong": "Die Telefonnummer darf höchstens {{max}} Zeichen lang sein.",
       "save": "Person speichern",
       "create": "Person anlegen"
-    }
+    },
+    "access": "Zugang"
   },
   "education": {
     "documentTitle": "Bildungsprogramm — Besucherverwaltung",
