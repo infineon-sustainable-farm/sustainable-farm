@@ -62,5 +62,83 @@
     "askToAdd": "Ask the {{module}} module to add it.",
     "notInList": "Not in the list? Ask the {{module}} module.",
     "addIn": "Add it in {{module}}"
+  },
+  "auth": {
+    "unavailable": "The server does not answer. Try again in a moment.",
+    "cancel": "Cancel",
+    "backToLogin": "Back to sign-in",
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm the new password",
+      "passwordRule": "At least {{count}} characters.",
+      "mismatch": "The two passwords are different."
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "With the email of the Staff directory.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "refused": "Wrong email or password, or the account is not active."
+    },
+    "invitation": {
+      "title": "Choose your password",
+      "subtitle": "Your account is ready. Choose the password you will sign in with.",
+      "submit": "Save the password",
+      "done": "Your password is saved. You can sign in."
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Choose a new password.",
+      "submit": "Save the password",
+      "done": "Your password is changed. You can sign in.",
+      "requestTitle": "Forgot your password?",
+      "requestSubtitle": "Enter your email: if it has an account, a link to choose a new password is sent to it.",
+      "requestSubmit": "Send the link",
+      "requestSent": "If this email has an account, a link was sent to it. It is valid 1 hour."
+    },
+    "change": {
+      "title": "Change your password",
+      "subtitle": "Enter your current password, then the new one.",
+      "required": "Your password is temporary: choose your own before you continue.",
+      "submit": "Change the password",
+      "done": "Password changed."
+    },
+    "menu": {
+      "changePassword": "Change password",
+      "signOut": "Sign out"
+    },
+    "roles": {
+      "PLATFORM_ADMIN": "Platform admin",
+      "MEMBER": "Member"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "INVITED": "Invited",
+      "DISABLED": "Disabled"
+    },
+    "moduleRole": {
+      "EDITOR": "Can edit"
+    },
+    "access": {
+      "title": "Access of {{name}}",
+      "account": "Sign-in account",
+      "noEmail": "No email in the Staff directory",
+      "noAccount": "No account",
+      "platformRole": "Platform role",
+      "disable": "Disable the account",
+      "enable": "Enable the account",
+      "resetLink": "Password reset link",
+      "invite": "Invite to sign in",
+      "inviteAgain": "Send a new invitation",
+      "emailSent": "The email was sent.",
+      "linkToShare": "No email is sent by the application. Give this one-time link to the person:",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "moduleRoles": "Module roles",
+      "moduleRolesHint": "Everyone signed in can read every module. Editing a module needs its role. A platform admin can edit everything."
+    }
   }
 }

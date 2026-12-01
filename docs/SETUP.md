@@ -66,6 +66,17 @@ scripts/demo.sh logs      # backend logs
 
 The demo data is one SQL file, `backend/src/main/resources/seed/demo-data.sql`, loaded by the backend in the `dev` profile when the database has no farm. To change it, edit the file and run `scripts/demo.sh reset`.
 
+### Sign in to the demo
+
+In the `dev` profile every person of the demo directory gets an account at the first start ([ADR 0005](adr/0005-authentification-et-autorisations.md)):
+
+| Account | Email | Password |
+|---|---|---|
+| Platform admin (accounts and roles, edits every module) | `aminata.konate@ferme-banfora.example` | `farm-demo-2026` |
+| Members, with the EDITOR role of one or two modules | the other emails of the Staff screen, for example `lassina.dao@ferme-banfora.example` (machinery) | `farm-demo-2026` |
+
+These accounts exist for the demo only. Outside the `dev` profile, set `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME` and `APP_ADMIN_PASSWORD` in `.env`: the first platform admin is created at startup with this temporary password, to change at the first sign-in; the other people are then invited from the Access button of the Staff screen. With `APP_IDENTITY_ENABLED=false` the application runs without sign-in.
+
 ### With Docker Compose directly
 
 ```bash

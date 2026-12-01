@@ -23,9 +23,11 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
  *   <li>{@code core} depends on no module.</li>
  *   <li>Errors are handled only in {@code core}: no controller advice (plain or REST) and no
  *       class named {@code *ExceptionHandler} elsewhere.</li>
+ *   <li>Spring Security is used only by {@code modules.identity} and the open chain of
+ *       {@code core.config}, and nothing depends on {@code modules.identity} (ADR 0005).</li>
  * </ul>
  *
- * <p>Only production classes are checked. The three rules are strict: no violation is frozen.</p>
+ * <p>Only production classes are checked. The rules are strict: no violation is frozen.</p>
  */
 @AnalyzeClasses(
         packages = ModuleBoundariesTest.ROOT,
@@ -55,6 +57,22 @@ class ModuleBoundariesTest {
                     .orShould().beAnnotatedWith(ControllerAdvice.class)
                     .orShould().haveSimpleNameEndingWith("ExceptionHandler")
                     .as("errors are handled only in core");
+
+    /** ADR 0005: sign-in and sessions live in the identity module only (and the open chain of core.config). */
+    @ArchTest
+    static final ArchRule spring_security_only_in_identity =
+            noClasses().that().resideInAPackage(ROOT + "..")
+                    .and().resideOutsideOfPackages(ROOT + ".core.config..", MODULES + "identity..")
+                    .should().dependOnClassesThat().resideInAPackage("org.springframework.security..")
+                    .as("Spring Security is used only by the identity module and the open chain of core.config");
+
+    /** ADR 0005: nothing depends on the identity module, which can be disabled or removed; modules read core.security. */
+    @ArchTest
+    static final ArchRule nothing_depends_on_identity =
+            noClasses().that().resideInAPackage(ROOT + "..")
+                    .and().resideOutsideOfPackage(MODULES + "identity..")
+                    .should().dependOnClassesThat().resideInAPackage(MODULES + "identity..")
+                    .as("nothing depends on the identity module: it stays detachable");
 
     private static ArchCondition<JavaClass> dependOnOtherModulesOnlyThroughTheirApi() {
         return new ArchCondition<>("depend on other modules only through their api package") {

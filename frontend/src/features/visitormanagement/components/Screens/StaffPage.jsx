@@ -8,6 +8,8 @@ import { useLabels } from "../../utils/labels";
 import StaffForm from "../Forms/StaffForm";
 import StaffTable from "../StaffTable";
 import { LoadError, LoadingBlock } from "../LoadState";
+import StaffAccessPanel from "../../../../app/auth/StaffAccessPanel";
+import { useCanManageAccess } from "../../../../app/auth/useCanManageAccess";
 
 const ROLES = ["GUIDE", "RECEPTION", "MANAGER"];
 /** Role filter value of the people without a visitor role (farm workers). */
@@ -21,6 +23,9 @@ export default function StaffPage() {
     const [formKey, setFormKey] = useState(0);
     const [roleFilter, setRoleFilter] = useState("");
     const [showInactive, setShowInactive] = useState(false);
+    // Sign-in access of a member (ADR 0005): only for platform admins, only with the identity module.
+    const canManageAccess = useCanManageAccess();
+    const [accessTarget, setAccessTarget] = useState(null);
     // "?create=1": another module sent the user here to add a person (app/ownerLinks.js).
     const [createRequested, clearCreateRequest] = useCreateParam();
     const formOpen = formState.open || createRequested;
@@ -148,6 +153,7 @@ export default function StaffPage() {
                         onAction={(member, action) => statusMutation.mutate({ staff: member, action })}
                         onDeactivate={requestDeactivate}
                         onEdit={openEdit}
+                        onAccess={canManageAccess ? setAccessTarget : undefined}
                     />
                     <p className="text-xs text-text-muted">{t("staff.footnote")}</p>
                 </>
@@ -172,6 +178,8 @@ export default function StaffPage() {
                     />
                 )}
             </Modal>
+
+            <StaffAccessPanel person={accessTarget} onClose={() => setAccessTarget(null)} />
 
             <ConfirmDialog
                 open={Boolean(deactivateTarget)}

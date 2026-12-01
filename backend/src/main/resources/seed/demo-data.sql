@@ -1020,3 +1020,25 @@ FROM booking b
 JOIN visitor v ON v.id = b.visitor_id
 JOIN time_slot ts ON ts.id = b.time_slot_id
 WHERE b.status = 'CONFIRMED';
+
+-- ----------------------------------------------------------------------------
+-- identity: module roles of the demo people (ADR 0005). The demo accounts themselves are created
+-- at startup (identity, dev profile: password hashes are not kept in SQL); the first person is the
+-- platform admin and holds every role.
+-- ----------------------------------------------------------------------------
+
+INSERT INTO module_role_assignment (created_at, updated_at, person_id, module, role)
+SELECT now(), now(), p.id, r.module, 'EDITOR'
+FROM (VALUES
+    ('mariam.sanou@ferme-banfora.example',       'visitormanagement'),
+    ('souleymane.barro@ferme-banfora.example',   'visitormanagement'),
+    ('aminata.konate@ferme-banfora.example',     'plants'),
+    ('aminata.konate@ferme-banfora.example',     'cropstorage'),
+    ('issouf.coulibaly@ferme-banfora.example',   'sitesecurity'),
+    ('fatoumata.sawadogo@ferme-banfora.example', 'watersupply'),
+    ('fatoumata.sawadogo@ferme-banfora.example', 'energysupply'),
+    ('seydou.hien@ferme-banfora.example',        'producttransformation'),
+    ('rasmata.zongo@ferme-banfora.example',      'salesmarketing'),
+    ('lassina.dao@ferme-banfora.example',        'machinery')
+) AS r(email, module)
+JOIN person p ON p.email = r.email;

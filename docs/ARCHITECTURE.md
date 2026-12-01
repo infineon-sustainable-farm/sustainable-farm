@@ -48,7 +48,7 @@ flowchart LR
 | `sustainable-farm-backend` | `eclipse-temurin:21-jre-alpine`, built with `maven:3.9-eclipse-temurin-21` | `${BACKEND_PORT:-8080}` to 8080 | `backend/Dockerfile` |
 | `sustainable-farm-db` | `postgres:17-alpine` | `${POSTGRES_PORT}` to 5432 | `docker-compose.yml` |
 
-The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once the backend answers `/actuator/health`. There is no authentication yet: `core.config.SecurityConfig` opens every route (out of scope of the integration, see the plan non-goals).
+The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once the backend answers `/actuator/health`. Sign-in, sessions and module roles come from the identity module ([ADR 0005](adr/0005-authentification-et-autorisations.md), section 2.9).
 
 ## 2. Backend
 
@@ -57,7 +57,8 @@ The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once
 | Package | Content |
 |---|---|
 | `com.infineonbit.sustainablefarm` | `SustainableFarmApplication`, the entry point |
-| `core.config` | `SecurityConfig` (one chain for the whole app), `WebConfig` (CORS from `app.cors.allowed-origins`), `OpenApiConfig` |
+| `core.config` | `SecurityConfig` (the open chain, used when the identity module is off), `WebConfig` (CORS from `app.cors.allowed-origins`), `OpenApiConfig`, the demo data seeder |
+| `core.security` | The security contract of the modules (ADR 0005): `CurrentUser`, `CurrentUserProvider`, `ModuleRoleCatalog`, `@RequiresModuleRole` and its interceptor |
 | `core.entity` | `BaseEntity`: `Long` IDENTITY `id`, `created_at` and `updated_at` as `Instant` |
 | `core.exception` | `ApiError`, `CoreExceptionHandler` and the exceptions modules throw |
 | `core.money` | `Money` (embeddable amount and currency), `CurrencyCode`, the `CurrencyConversion` port |
@@ -277,6 +278,19 @@ Every error response has this body:
 
 The frontend client (`frontend/src/shared/api/client.js`) turns any error into an `Error` whose `message` is `ApiError.message`, with `status` and `data` attached.
 
+### 2.9 Authentication and module roles
+
+The identity module (`modules.identity`, [ADR 0005](adr/0005-authentification-et-autorisations.md)) signs people of the `staff` directory in, keeps server sessions in the database and stores who holds which module role. The modules only read `core.security`:
+
+| A module wants to | It uses |
+|---|---|
+| Offer roles | A `ModuleRoleCatalog` bean in its `config` package; today `ModuleRoleCatalog.editor("<module>")`, one role `EDITOR` |
+| Protect a write route | `@RequiresModuleRole(module = "<module>")` on the controller method or class (EDITOR by default); a platform admin always passes |
+| Know who is calling | `CurrentUserProvider.current()` (empty for nobody, absent when identity is off) |
+| Hide a button in the frontend | `useAccess("<module>").canEdit` from `frontend/src/shared/auth` |
+
+Everyone signed in reads every module; writing needs the module role (routes protected module by module). Detachable: with `APP_IDENTITY_ENABLED=false`, or without `modules.identity` and `frontend/src/app/auth`, the application runs with open access; ArchUnit checks that nothing depends on `identity` and that only `identity` and `core.config` use Spring Security.
+
 ## 3. Frontend
 
 ### 3.1 Layout
@@ -353,6 +367,10 @@ Module screens are declared with `shared/utils/lazyScreen` (`React.lazy`), one c
 | `WEATHER_LATITUDE`, `WEATHER_LONGITUDE` | `app.weather.*` | Site coordinates shared by every module (Banfora by default) |
 | `APP_MAIL_ENABLED`, `APP_MAIL_FROM`, `SPRING_MAIL_*` | `app.mail.*`, Spring Mail | Optional real e-mail; console output otherwise |
 | `VITE_API_URL` | frontend build | Empty: the frontend calls the API on its own origin |
+| `APP_IDENTITY_ENABLED` | `app.identity.enabled` | Sign-in and module roles (default `true`); `false` runs with open access |
+| `APP_PUBLIC_URL` | `app.identity.public-url` | Address of the application in the invitation and reset links |
+| `APP_SECURE_COOKIE` | `server.servlet.session.cookie.secure` | `true` behind HTTPS |
+| `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME`, `APP_ADMIN_PASSWORD` | `app.identity.admin.*` | First platform admin, created when there is none (temporary password) |
 
 The full list with defaults is in `.env.example` and [Setup](SETUP.md).
 
@@ -383,6 +401,6 @@ The integration audit of 2026-11-29 left work in each module; the admin fixed it
 
 | Topic | Note |
 |---|---|
-| Authentication | To be built once for the platform on `staff.person`: identity in `core`, roles and permissions declared by each module (next step, ADR to come) |
+| Module roles in use | The foundation is in place (ADR 0005); each module still has to protect its write routes and hide its buttons (step 3) |
 | Event persistence | Spring events are not persisted: a listener failing after commit does not replay. Spring Modulith is the candidate ([ADR 0003](adr/0003-communication-entre-modules.md)) |
 | Plural table names | salesmarketing and watersupply keep plural table names; renaming them is possible at the next baseline since the database is disposable |

@@ -57,7 +57,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.flyway.enabled=false",
         "spring.jpa.open-in-view=false",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.sql.init.mode=never"
+        "spring.sql.init.mode=never",
+        // The module API with open access, as without the identity module (ADR 0005).
+        "app.identity.enabled=false",
+        "spring.session.jdbc.initialize-schema=always"
 })
 @Import(CropStorageHttpTestConfiguration.class)
 class CropStorageHttpJpaIntegrationTest {
