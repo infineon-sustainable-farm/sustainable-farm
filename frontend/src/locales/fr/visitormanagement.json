@@ -433,7 +433,8 @@
       "phoneTooLong": "Le téléphone doit faire au plus {{max}} caractères.",
       "save": "Enregistrer la personne",
       "create": "Créer la personne"
-    }
+    },
+    "access": "Accès"
   },
   "education": {
     "documentTitle": "Programme pédagogique — Gestion des visiteurs",

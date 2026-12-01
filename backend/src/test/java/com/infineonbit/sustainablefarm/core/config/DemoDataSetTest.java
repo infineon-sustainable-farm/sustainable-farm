@@ -59,6 +59,13 @@ class DemoDataSetTest {
      */
     private static final List<String> EMPTY_ON_PURPOSE = List.of("iot_commands", "growth_phase_yield_share");
 
+    /**
+     * Identity tables filled outside the SQL data set (ADR 0005): the accounts at startup (they
+     * hold password hashes), the one-time links and the sessions while the application runs.
+     */
+    private static final List<String> NOT_IN_THE_DATA_SET = List.of("user_account", "account_token",
+            "spring_session", "spring_session_attributes");
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -92,6 +99,9 @@ class DemoDataSetTest {
         assertThat(tables).hasSizeGreaterThan(80);
 
         for (String table : tables) {
+            if (NOT_IN_THE_DATA_SET.contains(table)) {
+                continue;
+            }
             Integer rows = jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
             if (EMPTY_ON_PURPOSE.contains(table)) {
                 assertThat(rows).as("rows in %s", table).isZero();
