@@ -70,17 +70,20 @@ The demo data is one SQL file, `backend/src/main/resources/seed/demo-data.sql`, 
 
 In the `dev` profile every person of the demo directory gets an account at the first start, password `farm-demo-2026` ([ADR 0005](adr/0005-authentification-et-autorisations.md)). Each one shows a case:
 
-| Email (`@ferme-banfora.example`) | Roles | What it shows |
+The demo people carry the first names of the project contributors, each one on the module they own.
+
+| Email (`@sustainablefarm.example`) | Roles | What it shows |
 |---|---|---|
-| `aminata.konate` | Platform admin | Every module, and the Administration screen (shield icon of the user menu) |
-| `lassina.dao` | Editor of machinery | One module only: the sign-in goes straight into machinery |
-| `mariam.sanou` | Editor of visitor management | One module only |
-| `seydou.hien` | Editor of product transformation and crop storage, reader of plants | A launcher of three modules; plants is read only |
-| `rasmata.zongo` | Editor of sales and marketing, reader of product transformation | Two modules |
-| `fatoumata.sawadogo` | Editor of water supply, energy supply and the farm referential | Farms, fields and zones can be changed |
-| `moumouni.ouattara` | Reader of every module, editor of plants, admin of site security | The manager |
-| `issouf.coulibaly` | User of site security (dashboard and access log, open and controlled zones) | The permissions inside a module |
-| `souleymane.barro` | None | The launcher without any module |
+| `wilfried` | Platform admin | Lands on the Administration screen: accounts, invitations, roles; opens every module |
+| `rayane` | Editor of machinery | One module only: the sign-in goes straight into machinery |
+| `ben` | Editor of product transformation, reader of plants | Two modules; plants is read only |
+| `christelle` | Editor of crop storage, reader of product transformation | Two modules |
+| `tania` | Admin of site security | Site Security with every screen and zone |
+| `esther` | Editor of plants | One module only |
+| `alix` | Editor of visitor management, user of site security (dashboard and access log, open and controlled zones) | The permissions inside a module |
+| `phares` | Editor of water supply and of the farm referential | Farms, fields and zones can be changed |
+| `aida` | Editor of energy supply | One module only |
+| `marieta` | Editor of sales and marketing, reader of product transformation | Two modules |
 
 These accounts exist for the demo only. Outside the `dev` profile, set `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME` and `APP_ADMIN_PASSWORD` in `.env`: the first platform admin is created at startup with this temporary password, to change at the first sign-in; the other people are then invited from the Administration screen, where they get their module roles. With `APP_IDENTITY_ENABLED=false` the application runs without sign-in.
 

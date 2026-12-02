@@ -73,7 +73,7 @@ Migration : `V7__identity_accounts_and_roles.sql`. Un compte n'a ni nom ni tél�
 | Hachage | BCrypt derrière le `DelegatingPasswordEncoder` de Spring Security : aucune dépendance de plus, et un algorithme plus fort pourra le remplacer sans migration (les hashes sont préfixés et mis à niveau à la connexion) |
 | Règles | 12 à 128 caractères, pas de règle de composition, refus des mots de passe courants et de l'e-mail |
 | Premier admin | Au démarrage, s'il n'existe aucun `PLATFORM_ADMIN` actif : la personne et le compte depuis `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME`, `APP_ADMIN_PASSWORD`, mot de passe à changer à la première connexion |
-| Démo | En profil `dev`, sur une base sans compte : un compte par personne de l'annuaire avec un e-mail, mot de passe `farm-demo-2026`, la première personne (ordre alphabétique) est admin plateforme |
+| Démo | En profil `dev`, sur une base sans compte : un compte par personne de l'annuaire avec un e-mail, mot de passe `farm-demo-2026` ; la personne de `app.identity.demo-admin-email` (Wilfried) est admin plateforme. Les personnes de démo portent le prénom des contributeurs du projet, chacun sur son module (docs/SETUP.md) |
 
 ### Invitations et réinitialisation
 

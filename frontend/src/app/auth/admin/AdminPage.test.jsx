@@ -19,11 +19,11 @@ const CATALOGS = [
   { module: 'machinery', sharedReads: false, roles: [{ code: 'VIEWER', writes: false }, { code: 'EDITOR', writes: true }] },
   { module: 'plants', sharedReads: false, roles: [{ code: 'VIEWER', writes: false }, { code: 'EDITOR', writes: true }] },
 ]
-const LASSINA = {
-  personId: 9, fullName: 'Lassina Dao', email: 'lassina@example.test',
+const RAYANE = {
+  personId: 9, fullName: 'Rayane', email: 'rayane@example.test',
   account: { accountId: 19, status: 'ACTIVE', globalRole: 'MEMBER' }, moduleRoles: { machinery: 'EDITOR' },
 }
-const SOULEYMANE = { personId: 3, fullName: 'Souleymane Barro', email: null, account: null, moduleRoles: {} }
+const AIDA = { personId: 3, fullName: 'Aïda', email: null, account: null, moduleRoles: {} }
 
 function renderAdmin(user) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -40,18 +40,18 @@ function renderAdmin(user) {
   )
 }
 
-const admin = { fullName: 'Aminata Konate', globalRole: 'PLATFORM_ADMIN', moduleAccess: {} }
+const admin = { fullName: 'Wilfried', globalRole: 'PLATFORM_ADMIN', moduleAccess: {} }
 
 describe('AdminPage', () => {
   beforeEach(() => {
-    authApi.people.mockResolvedValue([LASSINA, SOULEYMANE])
+    authApi.people.mockResolvedValue([RAYANE, AIDA])
     authApi.catalogs.mockResolvedValue(CATALOGS)
-    authApi.personAccess.mockResolvedValue(LASSINA)
-    authApi.setModuleRole.mockResolvedValue({ ...LASSINA, moduleRoles: { machinery: 'EDITOR', plants: 'VIEWER' } })
+    authApi.personAccess.mockResolvedValue(RAYANE)
+    authApi.setModuleRole.mockResolvedValue({ ...RAYANE, moduleRoles: { machinery: 'EDITOR', plants: 'VIEWER' } })
   })
 
   it('is refused to a user who is not a platform admin', () => {
-    renderAdmin({ fullName: 'Lassina Dao', globalRole: 'MEMBER', moduleAccess: {} })
+    renderAdmin({ fullName: 'Rayane', globalRole: 'MEMBER', moduleAccess: {} })
     expect(screen.getByText(i18n.t('auth.admin.forbiddenTitle'))).toBeInTheDocument()
     expect(authApi.people).not.toHaveBeenCalled()
   })
@@ -59,17 +59,17 @@ describe('AdminPage', () => {
   it('lists the people with their account, and filters them', async () => {
     renderAdmin(admin)
     const table = await screen.findByRole('table', { name: i18n.t('auth.admin.tabs.people') })
-    expect(await within(table).findByText('Lassina Dao')).toBeInTheDocument()
-    expect(within(table).getByText('Souleymane Barro')).toBeInTheDocument()
+    expect(await within(table).findByText('Rayane')).toBeInTheDocument()
+    expect(within(table).getByText('Aïda')).toBeInTheDocument()
     expect(within(table).getByText(i18n.t('auth.access.noAccount'))).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText(i18n.t('auth.admin.search')), { target: { value: 'lassina' } })
-    expect(within(table).queryByText('Souleymane Barro')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(i18n.t('auth.admin.search')), { target: { value: 'rayane' } })
+    expect(within(table).queryByText('Aïda')).not.toBeInTheDocument()
   })
 
   it('gives a role in a module in one click, from the person dialog', async () => {
     renderAdmin(admin)
-    fireEvent.click(await screen.findByRole('button', { name: `${i18n.t('auth.admin.actions.manage')} Lassina Dao` }))
+    fireEvent.click(await screen.findByRole('button', { name: `${i18n.t('auth.admin.actions.manage')} Rayane` }))
     const dialog = await screen.findByRole('dialog')
     const plants = await within(dialog).findByRole('radiogroup', { name: i18n.t('auth.access.roleIn', { module: 'Plants' }) })
     expect(within(plants).getByRole('radio', { name: i18n.t('auth.access.noModuleAccess') })).toHaveAttribute('aria-checked', 'true')
@@ -81,12 +81,12 @@ describe('AdminPage', () => {
 
   it('puts the next step of each person on its row and counts what needs attention', async () => {
     renderAdmin(admin)
-    expect(await screen.findByRole('button', { name: `${i18n.t('auth.admin.actions.invite')} Souleymane Barro` })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: `${i18n.t('auth.admin.actions.invite')} Aïda` })).toBeInTheDocument()
     expect(screen.getByText(`${i18n.t('auth.admin.filters.none')} (1)`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: `${i18n.t('auth.admin.filters.none')} (1)` }))
     const table = screen.getByRole('table', { name: i18n.t('auth.admin.tabs.people') })
-    expect(within(table).queryByText('Lassina Dao')).not.toBeInTheDocument()
-    expect(within(table).getByText('Souleymane Barro')).toBeInTheDocument()
+    expect(within(table).queryByText('Rayane')).not.toBeInTheDocument()
+    expect(within(table).getByText('Aïda')).toBeInTheDocument()
   })
 
   it('adds a user with its modules in one go', async () => {
@@ -119,7 +119,7 @@ describe('AdminPage', () => {
     expect(await screen.findByRole('table', { name: 'Plants' })).toBeInTheDocument()
     fireEvent.change(module, { target: { value: 'machinery' } })
     const table = await screen.findByRole('table', { name: 'Machinery' })
-    expect(within(table).getByText('Lassina Dao')).toBeInTheDocument()
-    expect(within(table).queryByText('Souleymane Barro')).not.toBeInTheDocument()
+    expect(within(table).getByText('Rayane')).toBeInTheDocument()
+    expect(within(table).queryByText('Aïda')).not.toBeInTheDocument()
   })
 })

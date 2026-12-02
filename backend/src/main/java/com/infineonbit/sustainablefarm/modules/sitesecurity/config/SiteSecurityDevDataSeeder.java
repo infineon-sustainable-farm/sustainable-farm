@@ -73,7 +73,7 @@ public class SiteSecurityDevDataSeeder {
     private final SiteSecurityOperatorRepository operatorRepository;
 
     /** The demo USER of Site Security (docs/SETUP.md): two screens, two zones. */
-    static final String DEMO_USER_EMAIL = "issouf.coulibaly@ferme-banfora.example";
+    static final String DEMO_USER_EMAIL = "alix@sustainablefarm.example";
 
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
