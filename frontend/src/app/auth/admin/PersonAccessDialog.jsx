@@ -156,11 +156,12 @@ function RoleList({ catalogs, moduleRoles, disabled, referential = false, onChan
       {catalogs.map((catalog) => {
         const roles = referential ? catalog.roles.filter((role) => role.writes) : catalog.roles
         return (
-          <li key={catalog.module} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+          <li key={catalog.module} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
             <span className="text-sm font-medium text-text">{moduleName(t, catalog.module)}</span>
+            {/* The kit's select fills its box: the box gives it its width. */}
+            <div className="w-full sm:w-52">
             <Select
               aria-label={t('auth.access.roleIn', { module: moduleName(t, catalog.module) })}
-              className="w-48"
               value={moduleRoles[catalog.module] ?? NO_ACCESS}
               disabled={disabled}
               onChange={(event) => onChange(catalog.module, event.target.value)}
@@ -170,6 +171,7 @@ function RoleList({ catalogs, moduleRoles, disabled, referential = false, onChan
                 <option key={role.code} value={role.code} title={role.description}>{roleName(t, role.code)}</option>
               ))}
             </Select>
+            </div>
           </li>
         )
       })}
