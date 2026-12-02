@@ -35,7 +35,7 @@ export function buildAppRoutes(modules) {
         {
           element: <RequireAuth />,
           children: [
-            ...authRoutes.signedIn,
+            ...authRoutes.signedIn(navs),
             { index: true, element: <LauncherPage navs={navs} /> },
             ...ownLayoutRoutes,
             {

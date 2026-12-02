@@ -6,6 +6,7 @@ import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.Account
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.Catalog;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.InviteRequest;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.ModuleRoleChange;
+import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.NewUserRequest;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.OneTimeLink;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.PersonAccess;
 import com.infineonbit.sustainablefarm.modules.identity.service.AccountService;
@@ -55,6 +56,12 @@ public class IdentityAdminController {
     @ResponseStatus(HttpStatus.CREATED)
     public OneTimeLink invite(@Valid @RequestBody InviteRequest request) {
         return accountService.invite(request.personId(), request.globalRole());
+    }
+
+    @PostMapping("/users")
+    @ResponseStatus(HttpStatus.CREATED)
+    public OneTimeLink createUser(@Valid @RequestBody NewUserRequest request) {
+        return accountService.createUser(request.fullName(), request.email(), request.globalRole(), request.moduleRoles());
     }
 
     @PatchMapping("/accounts/{accountId}")

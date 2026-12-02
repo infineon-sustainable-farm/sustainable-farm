@@ -54,6 +54,11 @@ describe('nextPath', () => {
     expect(nextPath('?next=https%3A%2F%2Fevil.example')).toBe('/')
     expect(nextPath('?next=%2F%2Fevil.example')).toBe('/')
     expect(nextPath('')).toBe('/')
+    // A platform admin lands on the Administration screen, unless it asked for a page.
+    expect(nextPath('', { globalRole: 'PLATFORM_ADMIN' })).toBe('/admin')
+    expect(nextPath('?next=%2F', { globalRole: 'PLATFORM_ADMIN' })).toBe('/admin')
+    expect(nextPath('?next=%2Fplants', { globalRole: 'PLATFORM_ADMIN' })).toBe('/plants')
+    expect(nextPath('', { globalRole: 'MEMBER' })).toBe('/')
   })
 })
 

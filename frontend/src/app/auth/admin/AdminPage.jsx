@@ -1,147 +1,169 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Lock, ShieldCheck, UserCog, Users } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Lock, MailQuestion, ShieldCheck, UserPlus, UserRoundX, Users } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { EmptyState, ErrorState, Field, IconButton, Input, PageHeader, Select, StatusBadge, Table, Tabs } from '../../../shared/ui'
+import {
+  Badge, Button, EmptyState, ErrorState, Field, Input, KpiCard, PageHeader, SegmentedControl, Select, StatusBadge, Table, Tabs,
+} from '../../../shared/ui'
 import { useAccess } from '../../../shared/auth/useAccess'
-import LanguageSwitcher from '../../LanguageSwitcher'
-import { focusOnSurface } from '../../styles'
-import UserMenu from '../UserMenu'
 import { AUTH_KEYS, authApi } from '../authApi'
+import AddUserDialog from './AddUserDialog'
+import AdminLayout from './AdminLayout'
 import PersonAccessDialog from './PersonAccessDialog'
-import { STATUS_TONES, accountState, moduleName, roleName } from './accessLabels'
+import PersonAvatar from './PersonAvatar'
+import { FILTERS, STATUS_TONES, accountState, isAdmin, lacksAccess, moduleName, roleName } from './accessLabels'
 
-const STATES = ['NONE', 'INVITED', 'ACTIVE', 'DISABLED']
+/** How many module tags a row shows before "+n". */
+const VISIBLE_TAGS = 3
 
 /**
- * The Administration screen of the platform (ADR 0005), for platform admins only: the people of
- * the directory with their account and their module roles, and who may open each module. Part of
- * app/auth: it goes away with the identity module.
+ * The Administration screen (ADR 0005): the home of a platform admin after signing in. On top what
+ * needs attention (invitations waiting, people without an account or without a module), then every
+ * person with the state of its account and the modules it opens, each with one clear action. Adding
+ * a user is the main button. Part of app/auth: it goes away with the identity module.
+ *
+ * @param {{ navs?: object[] }} props the `nav` exports of the modules (their icons)
  */
-export default function AdminPage() {
+export default function AdminPage({ navs = [] }) {
   const { t } = useTranslation()
   const { enabled, isPlatformAdmin } = useAccess()
+  return (
+    <AdminLayout>
+      {enabled && isPlatformAdmin ? (
+        <AdminContent navs={navs} />
+      ) : (
+        <EmptyState icon={Lock} title={t('auth.admin.forbiddenTitle')} message={t('auth.admin.forbidden')} />
+      )}
+    </AdminLayout>
+  )
+}
+
+function AdminContent({ navs }) {
+  const { t } = useTranslation()
+  const [params, setParams] = useSearchParams()
   const [selected, setSelected] = useState(null)
+  const [adding, setAdding] = useState(false)
+  const people = useQuery({ queryKey: AUTH_KEYS.people, queryFn: authApi.people })
+  const catalogs = useQuery({ queryKey: AUTH_KEYS.catalogs, queryFn: authApi.catalogs, staleTime: Infinity })
+  const filter = FILTERS[params.get('filter')] ? params.get('filter') : 'all'
+  const setFilter = (next) => setParams(next === 'all' ? {} : { filter: next }, { replace: true })
+  const all = people.data ?? []
+  const count = (name) => all.filter(FILTERS[name]).length
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle px-4 py-3 sm:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <img src="/logo.webp" alt="" width="40" height="40" className="size-10 shrink-0 rounded-tile" />
-          <p className="truncate font-semibold text-text">{t('appName')}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <UserMenu tone="onSurface" className="hidden w-56 sm:flex" />
-          <LanguageSwitcher tone="onSurface" className="w-36 shrink-0" />
-        </div>
-      </header>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-        <Link to="/" className={`inline-flex w-fit items-center gap-2 rounded-control text-sm font-medium text-primary hover:underline ${focusOnSurface}`}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          {t('auth.admin.back')}
-        </Link>
-        {enabled && isPlatformAdmin ? (
-          <AdminContent onOpen={setSelected} />
-        ) : (
-          <EmptyState icon={Lock} title={t('auth.admin.forbiddenTitle')} message={t('auth.admin.forbidden')} />
-        )}
-      </main>
-      <PersonAccessDialog person={selected} onClose={() => setSelected(null)} />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('auth.admin.title')}
+        subtitle={t('auth.admin.subtitle')}
+        actions={<Button icon={UserPlus} onClick={() => setAdding(true)}>{t('auth.admin.add.title')}</Button>}
+      />
+
+      {people.isError || catalogs.isError ? (
+        <ErrorState onRetry={() => { people.refetch(); catalogs.refetch() }} />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard icon={Users} label={t('auth.admin.kpi.active')} value={people.isPending ? '…' : count('active')} to="?filter=active" />
+            <KpiCard icon={MailQuestion} tone="info" label={t('auth.admin.kpi.invited')} hint={t('auth.admin.kpi.invitedHint')}
+              value={people.isPending ? '…' : count('invited')} to="?filter=invited" />
+            <KpiCard icon={UserRoundX} tone="warning" label={t('auth.admin.kpi.none')} hint={t('auth.admin.kpi.noneHint')}
+              value={people.isPending ? '…' : count('none')} to="?filter=none" />
+            <KpiCard icon={ShieldCheck} tone="error" label={t('auth.admin.kpi.noAccess')} hint={t('auth.admin.kpi.noAccessHint')}
+              value={people.isPending ? '…' : count('noAccess')} to="?filter=noAccess" />
+          </div>
+
+          <Tabs
+            label={t('auth.admin.title')}
+            defaultValue="people"
+            tabs={[
+              {
+                id: 'people',
+                label: t('auth.admin.tabs.people'),
+                icon: Users,
+                content: (
+                  <PeopleTab people={all} loading={people.isPending} filter={filter} onFilter={setFilter} count={count}
+                    onOpen={setSelected} />
+                ),
+              },
+              {
+                id: 'modules',
+                label: t('auth.admin.tabs.modules'),
+                icon: ShieldCheck,
+                content: <ModulesTab people={all} catalogs={catalogs.data ?? []} loading={people.isPending} onOpen={setSelected} />,
+              },
+            ]}
+          />
+        </>
+      )}
+
+      <PersonAccessDialog person={selected} navs={navs} onClose={() => setSelected(null)} />
+      <AddUserDialog open={adding} navs={navs} onClose={() => setAdding(false)} />
     </div>
   )
 }
 
-function AdminContent({ onOpen }) {
-  const { t } = useTranslation()
-  const people = useQuery({ queryKey: AUTH_KEYS.people, queryFn: authApi.people })
-  const catalogs = useQuery({ queryKey: AUTH_KEYS.catalogs, queryFn: authApi.catalogs, staleTime: Infinity })
-  const failed = people.isError || catalogs.isError
-  const loading = people.isPending || catalogs.isPending
-
-  return (
-    <>
-      <PageHeader title={t('auth.admin.title')} subtitle={t('auth.admin.subtitle')} />
-      {failed ? (
-        <ErrorState onRetry={() => { people.refetch(); catalogs.refetch() }} />
-      ) : (
-        <Tabs
-          label={t('auth.admin.title')}
-          defaultValue="people"
-          tabs={[
-            {
-              id: 'people',
-              label: t('auth.admin.tabs.people'),
-              icon: Users,
-              content: <PeopleTab people={people.data ?? []} loading={loading} onOpen={onOpen} />,
-            },
-            {
-              id: 'modules',
-              label: t('auth.admin.tabs.modules'),
-              icon: ShieldCheck,
-              content: (
-                <ModulesTab people={people.data ?? []} catalogs={catalogs.data ?? []} loading={loading} onOpen={onOpen} />
-              ),
-            },
-          ]}
-        />
-      )}
-    </>
-  )
-}
-
-/** Every person of the directory: account state, platform role, modules; search and state filter. */
-function PeopleTab({ people, loading, onOpen }) {
+/** The people of the directory: search, a filter by state, and one action per row. */
+function PeopleTab({ people, loading, filter, onFilter, count, onOpen }) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
-  const [state, setState] = useState('')
   const rows = useMemo(() => {
     const needle = search.trim().toLowerCase()
-    return people.filter((person) =>
-      (!state || accountState(person) === state)
+    return people.filter((person) => FILTERS[filter](person)
       && (!needle || `${person.fullName} ${person.email ?? ''}`.toLowerCase().includes(needle)))
-  }, [people, search, state])
+  }, [people, search, filter])
 
   const columns = [
-    { key: 'fullName', header: t('auth.admin.columns.name') },
-    { key: 'email', header: t('auth.admin.columns.email'), cell: (person) => person.email ?? '—' },
+    {
+      key: 'fullName',
+      header: t('auth.admin.columns.name'),
+      sortValue: (person) => person.fullName,
+      cell: (person) => (
+        <span className="flex items-center gap-3">
+          <PersonAvatar name={person.fullName} />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold text-text">{person.fullName}</span>
+            <span className="block truncate text-xs font-normal text-text-muted">{person.email ?? t('auth.access.noEmail')}</span>
+          </span>
+        </span>
+      ),
+    },
     {
       key: 'state',
       header: t('auth.admin.columns.account'),
       sortValue: accountState,
-      cell: (person) => (person.account
-        ? <StatusBadge tone={STATUS_TONES[person.account.status]} label={t(`auth.status.${person.account.status}`)} />
-        : <StatusBadge tone="neutral" label={t('auth.access.noAccount')} />),
+      hideBelow: 'sm',
+      cell: (person) => {
+        const state = accountState(person)
+        return <StatusBadge tone={STATUS_TONES[state]} label={state === 'NONE' ? t('auth.access.noAccount') : t(`auth.status.${state}`)} />
+      },
     },
     {
-      key: 'role',
-      header: t('auth.admin.columns.platformRole'),
-      sortValue: (person) => person.account?.globalRole ?? '',
-      cell: (person) => (person.account ? t(`auth.roles.${person.account.globalRole}`) : '—'),
-    },
-    {
-      key: 'modules',
-      header: t('auth.admin.columns.modules'),
-      align: 'right',
-      sortValue: (person) => moduleCount(person),
-      cell: (person) => (person.account?.globalRole === 'PLATFORM_ADMIN' ? t('auth.admin.allModules') : moduleCount(person)),
+      key: 'access',
+      hideBelow: 'md',
+      header: t('auth.admin.columns.access'),
+      sortValue: (person) => (isAdmin(person) ? 100 : Object.keys(person.moduleRoles ?? {}).length),
+      cell: (person) => <AccessTags person={person} />,
     },
   ]
 
   return (
-    <div className="flex flex-col gap-4 pt-4">
-      <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-col gap-4 pt-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <Field label={t('auth.admin.search')} className="min-w-64 flex-1">
           <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
         </Field>
-        <Field label={t('auth.admin.columns.account')} className="w-48">
-          <Select value={state} onChange={(event) => setState(event.target.value)}>
-            <option value="">{t('auth.admin.allStates')}</option>
-            {STATES.map((code) => (
-              <option key={code} value={code}>{code === 'NONE' ? t('auth.access.noAccount') : t(`auth.status.${code}`)}</option>
-            ))}
-          </Select>
-        </Field>
+        <div className="overflow-x-auto">
+          <SegmentedControl
+            label={t('auth.admin.filterLabel')}
+            value={filter}
+            onChange={onFilter}
+            options={Object.keys(FILTERS).map((name) => ({
+              value: name,
+              label: `${t(`auth.admin.filters.${name}`)} (${count(name)})`,
+            }))}
+          />
+        </div>
       </div>
       <Table
         caption={t('auth.admin.tabs.people')}
@@ -151,12 +173,43 @@ function PeopleTab({ people, loading, onOpen }) {
         loading={loading}
         emptyMessage={t('auth.admin.noPeople')}
         actionsHeader={t('auth.admin.columns.actions')}
-        rowActions={(person) => (
-          <OpenAccess person={person} onOpen={onOpen} />
-        )}
+        rowActions={(person) => <RowAction person={person} onOpen={onOpen} />}
         defaultSort={{ key: 'fullName', direction: 'asc' }}
       />
     </div>
+  )
+}
+
+/** The one action of a row, named for what the person needs next. */
+function RowAction({ person, onOpen }) {
+  const { t } = useTranslation()
+  const state = accountState(person)
+  const label = state === 'NONE' ? t('auth.admin.actions.invite') : lacksAccess(person) ? t('auth.admin.actions.giveAccess') : t('auth.admin.actions.manage')
+  return (
+    <Button
+      size="sm"
+      variant={state === 'NONE' || lacksAccess(person) ? 'primary' : 'secondary'}
+      aria-label={`${label} ${person.fullName}`}
+      onClick={() => onOpen(person)}
+    >
+      {label}
+    </Button>
+  )
+}
+
+/** The modules a person opens, as tags "Module · Role". */
+function AccessTags({ person }) {
+  const { t } = useTranslation()
+  if (isAdmin(person)) return <Badge tone="info" icon={ShieldCheck}>{t('auth.admin.allModules')}</Badge>
+  const entries = Object.entries(person.moduleRoles ?? {})
+  if (entries.length === 0) return <span className="text-sm text-text-muted">{t('auth.admin.noModule')}</span>
+  return (
+    <span className="flex flex-wrap gap-1">
+      {entries.slice(0, VISIBLE_TAGS).map(([module, role]) => (
+        <Badge key={module}>{`${moduleName(t, module)} · ${roleName(t, role)}`}</Badge>
+      ))}
+      {entries.length > VISIBLE_TAGS && <Badge>{`+${entries.length - VISIBLE_TAGS}`}</Badge>}
+    </span>
   )
 }
 
@@ -169,10 +222,20 @@ function ModulesTab({ people, catalogs: all, loading, onOpen }) {
   const current = module || catalogs[0]?.module || ''
   const catalog = catalogs.find((c) => c.module === current)
   const holders = people.filter((person) => person.moduleRoles?.[current])
-  const admins = people.filter((person) => person.account?.globalRole === 'PLATFORM_ADMIN')
+  const admins = people.filter(isAdmin)
 
   const columns = [
-    { key: 'fullName', header: t('auth.admin.columns.name') },
+    {
+      key: 'fullName',
+      header: t('auth.admin.columns.name'),
+      cell: (person) => (
+        <span className="flex items-center gap-3">
+          <PersonAvatar name={person.fullName} />
+          <span className="font-semibold text-text">{person.fullName}</span>
+        </span>
+      ),
+      sortValue: (person) => person.fullName,
+    },
     {
       key: 'role',
       header: t('auth.admin.columns.role'),
@@ -183,14 +246,15 @@ function ModulesTab({ people, catalogs: all, loading, onOpen }) {
       key: 'state',
       header: t('auth.admin.columns.account'),
       sortValue: accountState,
-      cell: (person) => (person.account
-        ? <StatusBadge tone={STATUS_TONES[person.account.status]} label={t(`auth.status.${person.account.status}`)} />
-        : <StatusBadge tone="neutral" label={t('auth.access.noAccount')} />),
+      cell: (person) => {
+        const state = accountState(person)
+        return <StatusBadge tone={STATUS_TONES[state]} label={state === 'NONE' ? t('auth.access.noAccount') : t(`auth.status.${state}`)} />
+      },
     },
   ]
 
   return (
-    <div className="flex flex-col gap-4 pt-4">
+    <div className="flex flex-col gap-4 pt-2">
       <Field label={t('auth.admin.module')} className="w-64">
         <Select value={current} onChange={(event) => setModule(event.target.value)}>
           {catalogs.map((c) => <option key={c.module} value={c.module}>{moduleName(t, c.module)}</option>)}
@@ -205,7 +269,11 @@ function ModulesTab({ people, catalogs: all, loading, onOpen }) {
         loading={loading}
         emptyMessage={t('auth.admin.nobodyInModule')}
         actionsHeader={t('auth.admin.columns.actions')}
-        rowActions={(person) => <OpenAccess person={person} onOpen={onOpen} />}
+        rowActions={(person) => (
+          <Button size="sm" variant="secondary" aria-label={`${t('auth.admin.actions.manage')} ${person.fullName}`} onClick={() => onOpen(person)}>
+            {t('auth.admin.actions.manage')}
+          </Button>
+        )}
         defaultSort={{ key: 'fullName', direction: 'asc' }}
       />
       {admins.length > 0 && (
@@ -215,15 +283,4 @@ function ModulesTab({ people, catalogs: all, loading, onOpen }) {
       )}
     </div>
   )
-}
-
-function OpenAccess({ person, onOpen }) {
-  const { t } = useTranslation()
-  return (
-    <IconButton icon={UserCog} label={t('auth.admin.manage', { name: person.fullName })} onClick={() => onOpen(person)} />
-  )
-}
-
-function moduleCount(person) {
-  return Object.keys(person.moduleRoles ?? {}).length
 }

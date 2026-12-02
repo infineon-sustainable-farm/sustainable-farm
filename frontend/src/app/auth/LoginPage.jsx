@@ -24,7 +24,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (loading) return null
-  if (!enabled || user) return <Navigate to={nextPath(location.search)} replace />
+  if (!enabled || user) return <Navigate to={nextPath(location.search, user)} replace />
 
   async function submit(event) {
     event.preventDefault()

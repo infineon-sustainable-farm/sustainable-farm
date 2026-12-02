@@ -37,7 +37,7 @@ L'identité est construite une seule fois, dans l'application, sans fournisseur 
 | Moyen | Effet |
 |---|---|
 | `APP_IDENTITY_ENABLED=false` (`app.identity.enabled`) | Tous les beans d'`identity` portent `@IdentityEnabled` : ils ne sont pas créés. La chaîne ouverte du `core` répond, l'intercepteur ne vérifie rien (aucun `CurrentUserProvider`), `/api/auth/status` répond 404 et le frontend tourne sans connexion, avec tous les modules |
-| Supprimer `modules/identity` et `frontend/src/app/auth` | Même effet ; rien d'autre ne dépend de ces dossiers (règle ArchUnit). Côté frontend, retirer `AuthProvider` de `main.jsx`, `RequireAuth` et `authRoutes` de `app/routes.jsx`, `UserMenu` du lanceur, de la barre latérale ; l'écran Administration part avec `app/auth` |
+| Supprimer `modules/identity` et `frontend/src/app/auth` | Même effet ; rien d'autre ne dépend de ces dossiers (règle ArchUnit). Côté frontend, retirer `AuthProvider` de `main.jsx`, `RequireAuth` et `authRoutes` de `app/routes.jsx`, `UserMenu` et `AdminLink` du lanceur, `UserMenu` de la barre latérale ; l'écran Administration part avec `app/auth` |
 
 Deux règles ArchUnit le garantissent : Spring Security n'est utilisé que par `identity` et la chaîne ouverte de `core.config` ; aucune classe hors d'`identity` ne dépend d'`identity`.
 
@@ -120,7 +120,7 @@ Les rôles s'attribuent dans l'écran Administration de la plateforme (`/admin`)
 | Garde | `RequireAuth` entoure le lanceur et les modules : vers `/login?next=...` sans session, vers `/change-password` avec un mot de passe temporaire. `RequireModuleAccess` entoure les routes de chaque module : sans rôle, une page « pas d'accès à ce module » |
 | Lanceur | Seulement les modules attribués ; avec un seul module, l'utilisateur y entre directement ; sans module, un message dit qu'un admin donne les accès. La barre latérale suit la même règle |
 | Utilisateur | Nom, rôle, écran Administration (admins plateforme), changement de mot de passe et déconnexion en bas de la barre latérale et dans l'en-tête du lanceur |
-| Administration | Écran `/admin` (`app/auth/admin`), pour les admins plateforme : onglet « Personnes » (annuaire, état du compte, rôle plateforme, recherche, filtre) et onglet « Accès par module » ; une fenêtre par personne : compte, invitation, lien de réinitialisation, activation, rôle plateforme, un rôle par module et par référentiel. Le bouton « Accès » de l'écran Staff est retiré : l'administration ne dépend plus d'un module métier |
+| Administration | Écran `/admin` (`app/auth/admin`), **page d'accueil d'un admin plateforme après la connexion** (sauf page demandée), avec une barre « Administration / Modules » ; depuis le lanceur, un bouton « Administration » écrit en toutes lettres. En haut, ce qui demande une action : comptes actifs, invitations en attente, personnes sans compte, comptes sans aucun module (chaque compteur filtre la liste). Puis la liste des personnes (état du compte, modules sous forme d'étiquettes, une action nommée par ligne : « Inviter », « Donner l'accès », « Gérer ») et un onglet « Accès par module ». Une fenêtre par personne en trois étapes : compte, rôle plateforme, modules (un rôle par module en un clic, enregistré aussitôt, dans l'ordre des clics). Bouton « Ajouter un utilisateur » : nom, e-mail, rôles, puis invitation, en une fois (`POST /api/identity/users`, crée la personne de l'annuaire si l'e-mail est inconnu). Le bouton « Accès » de l'écran Staff est retiré : l'administration ne dépend plus d'un module métier |
 
 ### Tests
 

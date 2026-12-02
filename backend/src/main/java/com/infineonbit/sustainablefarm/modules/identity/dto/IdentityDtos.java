@@ -3,8 +3,10 @@ package com.infineonbit.sustainablefarm.modules.identity.dto;
 import com.infineonbit.sustainablefarm.modules.identity.entity.AccountStatus;
 import com.infineonbit.sustainablefarm.modules.identity.entity.GlobalRole;
 import com.infineonbit.sustainablefarm.core.security.ModuleRole;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 import java.util.List;
@@ -50,6 +52,14 @@ public final class IdentityDtos {
     }
 
     public record InviteRequest(@NotNull Long personId, GlobalRole globalRole) {
+    }
+
+    /**
+     * A new user, from the Administration screen: the person (found by email in the directory, or
+     * created), its platform role and its module roles; the account is invited at once.
+     */
+    public record NewUserRequest(@NotBlank @Size(max = 200) String fullName, @NotBlank @Email @Size(max = 200) String email,
+            GlobalRole globalRole, Map<String, String> moduleRoles) {
     }
 
     public record AccountChange(AccountStatus status, GlobalRole globalRole) {

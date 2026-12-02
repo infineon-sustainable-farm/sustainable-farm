@@ -255,4 +255,42 @@ class IdentityApiTest {
                 .andExpect(status().isOk());
         browser.get("/api/site-security/zones").andExpect(status().isOk());
     }
+
+    @Test
+    void anAdminAddsAUser_createsThePerson_invitesIt_andGivesItsRoles_allOrNothing() throws Exception {
+        PersonDto admin = account("Pauline Admin", GlobalRole.PLATFORM_ADMIN);
+        TestBrowser adminBrowser = new TestBrowser(mockMvc);
+        adminBrowser.signIn(admin.email(), PASSWORD).andExpect(status().isOk());
+        String email = "quentin." + UUID.randomUUID().toString().substring(0, 8) + "@example.test";
+
+        // An unknown role: nothing is created.
+        adminBrowser.post("/api/identity/users", "{\"fullName\":\"Quentin New\",\"email\":\"" + email
+                        + "\",\"moduleRoles\":{\"machinery\":\"OWNER\"}}")
+                .andExpect(status().isBadRequest());
+        assertThat(people.findByEmail(email)).isEmpty();
+
+        String body = adminBrowser.post("/api/identity/users", "{\"fullName\":\"Quentin New\",\"email\":\"" + email.toUpperCase()
+                        + "\",\"moduleRoles\":{\"machinery\":\"EDITOR\",\"plants\":\"VIEWER\"}}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.account.status").value("INVITED"))
+                .andExpect(jsonPath("$.account.fullName").value("Quentin New"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(json.readTree(body).get("linkPath").asText()).startsWith("/accept-invitation?token=");
+        PersonDto created = people.findByEmail(email).orElseThrow();
+        adminBrowser.get("/api/identity/people/" + created.id()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.moduleRoles.machinery").value("EDITOR"))
+                .andExpect(jsonPath("$.moduleRoles.plants").value("VIEWER"));
+
+        // The same email again: the person already has an account.
+        adminBrowser.post("/api/identity/users", "{\"fullName\":\"Quentin Again\",\"email\":\"" + email + "\"}")
+                .andExpect(status().isConflict());
+        adminBrowser.post("/api/identity/users", "{\"fullName\":\"\",\"email\":\"not-an-email\"}")
+                .andExpect(status().isBadRequest());
+
+        TestBrowser memberBrowser = new TestBrowser(mockMvc);
+        PersonDto member = account("Rokia Member", GlobalRole.MEMBER);
+        memberBrowser.signIn(member.email(), PASSWORD).andExpect(status().isOk());
+        memberBrowser.post("/api/identity/users", "{\"fullName\":\"X\",\"email\":\"x@example.test\"}")
+                .andExpect(status().isForbidden());
+    }
 }

@@ -138,6 +138,26 @@ public class AccountService {
                 Instant.now().plus(INVITATION_VALIDITY));
     }
 
+    /**
+     * Adds a user from the Administration screen: the person of the directory with this email, or a
+     * new one; an invitation; the module roles. All or nothing: an unknown role, or a person who
+     * already has an account, leaves the directory as it was.
+     */
+    @Transactional
+    public OneTimeLink createUser(String fullName, String email, GlobalRole role, Map<String, String> roles) {
+        String normalized = normalize(email);
+        PersonDto person = personDirectory.findByEmail(normalized)
+                .orElseGet(() -> personDirectory.create(new PersonDetails(fullName.trim(), normalized, null, true)));
+        if (accounts.findByPersonId(person.id()).isPresent()) {
+            throw new ConflictException(person.fullName() + " already has an account: find the person in the list.");
+        }
+        OneTimeLink link = invite(person.id(), role);
+        if (roles != null) {
+            roles.forEach((module, code) -> moduleRoles.set(person.id(), module, code));
+        }
+        return link;
+    }
+
     /** Sets the password of an invited account and activates it. */
     @Transactional
     public void acceptInvitation(String token, String password) {

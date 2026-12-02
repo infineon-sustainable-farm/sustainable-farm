@@ -16,7 +16,7 @@ const TONES = {
  * sign-out. Shown at the foot of the sidebar and in the header of the launcher; nothing without the
  * identity module.
  */
-export default function UserMenu({ tone = 'onPrimary', className = '' }) {
+export default function UserMenu({ tone = 'onPrimary', showAdmin = true, className = '' }) {
   const { t } = useTranslation()
   const { enabled, user, signOut } = useAuth()
   const navigate = useNavigate()
@@ -37,7 +37,7 @@ export default function UserMenu({ tone = 'onPrimary', className = '' }) {
           {user.globalRole === 'PLATFORM_ADMIN' ? t('auth.roles.PLATFORM_ADMIN') : t('auth.roles.MEMBER')}
         </p>
       </div>
-      {user.globalRole === 'PLATFORM_ADMIN' && (
+      {showAdmin && user.globalRole === 'PLATFORM_ADMIN' && (
         <Link to={ADMIN_PATH} className={action} aria-label={t('auth.menu.admin')} title={t('auth.menu.admin')}>
           <ShieldCheck size={18} aria-hidden="true" />
         </Link>

@@ -4,6 +4,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { EmptyState } from '../shared/ui'
 import { HOME_PHOTO_SIZES, HOME_PHOTO_SRC, HOME_PHOTO_SRCSET } from './homePhoto'
 import LanguageSwitcher from './LanguageSwitcher'
+import AdminLink from './auth/AdminLink'
 import UserMenu from './auth/UserMenu'
 import { shellTransition } from './styles'
 import { useVisibleNavs } from './useVisibleNavs'
@@ -62,6 +63,7 @@ export default function LauncherPage({ navs: allNavs }) {
             <p className="min-w-0 text-sm leading-tight font-semibold sm:text-base">{t('appName')}</p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
+            <AdminLink />
             <UserMenu tone="onImage" className="hidden w-56 sm:flex" />
             <LanguageSwitcher tone="onImage" className="w-36 shrink-0" />
           </div>

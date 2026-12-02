@@ -11,7 +11,7 @@ import AdminPage from './AdminPage'
 
 vi.mock('../authApi', async (importOriginal) => {
   const original = await importOriginal()
-  return { ...original, authApi: { ...original.authApi, people: vi.fn(), catalogs: vi.fn(), personAccess: vi.fn(), setModuleRole: vi.fn() } }
+  return { ...original, authApi: { ...original.authApi, people: vi.fn(), catalogs: vi.fn(), personAccess: vi.fn(), setModuleRole: vi.fn(), createUser: vi.fn() } }
 })
 
 const CATALOGS = [
@@ -67,15 +67,46 @@ describe('AdminPage', () => {
     expect(within(table).queryByText('Souleymane Barro')).not.toBeInTheDocument()
   })
 
-  it('gives a role in a module from the access dialog, one role per module', async () => {
+  it('gives a role in a module in one click, from the person dialog', async () => {
     renderAdmin(admin)
-    fireEvent.click(await screen.findByRole('button', { name: i18n.t('auth.admin.manage', { name: 'Lassina Dao' }) }))
+    fireEvent.click(await screen.findByRole('button', { name: `${i18n.t('auth.admin.actions.manage')} Lassina Dao` }))
     const dialog = await screen.findByRole('dialog')
-    const plants = await within(dialog).findByRole('combobox', { name: i18n.t('auth.access.roleIn', { module: 'Plants' }) })
-    expect(plants).toHaveValue('')
-    fireEvent.change(plants, { target: { value: 'VIEWER' } })
+    const plants = await within(dialog).findByRole('radiogroup', { name: i18n.t('auth.access.roleIn', { module: 'Plants' }) })
+    expect(within(plants).getByRole('radio', { name: i18n.t('auth.access.noModuleAccess') })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(plants).getByRole('radio', { name: i18n.t('auth.moduleRole.VIEWER') }))
     await vi.waitFor(() => expect(authApi.setModuleRole).toHaveBeenCalledWith(9, 'plants', 'VIEWER'))
-    expect(within(dialog).getByRole('combobox', { name: i18n.t('auth.access.roleIn', { module: 'Machinery' }) })).toHaveValue('EDITOR')
+    const machinery = within(dialog).getByRole('radiogroup', { name: i18n.t('auth.access.roleIn', { module: 'Machinery' }) })
+    expect(within(machinery).getByRole('radio', { name: i18n.t('auth.moduleRole.EDITOR') })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('puts the next step of each person on its row and counts what needs attention', async () => {
+    renderAdmin(admin)
+    expect(await screen.findByRole('button', { name: `${i18n.t('auth.admin.actions.invite')} Souleymane Barro` })).toBeInTheDocument()
+    expect(screen.getByText(`${i18n.t('auth.admin.filters.none')} (1)`)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: `${i18n.t('auth.admin.filters.none')} (1)` }))
+    const table = screen.getByRole('table', { name: i18n.t('auth.admin.tabs.people') })
+    expect(within(table).queryByText('Lassina Dao')).not.toBeInTheDocument()
+    expect(within(table).getByText('Souleymane Barro')).toBeInTheDocument()
+  })
+
+  it('adds a user with its modules in one go', async () => {
+    authApi.createUser.mockResolvedValue({
+      account: { fullName: 'Awa New', email: 'awa@example.test', status: 'INVITED' },
+      linkPath: '/accept-invitation?token=abc', emailSent: false,
+    })
+    renderAdmin(admin)
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.admin.add.title') }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(new RegExp(i18n.t('auth.admin.add.fullName'))), { target: { value: 'Awa New' } })
+    fireEvent.change(within(dialog).getByLabelText(new RegExp(i18n.t('auth.fields.email'))), { target: { value: 'awa@example.test' } })
+    const plants = await within(dialog).findByRole('radiogroup', { name: i18n.t('auth.access.roleIn', { module: 'Plants' }) })
+    fireEvent.click(within(plants).getByRole('radio', { name: i18n.t('auth.moduleRole.EDITOR') }))
+    fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('auth.admin.add.submit') }))
+    await vi.waitFor(() => expect(authApi.createUser).toHaveBeenCalledWith({
+      fullName: 'Awa New', email: 'awa@example.test', globalRole: 'MEMBER', moduleRoles: { plants: 'EDITOR' },
+    }))
+    expect(await within(dialog).findByText(i18n.t('auth.admin.add.created', { name: 'Awa New' }))).toBeInTheDocument()
+    expect(within(dialog).getByText(/accept-invitation\?token=abc/)).toBeInTheDocument()
   })
 
   it('shows who may open a module', async () => {

@@ -15,6 +15,7 @@ export const authApi = {
   catalogs: () => apiClient.get('/api/identity/module-roles'),
   people: () => apiClient.get('/api/identity/people'),
   personAccess: (personId) => apiClient.get(`/api/identity/people/${personId}`),
+  createUser: (user) => apiClient.post('/api/identity/users', user),
   invite: (personId, globalRole) => apiClient.post('/api/identity/accounts/invitations', { personId, globalRole }),
   changeAccount: (accountId, change) => apiClient.patch(`/api/identity/accounts/${accountId}`, change),
   resetLink: (accountId) => apiClient.post(`/api/identity/accounts/${accountId}/password-reset-link`),
