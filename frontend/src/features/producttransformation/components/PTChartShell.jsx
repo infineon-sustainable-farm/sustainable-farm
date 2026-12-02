@@ -14,6 +14,7 @@
  */
 
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CARD_CAPTION, CARD_FRAME, CARD_TITLE } from '../styles/ptStyles';
 import { exportChartAsPng, exportRowsAsCsv } from '../utils/chartExport';
 
@@ -35,6 +36,7 @@ export default function PTChartShell({
   animationDelay,
   children,
 }) {
+  const { t } = useTranslation('producttransformation');
   const shellRef = useRef(null);
   const canExportCsv = Boolean(exportName && exportRows && exportColumns && !empty);
   const canExportPng = Boolean(exportName && allowPng && !empty);
@@ -54,7 +56,7 @@ export default function PTChartShell({
             <h2 className={CARD_TITLE}>{title}</h2>
             {demo ? (
               <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                Demo data
+                {t('dashboard.export.demoBadge')}
               </span>
             ) : null}
           </div>
@@ -64,14 +66,14 @@ export default function PTChartShell({
         <div className="flex flex-wrap items-center gap-2">
           {unit ? (
             <span className="inline-flex h-8 items-center rounded-md bg-gray-50 px-2 text-xs font-medium text-gray-600">
-              Unit: {unit}
+              {t('dashboard.export.unit', { unit })}
             </span>
           ) : null}
           {canExportPng ? (
             <button
               type="button"
-              aria-label="Export the chart as a PNG image"
-              title="Export the chart as a PNG image"
+              aria-label={t('dashboard.export.exportPng')}
+              title={t('dashboard.export.exportPng')}
               className={EXPORT_BUTTON}
               onClick={() => exportChartAsPng(shellRef.current, `${exportName}.png`)}
             >
@@ -81,8 +83,8 @@ export default function PTChartShell({
           {canExportCsv ? (
             <button
               type="button"
-              aria-label="Export the chart data as CSV"
-              title="Export the chart data as CSV"
+              aria-label={t('dashboard.export.exportCsv')}
+              title={t('dashboard.export.exportCsv')}
               className={EXPORT_BUTTON}
               onClick={() => exportRowsAsCsv(exportRows, exportColumns, `${exportName}.csv`)}
             >

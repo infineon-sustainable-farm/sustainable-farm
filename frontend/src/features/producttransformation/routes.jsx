@@ -1,32 +1,41 @@
-import ProductTransformationLayout from './components/ProductTransformationLayout';
-import Dashboard from './components/Dashboard';
-import RawIntakeList from './components/RawIntakeList';
-import BatchList from './components/BatchList';
-import BatchDetail from './components/BatchDetail';
-import WashSortRecordList from './components/WashSortRecordList';
-import DryingRunList from './components/DryingRunList';
-import QcCheckpointList from './components/QcCheckpointList';
-import ComplianceScreen from './components/ComplianceScreen';
-import PackagingScreen from './components/PackagingScreen';
-import EquipmentList from './components/EquipmentList';
-import OperatorList from './components/OperatorList';
+import {
+  CheckCircle,
+  Cog,
+  Factory,
+  FileText,
+  Flame,
+  LayoutDashboard,
+  Package,
+  PackageCheck,
+  Truck,
+  Users,
+  Waves,
+} from 'lucide-react';
+import { lazyScreen } from '../../shared/utils/lazyScreen';
+
+// Screens load on first visit, one chunk each.
+const Dashboard = lazyScreen(() => import('./components/Dashboard'));
+const RawIntakeList = lazyScreen(() => import('./components/RawIntakeList'));
+const BatchList = lazyScreen(() => import('./components/BatchList'));
+const WashSortRecordList = lazyScreen(() => import('./components/WashSortRecordList'));
+const DryingRunList = lazyScreen(() => import('./components/DryingRunList'));
+const QcCheckpointList = lazyScreen(() => import('./components/QcCheckpointList'));
+const ComplianceScreen = lazyScreen(() => import('./components/ComplianceScreen'));
+const PackagingScreen = lazyScreen(() => import('./components/PackagingScreen'));
+const EquipmentList = lazyScreen(() => import('./components/EquipmentList'));
+const BatchDetail = lazyScreen(() => import('./components/BatchDetail'));
+const OperatorList = lazyScreen(() => import('./components/OperatorList'));
 
 /**
- * Product Transformation routes.
+ * Product Transformation routes. The screens render inside the application shell
+ * (app/AppLayout.jsx), see nav.shell below.
  *
- * The module follows the same shell as machinery, plants and watersupply:
- * `/product-transformation` is the module home, and each tab is a real URL
- * rendered inside ProductTransformationLayout. There is one sidebar per
- * module, owned by the layout — no second navigation inside the screens.
- *
- * Screen order follows the processing line: reception, batch, washing,
- * drying, quality control, compliance, packaging, then the equipment registry
- * and the operators those screens reference.
+ * Screen order follows the processing line: reception, batch, washing, drying, quality control,
+ * compliance, packaging, then the equipment used on the line.
  */
 export default [
   {
     path: 'product-transformation',
-    element: <ProductTransformationLayout />,
     children: [
       { index: true, element: <Dashboard /> },
       { path: 'raw-intake', element: <RawIntakeList /> },
@@ -42,3 +51,27 @@ export default [
     ],
   },
 ];
+
+/**
+ * Navigation of the module, read by the application shell (app/Sidebar.jsx) and the launcher
+ * page (app/LauncherPage.jsx).
+ */
+export const nav = {
+  id: 'producttransformation',
+  basePath: '/product-transformation',
+  icon: Factory,
+  nameKey: 'producttransformation:name',
+  shell: true,
+  items: [
+    { to: '/product-transformation', labelKey: 'producttransformation:nav.dashboard', icon: LayoutDashboard, end: true },
+    { to: '/product-transformation/raw-intake', labelKey: 'producttransformation:nav.rawIntake', icon: Truck },
+    { to: '/product-transformation/batches', labelKey: 'producttransformation:nav.batches', icon: Package },
+    { to: '/product-transformation/washing-sorting', labelKey: 'producttransformation:nav.washingSorting', icon: Waves },
+    { to: '/product-transformation/drying', labelKey: 'producttransformation:nav.drying', icon: Flame },
+    { to: '/product-transformation/quality-control', labelKey: 'producttransformation:nav.qualityControl', icon: CheckCircle },
+    { to: '/product-transformation/compliance', labelKey: 'producttransformation:nav.compliance', icon: FileText },
+    { to: '/product-transformation/packaging', labelKey: 'producttransformation:nav.packaging', icon: PackageCheck },
+    { to: '/product-transformation/equipment', labelKey: 'producttransformation:nav.equipment', icon: Cog },
+    { to: '/product-transformation/operators', labelKey: 'producttransformation:nav.operators', icon: Users },
+  ],
+};

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import PTChartShell from '../PTChartShell';
 import { hasRows } from '../../utils/dashboardMetrics';
@@ -11,9 +12,10 @@ const COLUMNS = [
 ];
 
 export default function EnergyBreakdownChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   return (
     <PTChartShell
-      title="Energy Consumption Breakdown"
+      title={t('dashboard.charts.energyBreakdown')}
       subtitle="Grid vs solar vs generator"
       unit="kWh"
       demo={demo}
@@ -55,7 +57,7 @@ export default function EnergyBreakdownChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No energy breakdown data available.
+          {t('dashboard.charts.energyBreakdownEmpty')}
         </div>
       )}
     </PTChartShell>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -22,9 +23,10 @@ const COLUMNS = [
 ];
 
 export default function ProductionOutputChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   return (
     <PTChartShell
-      title="Production Output"
+      title={t('dashboard.charts.productionOutput')}
       subtitle="Output per week"
       demo={demo}
       empty={!hasRows(data)}
@@ -56,7 +58,7 @@ export default function ProductionOutputChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No production output data for this period.
+          {t('dashboard.charts.productionOutputEmpty')}
         </div>
       )}
     </PTChartShell>

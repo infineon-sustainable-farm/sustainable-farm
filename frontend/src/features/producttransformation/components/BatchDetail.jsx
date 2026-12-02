@@ -13,6 +13,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { batchApi } from '../api/batchApi';
@@ -22,9 +23,9 @@ import { dryingApi } from '../api/dryingApi';
 import { qcApi } from '../api/qcApi';
 import { packagingApi } from '../api/packagingApi';
 import { complianceApi } from '../api/complianceApi';
-import LoadingState from './LoadingState';
-import ErrorState from '../../../shared/components/ErrorState';
-import { formatWeight, getStatusColor } from '../utils/format';
+import { Skeleton } from '../../../shared/ui';
+import { ErrorState, StatusBadge } from '../../../shared/ui';
+import { formatWeight, getStatusTone } from '../utils/format';
 import { formatEnumLabel } from '../../../shared/utils/formatEnumLabel';
 import { STATUS_CHAIN, buildSteps } from '../utils/batchTimeline';
 
@@ -61,6 +62,7 @@ const StepDetails = ({ details }) => (
 );
 
 const BatchDetail = () => {
+  const { t } = useTranslation('producttransformation');
   const { batchId } = useParams();
   const [batch, setBatch] = useState(null);
   const [steps, setSteps] = useState([]);
@@ -112,11 +114,11 @@ const BatchDetail = () => {
       className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
     >
       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-      Back to batches
+      {t('batchDetail.backToBatches')}
     </Link>
   );
 
-  if (loading) return <LoadingState message="Loading batch timeline..." />;
+  if (loading) return <Skeleton radius="card" className="h-64" />;
 
   if (error) {
     return (
@@ -141,7 +143,7 @@ const BatchDetail = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-gray-500">
-              Traceability timeline
+              {t('batchDetail.timeline')}
             </p>
             <h1 className={PAGE_TITLE}>{batch?.batchId || batchId}</h1>
             <p className="mt-1 text-sm text-gray-600">
@@ -151,20 +153,14 @@ const BatchDetail = () => {
             </p>
           </div>
           <div className="text-right">
-            <span
-              className={`px-3 py-1 inline-flex text-sm font-semibold rounded-full ${getStatusColor(
-                currentStatus,
-              )}`}
-            >
-              {currentStatus || 'UNKNOWN'}
-            </span>
+            <StatusBadge tone={getStatusTone(currentStatus)} label={currentStatus || 'UNKNOWN'} />
             <p className="mt-2 text-xs text-gray-500">
-              {recordedSteps} of {steps.length} steps recorded
+              {t('batchDetail.stepsRecorded', { recorded: recordedSteps, total: steps.length })}
             </p>
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Status chain">
+        <div className="mt-5 flex flex-wrap items-center gap-2" aria-label={t('batchDetail.statusChain')}>
           {STATUS_CHAIN.map((status, index) => {
             const reached = currentIndex >= 0 && index <= currentIndex;
             const isCurrent = status === currentStatus;
@@ -210,14 +206,14 @@ const BatchDetail = () => {
                     {step.title}
                   </h2>
                   <span className={`text-xs ${step.recorded ? 'text-gray-600' : 'text-gray-400'}`}>
-                    {step.recorded ? step.date || 'Date not set' : 'Not recorded yet'}
+                    {step.recorded ? step.date || t('batchDetail.dateNotSet') : t('batchDetail.notRecordedYet')}
                   </span>
                 </div>
 
                 {step.recorded ? (
                   <StepDetails details={step.details} />
                 ) : (
-                  <p className="mt-2 text-sm text-gray-500">No record for this batch yet.</p>
+                  <p className="mt-2 text-sm text-gray-500">{t('batchDetail.noRecord')}</p>
                 )}
               </section>
             </li>

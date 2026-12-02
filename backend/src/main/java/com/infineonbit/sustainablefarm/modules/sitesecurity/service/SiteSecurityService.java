@@ -1,246 +1,399 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.service;
 
-import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.*;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialUserEntity;
+import com.infineonbit.sustainablefarm.core.exception.BadRequestException;
+import com.infineonbit.sustainablefarm.core.exception.BusinessRuleException;
+import com.infineonbit.sustainablefarm.core.exception.ConflictException;
+import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityPrincipal;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.config.SiteSecurityRole;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.CreateUserRequestDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.GateDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.LogEntryDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.OverviewResponseDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.OverviewStatsDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.UserDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.dto.SiteSecurityDtos.ZoneDto;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.AccessOutcome;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialNotificationStatus;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.CredentialStatus;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.GateEntity;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.GateStatus;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.HolderType;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.LogEntryEntity;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityAuditAction;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityCredential;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.ZoneEntity;
-import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.CredentialUserRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.GateRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.LogEntryRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityCredentialRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.ZoneRepository;
-import jakarta.annotation.PostConstruct;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import com.infineonbit.sustainablefarm.modules.staff.api.PersonDirectory;
+import com.infineonbit.sustainablefarm.modules.staff.api.PersonDto;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * Site Security data: gates, zones, the access register (credentials) and the access log.
+ * People come from the shared directory ({@link PersonDirectory}, ADR 0004): a credential or a
+ * log entry stores the id of a person, and the name and email are read from the directory.
+ *
+ * <p>The API keeps its labels ("Active", "Visitor", "Approved", "Permanent"); the database stores
+ * enums, dates and foreign keys. Zones and gates are designated by their code.</p>
+ */
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class SiteSecurityService {
+
+    private static final Logger log = LoggerFactory.getLogger(SiteSecurityService.class);
+
+    /** From the least to the most sensitive: a level also covers the zones below it. */
+    private static final List<String> LEVEL_ORDER = List.of("open", "controlled", "restricted", "critical");
+    private static final String OPEN_ZONE = "open";
+    private static final Set<String> VISITOR_ALLOWED_LEVELS = Set.of("open", "controlled");
+    private static final String PERMANENT = "Permanent";
+    private static final String EXPIRED = "Expired";
+    private static final Set<CredentialStatus> VALID_STATUSES = Set.of(CredentialStatus.ACTIVE, CredentialStatus.AUTHORIZED);
+    private static final Set<GateStatus> OPERATIONAL_GATE_STATUSES = Set.of(GateStatus.ACTIVE, GateStatus.SECURE);
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "occurredAt");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final GateRepository gateRepository;
     private final ZoneRepository zoneRepository;
-    private final CredentialUserRepository userRepository;
+    private final SiteSecurityCredentialRepository credentialRepository;
     private final LogEntryRepository logRepository;
+    private final ApplicationEventPublisher eventPublisher;
+    private final SiteSecurityAuditService audit;
+    private final PersonDirectory personDirectory;
 
-    @PostConstruct
-    public void initDefaultData() {
-        if (gateRepository.count() == 0) {
-            gateRepository.saveAll(Arrays.asList(
-                GateEntity.builder().id("g1").name("Gate 1 · North Drive").shortName("Gate 1").zone("open").status("Active").detail("Main visitor & vehicle intake").build(),
-                GateEntity.builder().id("g2").name("Gate 2 · Barn Yard").shortName("Gate 2").zone("controlled").status("Active").detail("Equipment & staff access").build(),
-                GateEntity.builder().id("g3").name("Gate 3 · Processing Hub").shortName("Gate 3").zone("restricted").status("Secure").detail("Keycard & PIN required").build(),
-                GateEntity.builder().id("g4").name("Gate 4 · Control Vault").shortName("Gate 4").zone("critical").status("Locked").detail("Biometric + escort required").build()
-            ));
-        }
-
-        if (zoneRepository.count() == 0) {
-            zoneRepository.saveAll(Arrays.asList(
-                ZoneEntity.builder().id("open").name("Open Zone").tagline("Visitor-facing areas").authorizedUsers(24).entryPoints(2).status("Open Access").description("Public access areas including farm shop, main drive, and visitor center.").requirements(Arrays.asList("No clearance needed", "Visitor check-in recommended")).build(),
-                ZoneEntity.builder().id("controlled").name("Controlled Zone").tagline("Operational farm grounds").authorizedUsers(14).entryPoints(3).status("Monitored").description("Active farming zones including barns, storage sheds, and equipment yards.").requirements(Arrays.asList("Staff or escorted visitor pass", "Safety briefing completed")).build(),
-                ZoneEntity.builder().id("restricted").name("Restricted Zone").tagline("Processing & chemical storage").authorizedUsers(6).entryPoints(1).status("Protected").description("High-value equipment, product transformation, and hazardous chemical stores.").requirements(Arrays.asList("Level 3 badge clearance", "Dual-custody access protocol")).build(),
-                ZoneEntity.builder().id("critical").name("Critical Zone").tagline("Server, power & water control").authorizedUsers(2).entryPoints(1).status("Locked Down").description("Infrastructure backbone: primary power distribution, main water valves, and security control room.").requirements(Arrays.asList("Level 4 clearance + biometric", "Security escort required", "Continuous audit logging")).build()
-            ));
-        }
-
-        if (userRepository.count() == 0) {
-            userRepository.saveAll(Arrays.asList(
-                CredentialUserEntity.builder().id("u1").name("Dr. Elena Rostova").role("Chief Agonomist").type("Staff").level("restricted").validUntil("Permanent").status("Active").initials("ER").lastActive("10 min ago").build(),
-                CredentialUserEntity.builder().id("u2").name("Marcus Vance").role("Facilities Tech").type("Service").level("controlled").validUntil("2026-12-31").status("Active").initials("MV").lastActive("1 hour ago").build(),
-                CredentialUserEntity.builder().id("u3").name("Amina Diallo").role("Security Lead").type("Security").level("critical").validUntil("Permanent").status("Active").initials("AD").lastActive("Just now").build(),
-                CredentialUserEntity.builder().id("u4").name("Lucas Meyer").role("Harvest Contractor").type("Visitor").level("open").validUntil("Today, 18:00").status("Authorized").initials("LM").lastActive("3 hours ago").build()
-            ));
-        }
-
-        if (logRepository.count() == 0) {
-            logRepository.saveAll(Arrays.asList(
-                LogEntryEntity.builder().id("l1").ref("LOG-8821").time("10:28:14").date("2026-09-05").user("Amina Diallo").initials("AD").type("Security").zone("critical").zoneName("Critical Zone").action("Entry").status("Approved").gate("Gate 4").method("Biometric Scan").note("Routine perimeter sweep").build(),
-                LogEntryEntity.builder().id("l2").ref("LOG-8820").time("10:27:02").date("2026-09-05").user("Unknown Subject").initials("??").type("Unknown").zone("restricted").zoneName("Restricted Zone").action("Entry").status("Denied").gate("Gate 3").method("Keycard Reject").note("Invalid badge ID — escalated").build(),
-                LogEntryEntity.builder().id("l3").ref("LOG-8819").time("10:14:50").date("2026-09-05").user("Marcus Vance").initials("MV").type("Service").zone("controlled").zoneName("Controlled Zone").action("Entry").status("Approved").gate("Gate 2").method("RFID Pass").note("HVAC maintenance").build(),
-                LogEntryEntity.builder().id("l4").ref("LOG-8818").time("09:45:11").date("2026-09-05").user("Lucas Meyer").initials("LM").type("Visitor").zone("open").zoneName("Open Zone").action("Entry").status("Approved").gate("Gate 1").method("QR Guest Code").note("Temp visitor pass").build(),
-                LogEntryEntity.builder().id("l5").ref("LOG-8817").time("09:30:00").date("2026-09-05").user("Dr. Elena Rostova").initials("ER").type("Staff").zone("restricted").zoneName("Restricted Zone").action("Entry").status("Approved").gate("Gate 3").method("PIN + Keycard").note("Crop analysis").build(),
-                LogEntryEntity.builder().id("l6").ref("LOG-8816").time("08:15:22").date("2026-09-05").user("Amina Diallo").initials("AD").type("Security").zone("open").zoneName("Open Zone").action("Exit").status("Approved").gate("Gate 1").method("Manual Gate Open").note("Perimeter check").build()
-            ));
-        }
-    }
+    /** The whole site, as an admin sees it. */
+    private static final SiteSecurityPrincipal WHOLE_SITE = SiteSecurityPrincipal.development();
 
     public OverviewResponseDto getOverview() {
-        List<GateDto> gates = gateRepository.findAll().stream()
-                .map(this::mapGateToDto)
-                .collect(Collectors.toList());
+        return getOverview(WHOLE_SITE);
+    }
 
+    /** Admins see the whole site; a user only the gates, zones, credentials and denials of their zones. */
+    public OverviewResponseDto getOverview(SiteSecurityPrincipal viewer) {
+        List<GateEntity> gates = gateRepository.findAll().stream()
+                .filter(gate -> viewer.seesZone(gate.getZone().getCode())).toList();
+        List<ZoneEntity> zones = zoneRepository.findAll().stream()
+                .filter(zone -> viewer.seesZone(zone.getCode())).toList();
+        long alerts = viewer.seesAllZones()
+                ? logRepository.countByStatus(AccessOutcome.DENIED)
+                : logRepository.findByStatus(AccessOutcome.DENIED, NEWEST_FIRST).stream()
+                        .filter(entry -> viewer.seesZone(entry.getZone().getCode())).count();
         OverviewStatsDto stats = OverviewStatsDto.builder()
-                .activePoints(4)
-                .controlledZones(3)
-                .visitors(2)
-                .alerts(1)
+                .activePoints((int) gates.stream()
+                        .filter(gate -> OPERATIONAL_GATE_STATUSES.contains(gate.getStatus()))
+                        .count())
+                .controlledZones((int) zones.stream().filter(zone -> !OPEN_ZONE.equals(zone.getCode())).count())
+                .totalZones(zones.size())
+                .visitors((int) credentialRepository.findAll().stream()
+                        .filter(credential -> viewer.seesZone(credential.getZone().getCode()))
+                        .filter(credential -> credential.getType() == HolderType.VISITOR && isValid(credential))
+                        .count())
+                .alerts((int) alerts)
                 .build();
-
         return OverviewResponseDto.builder()
-                .gates(gates)
+                .gates(gates.stream().map(SiteSecurityService::mapGateToDto).collect(Collectors.toList()))
                 .stats(stats)
                 .build();
     }
 
     public List<ZoneDto> getZones() {
+        return getZones(WHOLE_SITE);
+    }
+
+    public List<ZoneDto> getZones(SiteSecurityPrincipal viewer) {
+        List<SiteSecurityCredential> credentials = credentialRepository.findAll();
+        List<GateEntity> gates = gateRepository.findAll();
         return zoneRepository.findAll().stream()
-                .map(this::mapZoneToDto)
+                .filter(zone -> viewer.seesZone(zone.getCode()))
+                .map(zone -> mapZoneToDto(zone, credentials, gates))
                 .collect(Collectors.toList());
     }
 
-    public List<UserDto> getCredentials() {
-        return userRepository.findAll().stream()
-                .map(this::mapUserToDto)
-                .collect(Collectors.toList());
+    public List<UserDto> getCredentials(SiteSecurityRole role) {
+        return getCredentials(new SiteSecurityPrincipal(null, role, Set.of(), Set.of()));
     }
 
-    private static final Set<String> ALLOWED_TYPES = Set.of("Staff", "Service", "Security", "Visitor");
-    private static final Set<String> ALLOWED_STATUSES = Set.of("Active", "Authorized", "Suspended", "Expired");
+    /** Emails only for admins; a user only sees credentials whose level is one of their zones. */
+    public List<UserDto> getCredentials(SiteSecurityPrincipal viewer) {
+        List<SiteSecurityCredential> visible = credentialRepository.findAll().stream()
+                .filter(credential -> viewer.seesZone(credential.getZone().getCode()))
+                .toList();
+        Map<Long, PersonDto> people = peopleOf(visible.stream().map(SiteSecurityCredential::getPersonId).toList());
+        List<UserDto> credentials = visible.stream()
+                .map(credential -> mapCredentialToDto(credential, personOf(people, credential.getPersonId())))
+                .collect(Collectors.toList());
+        if (!viewer.isAdmin()) {
+            credentials.forEach(credential -> credential.setEmail(null));
+        }
+        return credentials;
+    }
 
     @Transactional
-    public UserDto createCredential(CreateUserRequestDto req) {
-        String name = req.getName().trim();
-        if (userRepository.existsByName(name)) {
-            throw new IllegalArgumentException("A credential for '" + name + "' already exists.");
+    public UserDto createCredential(CreateUserRequestDto req, SiteSecurityPrincipal actor) {
+        PersonDto person = requireActivePerson(req.getPersonId());
+        if (credentialRepository.existsByPersonId(person.id())) {
+            throw duplicateCredential(person);
         }
-        if (!zoneRepository.existsById(req.getLevel())) {
-            throw new IllegalArgumentException("Unknown access level '" + req.getLevel()
-                    + "': no zone with this id is defined.");
-        }
-        if (!ALLOWED_TYPES.contains(req.getType())) {
-            throw new IllegalArgumentException("Invalid credential type '" + req.getType()
-                    + "'. Allowed values: " + String.join(", ", ALLOWED_TYPES) + ".");
-        }
-        if (req.getStatus() != null && !ALLOWED_STATUSES.contains(req.getStatus())) {
-            throw new IllegalArgumentException("Invalid status '" + req.getStatus()
-                    + "'. Allowed values: " + String.join(", ", ALLOWED_STATUSES) + ".");
-        }
-        validateValidUntil(req.getValidUntil());
+        ZoneEntity zone = zoneRepository.findByCode(req.getLevel()).orElseThrow(() -> new BusinessRuleException(
+                "Unknown access level '" + req.getLevel() + "': no zone with this id is defined."));
+        HolderType type = HolderType.fromLabel(req.getType())
+                .filter(found -> found != HolderType.UNKNOWN)
+                .orElseThrow(() -> new BadRequestException("Unknown credential type " + req.getType()));
+        LocalDate validUntil = parseValidUntil(req.getValidUntil());
+        validateVisitorRules(type, zone, validUntil);
 
-        String id = "u-" + System.currentTimeMillis();
-        CredentialUserEntity entity = CredentialUserEntity.builder()
-                .id(id)
-                .name(name)
-                .role(req.getRole())
-                .type(req.getType())
-                .level(req.getLevel())
-                .validUntil(req.getValidUntil())
-                .status(req.getStatus() != null ? req.getStatus() : "Active")
-                .initials(req.getInitials() != null ? req.getInitials() : initialsOf(name))
-                .lastActive("Just now")
-                .build();
-
-        CredentialUserEntity saved = userRepository.save(entity);
-        return mapUserToDto(saved);
+        SiteSecurityCredential credential = new SiteSecurityCredential();
+        credential.setPersonId(person.id());
+        credential.setNotificationStatus(hasEmail(person) ? CredentialNotificationStatus.PENDING : null);
+        credential.setJobTitle(req.getRole().trim());
+        credential.setType(type);
+        credential.setZone(zone);
+        credential.setValidUntil(validUntil);
+        credential.setStatus(CredentialStatus.ACTIVE);
+        try {
+            // Flush here so a concurrent duplicate fails inside this method, as a 409.
+            SiteSecurityCredential saved = credentialRepository.saveAndFlush(credential);
+            audit.record(actor, SiteSecurityAuditAction.CREDENTIAL_CREATED, saved.getId(), zone.getCode());
+            if (saved.getNotificationStatus() != null) {
+                eventPublisher.publishEvent(new CredentialNotificationEvent(
+                        saved.getId(), CredentialNotificationEvent.Type.GRANTED));
+            }
+            return mapCredentialToDto(saved, person);
+        } catch (DataIntegrityViolationException e) {
+            throw duplicateCredential(person);
+        }
     }
 
-    public List<LogEntryDto> getAccessLogs(String filter) {
-        List<LogEntryEntity> logs;
-        if (filter == null || filter.equalsIgnoreCase("all")) {
-            logs = logRepository.findAll();
-        } else if (filter.equalsIgnoreCase("approved")) {
-            logs = logRepository.findByStatus("Approved");
-        } else if (filter.equalsIgnoreCase("denied")) {
-            logs = logRepository.findByStatus("Denied");
-        } else if (filter.equalsIgnoreCase("visitors")) {
-            logs = logRepository.findByType("Visitor");
-        } else if (filter.equalsIgnoreCase("staff")) {
-            logs = logRepository.findByType("Staff");
-        } else if (filter.equalsIgnoreCase("service")) {
-            logs = logRepository.findByType("Service");
-        } else {
-            logs = logRepository.findAll();
+    /** Idempotent: revoking a credential that is already revoked changes nothing and records nothing. */
+    @Transactional
+    public UserDto revokeCredential(Long id, SiteSecurityPrincipal actor) {
+        SiteSecurityCredential credential = credentialRepository.lockById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No credential with id '" + id + "'."));
+        PersonDto person = personDirectory.findById(credential.getPersonId()).orElse(null);
+        if (credential.getStatus() != CredentialStatus.REVOKED) {
+            credential.setStatus(CredentialStatus.REVOKED);
+            if (hasEmail(person)) {
+                credential.setNotificationStatus(CredentialNotificationStatus.PENDING);
+                eventPublisher.publishEvent(new CredentialNotificationEvent(
+                        credential.getId(), CredentialNotificationEvent.Type.REVOKED));
+            }
+            credentialRepository.save(credential);
+            audit.record(actor, SiteSecurityAuditAction.CREDENTIAL_REVOKED, credential.getId(), null);
+            log.info("Site Security credential revoked: {}", credential.getId());
         }
+        return mapCredentialToDto(credential, person);
+    }
 
+    public List<LogEntryDto> getAccessLogs(LogFilter filter, SiteSecurityPrincipal viewer) {
+        return mapLogsToDtos(logsOf(filter).stream()
+                .filter(entry -> viewer.seesZone(entry.getZone().getCode()))
+                .toList());
+    }
+
+    public List<LogEntryDto> getAccessLogs(LogFilter filter) {
+        return mapLogsToDtos(logsOf(filter));
+    }
+
+    private List<LogEntryEntity> logsOf(LogFilter filter) {
+        return switch (filter) {
+            case ALL -> logRepository.findAll(NEWEST_FIRST);
+            case APPROVED -> logRepository.findByStatus(AccessOutcome.APPROVED, NEWEST_FIRST);
+            case DENIED -> logRepository.findByStatus(AccessOutcome.DENIED, NEWEST_FIRST);
+            case VISITORS -> logRepository.findByType(HolderType.VISITOR, NEWEST_FIRST);
+            case STAFF -> logRepository.findByType(HolderType.STAFF, NEWEST_FIRST);
+            case SERVICE -> logRepository.findByType(HolderType.SERVICE, NEWEST_FIRST);
+        };
+    }
+
+    private List<LogEntryDto> mapLogsToDtos(List<LogEntryEntity> logs) {
+        Map<Long, PersonDto> people = peopleOf(logs.stream().map(LogEntryEntity::getPersonId).toList());
         return logs.stream()
-                .map(this::mapLogToDto)
+                .map(entry -> mapLogToDto(entry, personOf(people, entry.getPersonId())))
                 .collect(Collectors.toList());
     }
 
-    private GateDto mapGateToDto(GateEntity e) {
-        return GateDto.builder()
-                .id(e.getId())
-                .name(e.getName())
-                .shortName(e.getShortName())
-                .zone(e.getZone())
-                .status(e.getStatus())
-                .detail(e.getDetail())
-                .build();
+    private ConflictException duplicateCredential(PersonDto person) {
+        return new ConflictException("A credential for '" + person.fullName() + "' already exists.");
     }
 
-    private ZoneDto mapZoneToDto(ZoneEntity e) {
-        return ZoneDto.builder()
-                .id(e.getId())
-                .name(e.getName())
-                .tagline(e.getTagline())
-                .authorizedUsers(e.getAuthorizedUsers())
-                .entryPoints(e.getEntryPoints())
-                .status(e.getStatus())
-                .description(e.getDescription())
-                .requirements(e.getRequirements() != null ? e.getRequirements() : new ArrayList<>())
-                .build();
+    /** The holder of a new credential: an active person of the shared directory, never created here. */
+    private PersonDto requireActivePerson(Long personId) {
+        PersonDto person = personDirectory.findById(personId).orElseThrow(() ->
+                new BadRequestException("Person " + personId + " not found in the people directory"));
+        if (!person.active()) {
+            throw new BusinessRuleException("Person " + personId + " is deactivated in the people directory.");
+        }
+        return person;
     }
 
-    private UserDto mapUserToDto(CredentialUserEntity e) {
-        return UserDto.builder()
-                .id(e.getId())
-                .name(e.getName())
-                .role(e.getRole())
-                .type(e.getType())
-                .level(e.getLevel())
-                .validUntil(e.getValidUntil())
-                .status(e.getStatus())
-                .initials(e.getInitials())
-                .lastActive(e.getLastActive())
-                .build();
+    private Map<Long, PersonDto> peopleOf(Collection<Long> personIds) {
+        List<Long> ids = personIds.stream().filter(Objects::nonNull).distinct().toList();
+        return ids.isEmpty() ? Map.of() : personDirectory.findAllById(ids);
     }
 
-    private LogEntryDto mapLogToDto(LogEntryEntity e) {
-        return LogEntryDto.builder()
-                .id(e.getId())
-                .ref(e.getRef())
-                .time(e.getTime())
-                .date(e.getDate())
-                .user(e.getUser())
-                .initials(e.getInitials())
-                .type(e.getType())
-                .zone(e.getZone())
-                .zoneName(e.getZoneName())
-                .action(e.getAction())
-                .status(e.getStatus())
-                .gate(e.getGate())
-                .method(e.getMethod())
-                .note(e.getNote())
-                .build();
+    private static PersonDto personOf(Map<Long, PersonDto> people, Long personId) {
+        return personId == null ? null : people.get(personId);
     }
 
-    private void validateValidUntil(String validUntil) {
-        if ("Permanent".equalsIgnoreCase(validUntil)) {
+    private static boolean hasEmail(PersonDto person) {
+        return person != null && person.email() != null && !person.email().isBlank();
+    }
+
+    private static void validateVisitorRules(HolderType type, ZoneEntity zone, LocalDate validUntil) {
+        if (type != HolderType.VISITOR) {
             return;
+        }
+        if (!VISITOR_ALLOWED_LEVELS.contains(zone.getCode())) {
+            throw new BusinessRuleException("A visitor credential is limited to the open and controlled zones.");
+        }
+        if (validUntil == null) {
+            throw new BusinessRuleException("A visitor credential must have an end date.");
+        }
+    }
+
+    /** {@code null} for "Permanent", otherwise an ISO date that is not in the past. */
+    private static LocalDate parseValidUntil(String validUntil) {
+        if (PERMANENT.equalsIgnoreCase(validUntil)) {
+            return null;
         }
         LocalDate parsed;
         try {
             parsed = LocalDate.parse(validUntil);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException(
+            throw new BusinessRuleException(
                     "Invalid validUntil '" + validUntil + "': expected an ISO date (yyyy-MM-dd) or 'Permanent'.");
         }
         if (parsed.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("validUntil '" + validUntil + "' is in the past.");
+            throw new BusinessRuleException("validUntil '" + validUntil + "' is in the past.");
         }
+        return parsed;
     }
 
-    private String initialsOf(String name) {
-        if (name == null || name.trim().isEmpty()) return "??";
+    /** The status to show: a revocation or an end date overrides the stored status. */
+    private static String effectiveStatus(SiteSecurityCredential credential) {
+        if (credential.getStatus() == CredentialStatus.REVOKED) {
+            return CredentialStatus.REVOKED.label();
+        }
+        return hasExpired(credential) ? EXPIRED : credential.getStatus().label();
+    }
+
+    private static boolean hasExpired(SiteSecurityCredential credential) {
+        return credential.getValidUntil() != null && credential.getValidUntil().isBefore(LocalDate.now());
+    }
+
+    private static boolean isValid(SiteSecurityCredential credential) {
+        return VALID_STATUSES.contains(credential.getStatus()) && !hasExpired(credential);
+    }
+
+    private static int authorizedUsers(String zoneCode, List<SiteSecurityCredential> credentials) {
+        int zoneRank = LEVEL_ORDER.indexOf(zoneCode);
+        return (int) credentials.stream()
+                .filter(SiteSecurityService::isValid)
+                .filter(credential -> zoneRank >= 0 && LEVEL_ORDER.indexOf(credential.getZone().getCode()) >= zoneRank)
+                .count();
+    }
+
+    private static GateDto mapGateToDto(GateEntity gate) {
+        return GateDto.builder()
+                .id(gate.getCode())
+                .name(gate.getName())
+                .shortName(gate.getShortName())
+                .zone(gate.getZone().getCode())
+                .status(gate.getStatus().label())
+                .detail(gate.getDetail())
+                .build();
+    }
+
+    private static ZoneDto mapZoneToDto(ZoneEntity zone, List<SiteSecurityCredential> credentials,
+            List<GateEntity> gates) {
+        return ZoneDto.builder()
+                .id(zone.getCode())
+                .name(zone.getName())
+                .tagline(zone.getTagline())
+                .authorizedUsers(authorizedUsers(zone.getCode(), credentials))
+                .entryPoints((int) gates.stream().filter(gate -> gate.getZone().getId().equals(zone.getId())).count())
+                .status(zone.getStatus())
+                .description(zone.getDescription())
+                // Copied here: this lazy collection cannot be read once the transaction ends.
+                .requirements(new ArrayList<>(zone.getRequirements()))
+                .build();
+    }
+
+    private static UserDto mapCredentialToDto(SiteSecurityCredential credential, PersonDto person) {
+        String name = person == null ? null : person.fullName();
+        return UserDto.builder()
+                .id(credential.getId())
+                .personId(credential.getPersonId())
+                .name(name)
+                .role(credential.getJobTitle())
+                .type(credential.getType().label())
+                .level(credential.getZone().getCode())
+                .validUntil(credential.getValidUntil() == null ? PERMANENT : credential.getValidUntil().toString())
+                .status(effectiveStatus(credential))
+                .initials(initialsOf(name))
+                .lastActiveAt(credential.getLastActiveAt())
+                .email(person == null ? null : person.email())
+                .notificationStatus(credential.getNotificationStatus() == null
+                        ? null : credential.getNotificationStatus().name().toLowerCase(Locale.ROOT))
+                .build();
+    }
+
+    private static LogEntryDto mapLogToDto(LogEntryEntity entry, PersonDto person) {
+        String name = person == null ? null : person.fullName();
+        var occurred = entry.getOccurredAt().atOffset(ZoneOffset.UTC);
+        return LogEntryDto.builder()
+                .id(entry.getId())
+                .ref(entry.getRef())
+                .occurredAt(entry.getOccurredAt())
+                .date(occurred.toLocalDate().toString())
+                .time(occurred.toLocalTime().format(TIME))
+                .personId(entry.getPersonId())
+                .user(name)
+                .initials(initialsOf(name))
+                .type(entry.getType().label())
+                .zone(entry.getZone().getCode())
+                .zoneName(entry.getZone().getName())
+                .action(entry.getAction().label())
+                .status(entry.getStatus().label())
+                .gate(entry.getGate() == null ? null : entry.getGate().getShortName())
+                .method(entry.getMethod() == null ? null : entry.getMethod().label())
+                .note(entry.getNote())
+                .build();
+    }
+
+    /** Empty for an unknown person: the screen shows its own placeholder. */
+    private static String initialsOf(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            return null;
+        }
         String[] parts = name.trim().split("\\s+");
-        if (parts.length == 1) return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
-        return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
+        if (parts.length == 1) {
+            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase(Locale.ROOT);
+        }
+        return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase(Locale.ROOT);
     }
 }

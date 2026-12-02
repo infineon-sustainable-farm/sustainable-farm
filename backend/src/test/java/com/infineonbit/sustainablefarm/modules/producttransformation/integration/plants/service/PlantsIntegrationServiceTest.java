@@ -1,24 +1,21 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.integration.plants.service;
 
-import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
+import com.infineonbit.sustainablefarm.modules.producttransformation.block.ProductTransformationBlocks;
+import com.infineonbit.sustainablefarm.modules.plants.VarietyCatalogTestData;
+import com.infineonbit.sustainablefarm.modules.plants.repository.VarietyReferenceRepository;
+import com.infineonbit.sustainablefarm.modules.plants.service.VarietyCatalogService;
 import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.model.HarvestEvent;
-import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.model.HarvestEvent.MangoVariety;
 import com.infineonbit.sustainablefarm.modules.producttransformation.integration.plants.dto.PlantsHarvestResponse;
-import org.junit.jupiter.api.DisplayName;
+import com.infineonbit.sustainablefarm.modules.producttransformation.variety.MangoVarietyCodes;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -27,34 +24,42 @@ import static org.mockito.Mockito.when;
  */
 class PlantsIntegrationServiceTest {
 
-    private final PlantsIntegrationService service = new PlantsIntegrationService(null);
+    private final MangoVarietyCodes codes = codes();
+    private final ProductTransformationBlocks blocks = mock(ProductTransformationBlocks.class);
+    private final PlantsIntegrationService service = new PlantsIntegrationService(null, codes, blocks);
+
+    private static MangoVarietyCodes codes() {
+        VarietyReferenceRepository repository = mock(VarietyReferenceRepository.class);
+        when(repository.findAll()).thenReturn(VarietyCatalogTestData.defaults());
+        return new MangoVarietyCodes(new VarietyCatalogService(repository));
+    }
 
     @Test
     void resolvesKeittCaseInsensitively() {
-        assertEquals(MangoVariety.KEITT, MangoVariety.fromPlants("Keitt"));
-        assertEquals(MangoVariety.KEITT, MangoVariety.fromPlants("keitt"));
-        assertEquals(MangoVariety.KEITT, MangoVariety.fromPlants("KEITT"));
+        assertEquals("KEITT", codes.keyOfPlantsName("Keitt"));
+        assertEquals("KEITT", codes.keyOfPlantsName("keitt"));
+        assertEquals("KEITT", codes.keyOfPlantsName("KEITT"));
     }
 
     @Test
     void resolvesAccentedAndMixedCaseVarieties() {
-        assertEquals(MangoVariety.AMÉLIE, MangoVariety.fromPlants("Amélie"));
-        assertEquals(MangoVariety.AMÉLIE, MangoVariety.fromPlants("Amelie"));
-        assertEquals(MangoVariety.KENT, MangoVariety.fromPlants("kent"));
-        assertEquals(MangoVariety.TOMMY, MangoVariety.fromPlants("Tommy Atkins"));
+        assertEquals("AMELIE", codes.keyOfPlantsName("Amélie"));
+        assertEquals("AMELIE", codes.keyOfPlantsName("Amelie"));
+        assertEquals("KENT", codes.keyOfPlantsName("kent"));
+        assertEquals("TOMMY", codes.keyOfPlantsName("Tommy Atkins"));
+        assertEquals("TOMMY", codes.keyOfPlantsName("Tommy"));
     }
 
     @Test
     void unknownVarietyFallsBackToOther() {
-        assertEquals(MangoVariety.OTHER, MangoVariety.fromPlants(null));
-        assertEquals(MangoVariety.OTHER, MangoVariety.fromPlants("Alphonso"));
+        assertEquals("OTHER", codes.keyOfPlantsName(null));
+        assertEquals("OTHER", codes.keyOfPlantsName("Alphonso"));
     }
 
     @Test
-    void mappingKeepsPlantsLotSeparateFromProductTransformationBatch() {
+    void mappingPreservesOriginalLotAndPlantsId() {
         PlantsHarvestResponse harvest = PlantsHarvestResponse.builder()
                 .id(42L)
-                .lotNumber("LOT-2026-A-001")
                 .farmId(7L)
                 .blockCode("A")
                 .varietyId(3L)
@@ -64,23 +69,21 @@ class PlantsIntegrationServiceTest {
                 .source("user_entry")
                 .build();
 
-        HarvestEvent event = service.toHarvestEvent(harvest, "PT-BATCH-42");
+        when(blocks.resolve("7", "A")).thenReturn(11L);
 
-        assertEquals("PT-BATCH-42", event.getBatchId(),
-                "option B: the transformation lot keeps its own identifier");
-        assertEquals("LOT-2026-A-001", event.getLotNumber(),
-                "option B: the Plants lot number is stored in its own field");
+        HarvestEvent event = service.toHarvestEvent(harvest, "LOT-2026-0001");
+
+        assertEquals("LOT-2026-0001", event.getBatchId(), "original lot must be preserved");
         assertNull(event.getHarvestId(), "harvestId must stay a Product Transformation identifier");
         assertEquals(42L, event.getPlantsHarvestId());
-        assertEquals(MangoVariety.KEITT, event.getMangoVariety());
+        assertEquals("KEITT", event.getVarietyKey());
         assertEquals(LocalDate.of(2026, 11, 5), event.getHarvestDate());
-        assertEquals("7", event.getFarmId());
-        assertEquals("A", event.getBlockId());
+        assertEquals(11L, event.getFarmBlockId(), "the Plants block code designates the same farm block");
         assertEquals(0, event.getHarvestQuantityKg().compareTo(java.math.BigDecimal.valueOf(125.5)));
     }
 
     @Test
-    void mappingRejectsMissingBatchId() {
+    void mappingRejectsMissingOriginalLot() {
         PlantsHarvestResponse harvest = PlantsHarvestResponse.builder()
                 .id(42L)
                 .harvestDate("2026-11-05")
@@ -88,43 +91,5 @@ class PlantsIntegrationServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.toHarvestEvent(harvest, "  "));
         assertThrows(IllegalArgumentException.class, () -> service.toHarvestEvent(harvest, null));
-    }
-
-    @Test
-    void httpBindingAcceptsThePlantsSpelling() {
-        assertEquals(MangoVariety.KEITT, MangoVariety.fromJson("Keitt"));
-        assertEquals(MangoVariety.KEITT, MangoVariety.fromJson("keitt"));
-        assertEquals(MangoVariety.KEITT, MangoVariety.fromJson("KEITT"));
-        assertEquals(MangoVariety.AMÉLIE, MangoVariety.fromJson("Amélie"));
-        assertEquals(MangoVariety.AMÉLIE, MangoVariety.fromJson("Amelie"));
-        assertEquals(MangoVariety.TOMMY, MangoVariety.fromJson("Tommy Atkins"));
-        assertEquals(MangoVariety.OTHER, MangoVariety.fromJson("other"));
-        assertNull(MangoVariety.fromJson(null));
-    }
-
-    @Test
-    void httpBindingRejectsAnUnknownVariety() {
-        IllegalArgumentException error = assertThrows(
-                IllegalArgumentException.class, () -> MangoVariety.fromJson("Alphonso"));
-
-        assertEquals("Unknown mango variety: 'Alphonso'. Expected one of KEITT, KENT, TOMMY, AMÉLIE, OTHER",
-                error.getMessage());
-    }
-
-    @Test
-    @DisplayName("an unknown Plants harvest is a 404, not a 500")
-    void unknownPlantsHarvestIsNotFound() {
-        RestTemplate restTemplate = mock(RestTemplate.class);
-        when(restTemplate.getForEntity(anyString(), eq(PlantsHarvestResponse.class)))
-                .thenThrow(HttpClientErrorException.create(
-                        HttpStatus.NOT_FOUND, "Not Found", HttpHeaders.EMPTY, new byte[0], null));
-
-        PlantsIntegrationService remote = new PlantsIntegrationService(restTemplate);
-        ReflectionTestUtils.setField(remote, "plantsApiBaseUrl", "http://plants.test");
-
-        ResourceNotFoundException error = assertThrows(ResourceNotFoundException.class,
-                () -> remote.getHarvestById(999_999L));
-
-        assertEquals("Plants harvest not found: 999999", error.getMessage());
     }
 }

@@ -18,6 +18,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle, Droplets, Factory, Package, TrendingUp, Zap } from 'lucide-react';
 
 import { dashboardApi } from '../api/dashboardApi';
@@ -81,10 +82,11 @@ const EMPTY_CHARTS = {
 };
 
 function DashboardSkeleton() {
+  const { t } = useTranslation('producttransformation');
   return (
     <div className="p-6">
-      <h1 className={PAGE_TITLE}>Product Transformation Dashboard</h1>
-      <p className={`${PAGE_SUBTITLE} mb-6`}>Loading the latest figures…</p>
+      <h1 className={PAGE_TITLE}>{t('dashboard.title')}</h1>
+      <p className={`${PAGE_SUBTITLE} mb-6`}>{t('dashboard.loading')}</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((index) => (
           <div key={index} className={`h-36 ${SKELETON}`} />
@@ -100,6 +102,7 @@ function DashboardSkeleton() {
 }
 
 const Dashboard = () => {
+  const { t } = useTranslation('producttransformation');
   const [kpis, setKpis] = useState(null);
   const [charts, setCharts] = useState(EMPTY_CHARTS);
   const [loading, setLoading] = useState(true);
@@ -186,7 +189,7 @@ const Dashboard = () => {
   if (error) {
     return (
       <div className="p-6">
-        <h1 className={PAGE_TITLE}>Product Transformation Dashboard</h1>
+        <h1 className={PAGE_TITLE}>{t('dashboard.title')}</h1>
         <div className="mt-4 rounded-2xl border border-red-200 bg-white p-6 shadow-card">
           <p className="mb-4 text-sm text-red-700">{error}</p>
           <button
@@ -194,7 +197,7 @@ const Dashboard = () => {
             onClick={fetchData}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Retry
+            {t('dashboard.retry')}
           </button>
         </div>
       </div>
@@ -266,9 +269,13 @@ const Dashboard = () => {
     <div className="p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className={PAGE_TITLE}>Product Transformation Dashboard</h1>
+          <h1 className={PAGE_TITLE}>{t('dashboard.title')}</h1>
           <p className={PAGE_SUBTITLE}>
-            Period: {kpis?.period ?? 'n/a'} ({kpis?.startDate ?? '?'} → {kpis?.endDate ?? '?'})
+            {t('dashboard.period', {
+              period: kpis?.period ?? t('dashboard.naShort'),
+              start: kpis?.startDate ?? '?',
+              end: kpis?.endDate ?? '?',
+            })}
           </p>
         </div>
         <span
@@ -276,17 +283,13 @@ const Dashboard = () => {
             DEMO_DATA_ENABLED ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
           }`}
         >
-          {DEMO_DATA_ENABLED
-            ? 'Data source: DEMO dataset (Plants format)'
-            : 'Data source: Plants harvest events'}
+          {DEMO_DATA_ENABLED ? t('dashboard.sourceDemo') : t('dashboard.sourcePlants')}
         </span>
       </div>
 
       {DEMO_DATA_ENABLED ? (
         <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Demo mode is on: charts with no records fall back to a synthetic set (LOT-DEMO). Real API
-          data is always used when present. The synthetic dataset lives in
-          frontend/src/features/producttransformation/data/dashboardDemoData.js.
+          {t('dashboard.demoNotice')}
         </div>
       ) : null}
 

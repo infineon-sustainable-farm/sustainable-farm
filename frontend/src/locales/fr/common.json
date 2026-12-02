@@ -1,0 +1,144 @@
+{
+  "appName": "Sustainable Farm",
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "La page demandée n’existe pas ou a été déplacée.",
+    "backToModules": "Retour aux modules"
+  },
+  "actions": {
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "search": "Rechercher",
+    "dismiss": "Masquer"
+  },
+  "status": {
+    "loading": "Chargement…",
+    "noResults": "Aucun résultat",
+    "error": "Une erreur est survenue. Réessayez."
+  },
+  "confirm": {
+    "deleteTitle": "Supprimer cet élément ?"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} sur {{total}}"
+  },
+  "table": {
+    "actions": "Actions"
+  },
+  "toast": {
+    "region": "Notifications"
+  },
+  "shell": {
+    "navigation": "Modules",
+    "openMenu": "Ouvrir la navigation",
+    "closeMenu": "Fermer la navigation",
+    "allModules": "Tous les modules"
+  },
+  "launcher": {
+    "modules": "Modules"
+  },
+  "home": {
+    "eyebrow": "De Banfora, au Burkina Faso, jusqu’en Allemagne",
+    "hero": "Du verger à l’export, une seule plateforme.",
+    "lede": "Enregistrez le travail de la ferme et décidez avec les mêmes données à chaque étape de la filière mangue séchée."
+  },
+  "owner": {
+    "choose": "Choisir…",
+    "none": "Aucun choix disponible",
+    "loadError": "La liste n’a pas pu se charger.",
+    "askToAdd": "Demandez au module {{module}} de l’ajouter.",
+    "notInList": "Absent de la liste ? Demandez au module {{module}}.",
+    "addIn": "L’ajouter dans {{module}}"
+  },
+  "auth": {
+    "unavailable": "Le serveur ne répond pas. Réessayez dans un instant.",
+    "cancel": "Annuler",
+    "backToLogin": "Retour à la connexion",
+    "fields": {
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmez le nouveau mot de passe",
+      "passwordRule": "Au moins {{count}} caractères.",
+      "mismatch": "Les deux mots de passe sont différents."
+    },
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Avec l'e-mail de l'annuaire Staff.",
+      "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
+      "refused": "E-mail ou mot de passe incorrect, ou compte inactif."
+    },
+    "invitation": {
+      "title": "Choisissez votre mot de passe",
+      "subtitle": "Votre compte est prêt. Choisissez le mot de passe avec lequel vous vous connecterez.",
+      "submit": "Enregistrer le mot de passe",
+      "done": "Votre mot de passe est enregistré. Vous pouvez vous connecter."
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisissez un nouveau mot de passe.",
+      "submit": "Enregistrer le mot de passe",
+      "done": "Votre mot de passe est changé. Vous pouvez vous connecter.",
+      "requestTitle": "Mot de passe oublié ?",
+      "requestSubtitle": "Saisissez votre e-mail : s'il a un compte, un lien pour choisir un nouveau mot de passe lui est envoyé.",
+      "requestSubmit": "Envoyer le lien",
+      "requestSent": "Si cet e-mail a un compte, un lien lui a été envoyé. Il est valable 1 heure."
+    },
+    "change": {
+      "title": "Changer votre mot de passe",
+      "subtitle": "Saisissez votre mot de passe actuel, puis le nouveau.",
+      "required": "Votre mot de passe est temporaire : choisissez le vôtre avant de continuer.",
+      "submit": "Changer le mot de passe",
+      "done": "Mot de passe changé."
+    },
+    "menu": {
+      "changePassword": "Changer le mot de passe",
+      "signOut": "Se déconnecter"
+    },
+    "roles": {
+      "PLATFORM_ADMIN": "Admin plateforme",
+      "MEMBER": "Membre"
+    },
+    "status": {
+      "ACTIVE": "Actif",
+      "INVITED": "Invité",
+      "DISABLED": "Désactivé"
+    },
+    "moduleRole": {
+      "EDITOR": "Peut modifier"
+    },
+    "access": {
+      "title": "Accès de {{name}}",
+      "account": "Compte de connexion",
+      "noEmail": "Pas d'e-mail dans l'annuaire Staff",
+      "noAccount": "Aucun compte",
+      "platformRole": "Rôle plateforme",
+      "disable": "Désactiver le compte",
+      "enable": "Activer le compte",
+      "resetLink": "Lien de réinitialisation",
+      "invite": "Inviter à se connecter",
+      "inviteAgain": "Renvoyer une invitation",
+      "emailSent": "L'e-mail a été envoyé.",
+      "linkToShare": "L'application n'envoie pas d'e-mail. Transmettez ce lien à usage unique à la personne :",
+      "copy": "Copier",
+      "copied": "Lien copié.",
+      "moduleRoles": "Rôles par module",
+      "moduleRolesHint": "Toute personne connectée peut consulter tous les modules. Modifier un module demande son rôle. Un admin plateforme peut tout modifier."
+    }
+  }
+}

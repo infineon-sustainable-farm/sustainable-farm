@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   CartesianGrid,
   Legend,
@@ -19,15 +20,19 @@ import {
   CHART_TOOLTIP_STYLE,
 } from './chartTheme';
 
+const LABEL_POSITION = 'insideBottomRight';
+const LABEL_FILL = '#8e661c';
+
 const COLUMNS = [
   { key: 'date', label: 'Date' },
   { key: 'passRate', label: 'Pass rate (%)' },
 ];
 
 export default function QualityTrendChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   return (
     <PTChartShell
-      title="Quality Pass Rate Trend"
+      title={t('dashboard.charts.qualityTrend')}
       subtitle={`QC pass rate against the ${QUALITY_TARGET_PERCENT}% target`}
       unit="%"
       demo={demo}
@@ -59,8 +64,8 @@ export default function QualityTrendChart({ data, demo = false }) {
                 strokeDasharray="5 4"
                 label={{
                   value: `Target ${QUALITY_TARGET_PERCENT}%`,
-                  position: 'insideBottomRight',
-                  fill: '#8e661c',
+                  position: LABEL_POSITION,
+                  fill: LABEL_FILL,
                   fontSize: 11,
                 }}
               />
@@ -81,7 +86,7 @@ export default function QualityTrendChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No quality trend data for this period.
+          {t('dashboard.charts.qualityTrendEmpty')}
         </div>
       )}
     </PTChartShell>

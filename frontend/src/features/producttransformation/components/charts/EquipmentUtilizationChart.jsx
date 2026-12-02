@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -22,9 +23,10 @@ const COLUMNS = [
 ];
 
 export default function EquipmentUtilizationChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   return (
     <PTChartShell
-      title="Equipment Utilization"
+      title={t('dashboard.charts.equipmentUtilization')}
       subtitle="Per equipment (%)"
       unit="%"
       demo={demo}
@@ -71,7 +73,7 @@ export default function EquipmentUtilizationChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No equipment data available.
+          {t('dashboard.charts.equipmentUtilizationEmpty')}
         </div>
       )}
     </PTChartShell>

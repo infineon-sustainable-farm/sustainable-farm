@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -27,12 +28,13 @@ const COLUMNS = [
 const colorOf = (status) => STATUS_CHART_COLORS[status] ?? '#6b7280';
 
 export default function BatchProcessingChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   const total = totalBatches(data);
   const hasBatches = total > 0;
 
   return (
     <PTChartShell
-      title="Batch Processing Status"
+      title={t('dashboard.charts.batchProcessing')}
       subtitle="Batches per processing stage"
       unit="batches"
       demo={demo}
@@ -76,7 +78,7 @@ export default function BatchProcessingChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No batch status data for this period.
+          {t('dashboard.charts.batchProcessingEmpty')}
         </div>
       )}
     </PTChartShell>

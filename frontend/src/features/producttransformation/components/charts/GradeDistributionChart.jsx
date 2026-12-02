@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   BarChart,
@@ -39,12 +40,13 @@ const formatKg = (value) => `${Number(value).toFixed(2)} kg`;
  * helper can only capture the first one honestly; CSV carries both figures.
  */
 export default function GradeDistributionChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   const rows = hasRows(data) ? data : [];
   const pieRows = rows.filter((row) => Number(row.quantityKg) > 0);
 
   return (
     <PTChartShell
-      title="Grade Distribution"
+      title={t('dashboard.charts.gradeDistribution')}
       subtitle="Received quantity by grade (kg)"
       unit="kg"
       demo={demo}
@@ -58,7 +60,7 @@ export default function GradeDistributionChart({ data, demo = false }) {
     >
       {rows.length === 0 ? (
         <div className="flex h-72 items-center justify-center text-sm text-gray-500">
-          No grade distribution data for this period.
+          {t('dashboard.charts.gradeDistributionEmpty')}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

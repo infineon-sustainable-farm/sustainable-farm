@@ -15,11 +15,21 @@ import {
   formatIsoDate,
   formatNumber,
   formatWeight,
-  getComplianceColor,
-  getQcResultColor,
-  getStatusColor,
+  getComplianceTone,
+  getQcResultTone,
+  getStatusTone,
 } from './format';
 import { formatEnumLabel } from '../../../shared/utils/formatEnumLabel';
+
+/** Tailwind classes of the badge tones of shared/ui, for the timeline badges. */
+const TONE_CLASS = {
+  success: 'bg-green-100 text-green-800',
+  warning: 'bg-yellow-100 text-yellow-800',
+  error: 'bg-red-100 text-red-800',
+  info: 'bg-blue-100 text-blue-800',
+  neutral: 'bg-gray-100 text-gray-800',
+};
+const toneClass = (tone) => TONE_CLASS[tone] ?? TONE_CLASS.neutral;
 
 // The batch lifecycle, in order. REJECTED is deliberately outside the chain.
 export const STATUS_CHAIN = [
@@ -75,7 +85,7 @@ export const buildSteps = ({
       value: `${checkpoint.result || 'UNKNOWN'}${
         checkpoint.defectsCount ? ` · ${checkpoint.defectsCount} defect(s)` : ''
       }`,
-      badgeClass: getQcResultColor(checkpoint.result),
+      badgeClass: toneClass(getQcResultTone(checkpoint.result)),
     }));
 
   const complianceDetails = asArray(complianceRecords).flatMap((record) => [
@@ -84,7 +94,7 @@ export const buildSteps = ({
         record.auditDate,
       )}`,
       value: record.result || 'UNKNOWN',
-      badgeClass: getComplianceColor(record.result),
+      badgeClass: toneClass(getComplianceTone(record.result)),
     },
     { label: 'Requirement', value: record.requirement || 'N/A' },
     {
@@ -211,7 +221,7 @@ export const buildSteps = ({
             {
               label: 'Current status',
               value: batch.currentStatus || 'UNKNOWN',
-              badgeClass: getStatusColor(batch.currentStatus),
+              badgeClass: toneClass(getStatusTone(batch.currentStatus)),
             },
             {
               label: 'Progress',

@@ -1,0 +1,144 @@
+{
+  "appName": "Sustainable Farm",
+  "language": {
+    "label": "Sprache",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "backToModules": "Zurück zu den Modulen"
+  },
+  "actions": {
+    "retry": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "search": "Suchen",
+    "dismiss": "Ausblenden"
+  },
+  "status": {
+    "loading": "Wird geladen…",
+    "noResults": "Keine Ergebnisse",
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "confirm": {
+    "deleteTitle": "Diesen Eintrag löschen?"
+  },
+  "pagination": {
+    "label": "Seitennavigation",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{total}}"
+  },
+  "table": {
+    "actions": "Aktionen"
+  },
+  "toast": {
+    "region": "Benachrichtigungen"
+  },
+  "shell": {
+    "navigation": "Module",
+    "openMenu": "Navigation öffnen",
+    "closeMenu": "Navigation schließen",
+    "allModules": "Alle Module"
+  },
+  "launcher": {
+    "modules": "Module"
+  },
+  "home": {
+    "eyebrow": "Von Banfora, Burkina Faso, nach Deutschland",
+    "hero": "Von der Plantage bis zum Export, eine Plattform.",
+    "lede": "Erfassen Sie die Arbeit des Betriebs und entscheiden Sie mit denselben Daten in jeder Stufe der Trockenmango-Kette."
+  },
+  "owner": {
+    "choose": "Auswählen…",
+    "none": "Keine Auswahl verfügbar",
+    "loadError": "Die Liste konnte nicht geladen werden.",
+    "askToAdd": "Bitten Sie das Modul {{module}}, es hinzuzufügen.",
+    "notInList": "Nicht in der Liste? Fragen Sie das Modul {{module}}.",
+    "addIn": "In {{module}} hinzufügen"
+  },
+  "auth": {
+    "unavailable": "Der Server antwortet nicht. Versuchen Sie es gleich noch einmal.",
+    "cancel": "Abbrechen",
+    "backToLogin": "Zurück zur Anmeldung",
+    "fields": {
+      "email": "E-Mail",
+      "password": "Passwort",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Neues Passwort bestätigen",
+      "passwordRule": "Mindestens {{count}} Zeichen.",
+      "mismatch": "Die beiden Passwörter sind verschieden."
+    },
+    "login": {
+      "title": "Anmelden",
+      "subtitle": "Mit der E-Mail aus dem Staff-Verzeichnis.",
+      "submit": "Anmelden",
+      "forgot": "Passwort vergessen?",
+      "refused": "E-Mail oder Passwort falsch, oder das Konto ist nicht aktiv."
+    },
+    "invitation": {
+      "title": "Passwort wählen",
+      "subtitle": "Ihr Konto ist bereit. Wählen Sie das Passwort für die Anmeldung.",
+      "submit": "Passwort speichern",
+      "done": "Ihr Passwort ist gespeichert. Sie können sich anmelden."
+    },
+    "reset": {
+      "title": "Neues Passwort",
+      "subtitle": "Wählen Sie ein neues Passwort.",
+      "submit": "Passwort speichern",
+      "done": "Ihr Passwort ist geändert. Sie können sich anmelden.",
+      "requestTitle": "Passwort vergessen?",
+      "requestSubtitle": "Geben Sie Ihre E-Mail ein: Hat sie ein Konto, erhält sie einen Link für ein neues Passwort.",
+      "requestSubmit": "Link senden",
+      "requestSent": "Hat diese E-Mail ein Konto, wurde ihr ein Link gesendet. Er gilt 1 Stunde."
+    },
+    "change": {
+      "title": "Passwort ändern",
+      "subtitle": "Geben Sie Ihr aktuelles Passwort ein, dann das neue.",
+      "required": "Ihr Passwort ist vorläufig: Wählen Sie Ihr eigenes, bevor Sie fortfahren.",
+      "submit": "Passwort ändern",
+      "done": "Passwort geändert."
+    },
+    "menu": {
+      "changePassword": "Passwort ändern",
+      "signOut": "Abmelden"
+    },
+    "roles": {
+      "PLATFORM_ADMIN": "Plattform-Admin",
+      "MEMBER": "Mitglied"
+    },
+    "status": {
+      "ACTIVE": "Aktiv",
+      "INVITED": "Eingeladen",
+      "DISABLED": "Deaktiviert"
+    },
+    "moduleRole": {
+      "EDITOR": "Darf bearbeiten"
+    },
+    "access": {
+      "title": "Zugang von {{name}}",
+      "account": "Anmeldekonto",
+      "noEmail": "Keine E-Mail im Staff-Verzeichnis",
+      "noAccount": "Kein Konto",
+      "platformRole": "Plattformrolle",
+      "disable": "Konto deaktivieren",
+      "enable": "Konto aktivieren",
+      "resetLink": "Link zum Zurücksetzen",
+      "invite": "Zur Anmeldung einladen",
+      "inviteAgain": "Neue Einladung senden",
+      "emailSent": "Die E-Mail wurde gesendet.",
+      "linkToShare": "Die Anwendung sendet keine E-Mail. Geben Sie der Person diesen Einmal-Link:",
+      "copy": "Kopieren",
+      "copied": "Link kopiert.",
+      "moduleRoles": "Rollen je Modul",
+      "moduleRolesHint": "Alle Angemeldeten können jedes Modul lesen. Bearbeiten braucht die Rolle des Moduls. Ein Plattform-Admin darf alles bearbeiten."
+    }
+  }
+}

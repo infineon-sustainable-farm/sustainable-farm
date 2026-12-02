@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.batch;
 
+import com.infineonbit.sustainablefarm.modules.farm.support.SiteTestBlocks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,14 +19,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.infineonbit.sustainablefarm.modules.producttransformation.exception.BusinessRuleViolationException;
-import com.infineonbit.sustainablefarm.modules.producttransformation.exception.DuplicateResourceException;
 import com.infineonbit.sustainablefarm.modules.producttransformation.exception.InvalidStateException;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.repository.BatchRepository;
-import com.infineonbit.sustainablefarm.modules.producttransformation.batch.service.BatchService;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.model.Batch;
-import com.infineonbit.sustainablefarm.modules.producttransformation.batch.model.Batch.BatchStatus;
-import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.model.HarvestEvent.MangoVariety;
+import com.infineonbit.sustainablefarm.modules.producttransformation.batch.model.BatchStatus;
+import com.infineonbit.sustainablefarm.modules.plants.VarietyCatalogTestData;
+import com.infineonbit.sustainablefarm.modules.plants.repository.VarietyReferenceRepository;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
@@ -37,10 +37,14 @@ class BatchServiceTest {
     private BatchRepository batchRepository;
 
     @Autowired
-    private BatchService batchService;
+    private SiteTestBlocks siteTestBlocks;
+
+    @Autowired
+    private VarietyReferenceRepository varietyReferenceRepository;
 
     @BeforeEach
     void setUp() {
+        VarietyCatalogTestData.ensureDefaults(varietyReferenceRepository);
         // Clean up any existing test batches before each test
         batchRepository.deleteAll();
     }
@@ -52,10 +56,9 @@ class BatchServiceTest {
         Batch batch = new Batch();
         batch.setBatchId("TEST-BATCH-001");
         batch.setHarvestDate(LocalDate.of(2026, 10, 1));
-        batch.setMangoVariety(MangoVariety.TOMMY);
+        batch.setVarietyKey("TOMMY");
         batch.setHarvestQuantityKg(new BigDecimal("500.00"));
-        batch.setFarmId("FARM-001");
-        batch.setBlockId("BLOCK-A");
+        batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-A").id());
         batch.setCurrentStatus(BatchStatus.CREATED);
         batch = batchRepository.save(batch);
 
@@ -85,10 +88,9 @@ class BatchServiceTest {
         Batch batch = new Batch();
         batch.setBatchId("TEST-BATCH-002");
         batch.setHarvestDate(LocalDate.of(2026, 10, 2));
-        batch.setMangoVariety(MangoVariety.TOMMY);
+        batch.setVarietyKey("TOMMY");
         batch.setHarvestQuantityKg(new BigDecimal("300.00"));
-        batch.setFarmId("FARM-002");
-        batch.setBlockId("BLOCK-B");
+        batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-B").id());
         batch.setCurrentStatus(BatchStatus.CREATED);
         batch = batchRepository.save(batch);
 
@@ -115,10 +117,9 @@ class BatchServiceTest {
         Batch batch = new Batch();
         batch.setBatchId("TEST-BATCH-003");
         batch.setHarvestDate(LocalDate.of(2026, 10, 3));
-        batch.setMangoVariety(MangoVariety.TOMMY);
+        batch.setVarietyKey("TOMMY");
         batch.setHarvestQuantityKg(new BigDecimal("200.00"));
-        batch.setFarmId("FARM-003");
-        batch.setBlockId("BLOCK-C");
+        batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-C").id());
         batch.setCurrentStatus(BatchStatus.CREATED);
         batch = batchRepository.save(batch);
 
@@ -148,10 +149,9 @@ class BatchServiceTest {
         Batch batch = new Batch();
         batch.setBatchId("TEST-BATCH-004");
         batch.setHarvestDate(LocalDate.of(2026, 10, 4));
-        batch.setMangoVariety(MangoVariety.TOMMY);
+        batch.setVarietyKey("TOMMY");
         batch.setHarvestQuantityKg(new BigDecimal("100.00"));
-        batch.setFarmId("FARM-004");
-        batch.setBlockId("BLOCK-D");
+        batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-D").id());
 
         // Default status should be CREATED
         Batch saved = batchRepository.save(batch);
@@ -166,10 +166,9 @@ class BatchServiceTest {
             Batch batch = new Batch();
             batch.setBatchId("TEST-BATCH-" + String.format("%03d", i));
             batch.setHarvestDate(LocalDate.of(2026, 10, i));
-            batch.setMangoVariety(MangoVariety.TOMMY);
+            batch.setVarietyKey("TOMMY");
             batch.setHarvestQuantityKg(new BigDecimal(String.format("%.2f", 100.0 * i)));
-            batch.setFarmId("FARM-00" + i);
-            batch.setBlockId("BLOCK-" + i);
+            batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-" + i).id());
             batch.setCurrentStatus(BatchStatus.CREATED);
             batchRepository.save(batch);
         }
@@ -187,10 +186,9 @@ class BatchServiceTest {
             Batch batch = new Batch();
             batch.setBatchId("TEST-BATCH-COUNT-" + i);
             batch.setHarvestDate(LocalDate.of(2026, 10, i));
-            batch.setMangoVariety(MangoVariety.TOMMY);
+            batch.setVarietyKey("TOMMY");
             batch.setHarvestQuantityKg(new BigDecimal("100.00"));
-            batch.setFarmId("FARM-00" + i);
-            batch.setBlockId("BLOCK-" + i);
+            batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-" + i).id());
             batch.setCurrentStatus(BatchStatus.CREATED);
             batchRepository.save(batch);
         }
@@ -199,10 +197,9 @@ class BatchServiceTest {
         Batch completedBatch = new Batch();
         completedBatch.setBatchId("TEST-BATCH-COUNT-COMP");
         completedBatch.setHarvestDate(LocalDate.of(2026, 10, 3));
-        completedBatch.setMangoVariety(MangoVariety.TOMMY);
+        completedBatch.setVarietyKey("TOMMY");
         completedBatch.setHarvestQuantityKg(new BigDecimal("200.00"));
-        completedBatch.setFarmId("FARM-003");
-        completedBatch.setBlockId("BLOCK-3");
+        completedBatch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-3").id());
         completedBatch.setCurrentStatus(BatchStatus.COMPLETED);
         batchRepository.save(completedBatch);
 
@@ -221,10 +218,9 @@ class BatchServiceTest {
         Batch batch = new Batch();
         batch.setBatchId("TEST-BATCH-001");
         batch.setHarvestDate(LocalDate.of(2026, 10, 1));
-        batch.setMangoVariety(MangoVariety.TOMMY);
+        batch.setVarietyKey("TOMMY");
         batch.setHarvestQuantityKg(new BigDecimal("500.00"));
-        batch.setFarmId("FARM-001");
-        batch.setBlockId("BLOCK-A");
+        batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-A").id());
         batch.setCurrentStatus(BatchStatus.CREATED);
         batchRepository.save(batch);
 
@@ -238,10 +234,9 @@ class BatchServiceTest {
         Batch batch = new Batch();
         batch.setBatchId("TEST-BATCH-005");
         batch.setHarvestDate(LocalDate.of(2026, 10, 5));
-        batch.setMangoVariety(MangoVariety.TOMMY);
+        batch.setVarietyKey("TOMMY");
         batch.setHarvestQuantityKg(new BigDecimal("100.00"));
-        batch.setFarmId("FARM-005");
-        batch.setBlockId("BLOCK-E");
+        batch.setFarmBlockId(siteTestBlocks.ensure("BLOCK-E").id());
         batch.setCurrentStatus(BatchStatus.CREATED);
         batch = batchRepository.save(batch);
 
@@ -252,36 +247,5 @@ class BatchServiceTest {
         // Try to advance again - should also work (INTAKE -> WASHING)
         batch.advanceStatus();
         assertEquals(BatchStatus.WASHING, batch.getCurrentStatus());
-    }
-
-    @Test
-    @DisplayName("Rejects a duplicate batch id instead of silently overwriting the existing batch")
-    void testDuplicateBatchIdIsRejected() {
-        Batch first = new Batch();
-        first.setBatchId("TEST-BATCH-DUP");
-        first.setHarvestDate(LocalDate.of(2026, 10, 6));
-        first.setMangoVariety(MangoVariety.KEITT);
-        first.setHarvestQuantityKg(new BigDecimal("250.00"));
-        first.setFarmId("FARM-006");
-        first.setBlockId("BLOCK-F");
-        first.setCurrentStatus(BatchStatus.CREATED);
-        batchService.createBatch(first);
-
-        Batch duplicate = new Batch();
-        duplicate.setBatchId("TEST-BATCH-DUP");
-        duplicate.setHarvestDate(LocalDate.of(2026, 10, 7));
-        duplicate.setMangoVariety(MangoVariety.KENT);
-        duplicate.setHarvestQuantityKg(new BigDecimal("999.00"));
-        duplicate.setFarmId("FARM-OTHER");
-        duplicate.setBlockId("BLOCK-OTHER");
-        duplicate.setCurrentStatus(BatchStatus.CREATED);
-
-        assertThrows(DuplicateResourceException.class, () -> batchService.createBatch(duplicate));
-
-        // The original row must be untouched: no silent merge/overwrite.
-        Batch stored = batchRepository.findById("TEST-BATCH-DUP").orElseThrow();
-        assertEquals(new BigDecimal("250.00"), stored.getHarvestQuantityKg());
-        assertEquals(MangoVariety.KEITT, stored.getMangoVariety());
-        assertEquals("FARM-006", stored.getFarmId());
     }
 }

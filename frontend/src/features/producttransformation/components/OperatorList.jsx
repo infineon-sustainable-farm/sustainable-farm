@@ -12,10 +12,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { operatorApi } from '../api/operatorApi';
-import LoadingState from './LoadingState';
-import ErrorState from '../../../shared/components/ErrorState';
-import EmptyState from '../../../shared/components/EmptyState';
+import { Skeleton } from '../../../shared/ui';
+import { EmptyState, ErrorState } from '../../../shared/ui';
 import { formatIsoDate } from '../utils/format';
 import { formatEnumLabel } from '../../../shared/utils/formatEnumLabel';
 import { Filter, Search } from 'lucide-react';
@@ -35,6 +35,7 @@ const STATUS_BADGES = {
 };
 
 const OperatorList = () => {
+  const { t } = useTranslation('producttransformation');
   const [operators, setOperators] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -89,12 +90,18 @@ const OperatorList = () => {
 
   const header = (
     <PTListHeader
-      title="Operators"
-      subtitle="Process operators referenced by drying, quality control, compliance and packaging."
+      title={t('operators.title')}
+      subtitle={t('operators.subtitle')}
     />
   );
 
-  if (loading) return <LoadingState message="Loading operators..." />;
+  if (loading)
+    return (
+      <div className="p-6">
+        {header}
+        <Skeleton radius="card" className="h-64" />
+      </div>
+    );
   if (error)
     return (
       <div className="p-6">
@@ -112,18 +119,18 @@ const OperatorList = () => {
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex items-center gap-2 text-gray-500">
             <Filter className="w-5 h-5" />
-            <span className="text-sm font-medium">Filters</span>
+            <span className="text-sm font-medium">{t('operators.filters')}</span>
           </div>
 
           <label className={`flex flex-col gap-1 ${FIELD_LABEL}`}>
-            Role
+            {t('operators.role')}
             <select
-              aria-label="Filter by role"
+              aria-label={t('operators.filterByRole')}
               value={filters.role}
               onChange={updateFilter('role')}
               className={FILTER_INPUT}
             >
-              <option value="all">All roles</option>
+              <option value="all">{t('operators.allRoles')}</option>
               {roles.map((role) => (
                 <option key={role} value={role}>
                   {formatEnumLabel(role)}
@@ -133,27 +140,27 @@ const OperatorList = () => {
           </label>
 
           <label className={`flex flex-col gap-1 ${FIELD_LABEL}`}>
-            Status
+            {t('operators.status')}
             <select
-              aria-label="Filter by status"
+              aria-label={t('operators.filterByStatus')}
               value={filters.status}
               onChange={updateFilter('status')}
               className={FILTER_INPUT}
             >
-              <option value="all">All statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="all">{t('operators.allStatuses')}</option>
+              <option value="ACTIVE">{t('operators.active')}</option>
+              <option value="INACTIVE">{t('operators.inactive')}</option>
             </select>
           </label>
 
           <label className={`flex flex-col gap-1 ${FIELD_LABEL}`}>
-            Search
+            {t('operators.search')}
             <div className="relative">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
-                aria-label="Search operators"
-                placeholder="ID, name or certification"
+                aria-label={t('operators.searchOperators')}
+                placeholder={t('operators.searchPlaceholder')}
                 value={filters.search}
                 onChange={updateFilter('search')}
                 className={SEARCH_INPUT}
@@ -162,7 +169,7 @@ const OperatorList = () => {
           </label>
 
           <span className="text-gray-600 text-sm ml-auto">
-            {filteredOperators.length} operator{filteredOperators.length === 1 ? '' : 's'}
+            {t('operators.count', { count: filteredOperators.length })}
           </span>
         </div>
       </div>
@@ -173,8 +180,8 @@ const OperatorList = () => {
           <EmptyState
             message={
               operators.length === 0
-                ? 'No operator registered'
-                : 'No operator matches the filters'
+                ? t('operators.noOperator')
+                : t('operators.noMatch')
             }
           />
         </div>
@@ -183,7 +190,14 @@ const OperatorList = () => {
           <table className="w-full">
             <thead>
               <tr>
-                {['Operator', 'Name', 'Role', 'Certifications', 'Status', 'Hire date'].map(
+                {[
+                  t('operators.columns.operator'),
+                  t('operators.columns.name'),
+                  t('operators.columns.role'),
+                  t('operators.columns.certifications'),
+                  t('operators.columns.status'),
+                  t('operators.columns.hireDate'),
+                ].map(
                   (label) => (
                     <th
                       key={label}
@@ -208,7 +222,7 @@ const OperatorList = () => {
                     {formatEnumLabel(operator.role || 'UNKNOWN')}
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {operator.certifications || 'N/A'}
+                    {operator.certifications || t('common.na')}
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <span

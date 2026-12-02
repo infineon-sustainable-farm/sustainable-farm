@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Bar,
   CartesianGrid,
@@ -27,9 +28,10 @@ const COLUMNS = [
 ];
 
 export default function ProcessingPerformanceChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   return (
     <PTChartShell
-      title="Processing Performance"
+      title={t('dashboard.charts.processingPerformance')}
       subtitle="Wash yield and drying throughput per batch"
       unit="% · kg/h"
       demo={demo}
@@ -101,7 +103,7 @@ export default function ProcessingPerformanceChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No processing performance data for this period.
+          {t('dashboard.charts.processingPerformanceEmpty')}
         </div>
       )}
     </PTChartShell>

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
  * @version 1.0.0
  */
 @RestController
-@RequestMapping("/api/crop-storage")
+@RequestMapping("/api/product-transformation/crop-storage")
 @Tag(name = "Crop Storage Integration", description = "APIs for integrating with Crop Storage module")
 public class CropStorageIntegrationController {
 
@@ -46,8 +46,8 @@ public class CropStorageIntegrationController {
 
     @PostMapping("/entries/check-capacity")
     @Operation(summary = "Check storage capacity",
-            description = "Checks whether Crop Storage has capacity for the entry. Never creates a storage entry. "
-                    + "Answers 503 while Crop Storage exposes no dedicated capacity endpoint.")
+            description = "Checks whether Crop Storage has capacity for the entry (in the given zone, or in any "
+                    + "zone when none is given). Never creates a storage entry.")
     public ResponseEntity<Boolean> checkStorageCapacity(
             @Valid @RequestBody CropStorageEntryRequest request) {
         return cropStorageIntegrationService.checkStorageCapacity(request)

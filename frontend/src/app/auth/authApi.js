@@ -1,0 +1,29 @@
+import { apiClient } from '../../shared/api/client'
+
+/** Calls of the identity API (ADR 0005). `status` answers 404 when the backend has no identity module. */
+export const authApi = {
+  status: () => apiClient.get('/api/auth/status'),
+  me: () => apiClient.get('/api/me'),
+  login: (email, password) => apiClient.post('/api/auth/login', { email, password }),
+  logout: () => apiClient.post('/api/auth/logout'),
+  changePassword: (currentPassword, newPassword) => apiClient.post('/api/auth/password', { currentPassword, newPassword }),
+  acceptInvitation: (token, password) => apiClient.post('/api/auth/invitations/accept', { token, password }),
+  requestPasswordReset: (email) => apiClient.post('/api/auth/password-reset', { email }),
+  confirmPasswordReset: (token, password) => apiClient.post('/api/auth/password-reset/confirm', { token, password }),
+
+  // Platform admin: accounts and module roles, from the Staff screen.
+  catalogs: () => apiClient.get('/api/identity/module-roles'),
+  personAccess: (personId) => apiClient.get(`/api/identity/people/${personId}`),
+  invite: (personId, globalRole) => apiClient.post('/api/identity/accounts/invitations', { personId, globalRole }),
+  changeAccount: (accountId, change) => apiClient.patch(`/api/identity/accounts/${accountId}`, change),
+  resetLink: (accountId) => apiClient.post(`/api/identity/accounts/${accountId}/password-reset-link`),
+  setModuleRoles: (personId, module, roles) => apiClient.put(`/api/identity/people/${personId}/module-roles`, { module, roles }),
+}
+
+/** Query keys of the identity data. */
+export const AUTH_KEYS = {
+  status: ['auth', 'status'],
+  me: ['auth', 'me'],
+  catalogs: ['identity', 'catalogs'],
+  person: (personId) => ['identity', 'person', personId],
+}

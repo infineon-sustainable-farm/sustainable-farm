@@ -1,33 +1,31 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.integration.plants.service;
 
+import com.infineonbit.sustainablefarm.modules.producttransformation.block.ProductTransformationBlocks;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
 import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.model.HarvestEvent;
-import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.model.HarvestEvent.MangoVariety;
+import com.infineonbit.sustainablefarm.modules.producttransformation.variety.MangoVarietyCodes;
 import com.infineonbit.sustainablefarm.modules.producttransformation.integration.plants.dto.PlantsHarvestResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import com.infineonbit.sustainablefarm.modules.plants.api.HarvestLookup;
+import com.infineonbit.sustainablefarm.modules.plants.api.HarvestSummary;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.List;
 
 /**
  * Plants Integration Service
- * HTTP-based integration with Plants module for harvest data
+ * Reads the harvests of the Plants module through its public API
+ * ({@link HarvestLookup}, docs/adr/0003-communication-entre-modules.md), in the
+ * same process, and maps them to the Product Transformation contract
+ * ({@link PlantsHarvestResponse}: id, farmId, blockCode, varietyId, varietyName,
+ * harvestDate, quantityKg, source, lastUpdated, in camelCase).
  *
- * Contract from Plants team:
- * Endpoint: GET /api/plants/harvests
- * Fields: id, farmId, blockCode, varietyId, varietyName, harvestDate, quantityKg, source, lastUpdated
- * Convention: camelCase
- * Error handling: 422 for validation errors
+ * <p>An unknown harvest id is a 404 ({@link ResourceNotFoundException}); a farm id
+ * outside the range Plants stores is a 400.
  *
  * @author Abdoul Ben Fatao SANON
- * @version 1.0.0
+ * @version 1.1.0
  */
 // Explicit bean name: the watersupply module ships its own
 // PlantsIntegrationService, and two @Service classes with the same simple
@@ -35,14 +33,15 @@ import java.util.List;
 @Service("productTransformationPlantsIntegrationService")
 public class PlantsIntegrationService {
 
-    private final RestTemplate restTemplate;
+    private final HarvestLookup harvestLookup;
+    private final MangoVarietyCodes mangoVarietyCodes;
+    private final ProductTransformationBlocks blocks;
 
-    @Value("${plants.api.base-url:http://localhost:8080}")
-    private String plantsApiBaseUrl;
-
-    @Autowired
-    public PlantsIntegrationService(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
+    public PlantsIntegrationService(HarvestLookup harvestLookup, MangoVarietyCodes mangoVarietyCodes,
+                                    ProductTransformationBlocks blocks) {
+        this.harvestLookup = harvestLookup;
+        this.mangoVarietyCodes = mangoVarietyCodes;
+        this.blocks = blocks;
     }
 
     /**
@@ -51,9 +50,7 @@ public class PlantsIntegrationService {
      * @return List of harvests from Plants
      */
     public List<PlantsHarvestResponse> getAllHarvests() {
-        String url = plantsApiBaseUrl + "/api/plants/harvests";
-        ResponseEntity<PlantsHarvestResponse[]> response = restTemplate.getForEntity(url, PlantsHarvestResponse[].class);
-        return Arrays.asList(response.getBody());
+        return toResponses(harvestLookup.listHarvests(null, null));
     }
 
     /**
@@ -61,18 +58,12 @@ public class PlantsIntegrationService {
      *
      * @param harvestId Harvest ID from Plants
      * @return Harvest data from Plants
+     * @throws ResourceNotFoundException if Plants has no harvest with this ID
      */
     public PlantsHarvestResponse getHarvestById(Long harvestId) {
-        String url = plantsApiBaseUrl + "/api/plants/harvests/" + harvestId;
-        try {
-            ResponseEntity<PlantsHarvestResponse> response =
-                    restTemplate.getForEntity(url, PlantsHarvestResponse.class);
-            return response.getBody();
-        } catch (HttpClientErrorException.NotFound ex) {
-            // Plants answers 404 for an unknown harvest. Left as-is, the client
-            // exception would bubble up as a 500 and look like an outage here.
-            throw new ResourceNotFoundException("Plants harvest not found: " + harvestId);
-        }
+        return harvestLookup.findHarvest(harvestId)
+                .map(PlantsIntegrationService::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Plants harvest " + harvestId + " not found"));
     }
 
     /**
@@ -82,9 +73,7 @@ public class PlantsIntegrationService {
      * @return List of harvests from Plants for the specified farm
      */
     public List<PlantsHarvestResponse> getHarvestsByFarm(Long farmId) {
-        String url = plantsApiBaseUrl + "/api/plants/harvests?farmId=" + farmId;
-        ResponseEntity<PlantsHarvestResponse[]> response = restTemplate.getForEntity(url, PlantsHarvestResponse[].class);
-        return Arrays.asList(response.getBody());
+        return toResponses(harvestLookup.listHarvests(farmId, null));
     }
 
     /**
@@ -94,27 +83,41 @@ public class PlantsIntegrationService {
      * @return List of harvests from Plants for the specified block
      */
     public List<PlantsHarvestResponse> getHarvestsByBlock(String blockCode) {
-        String url = plantsApiBaseUrl + "/api/plants/harvests?blockCode=" + blockCode;
-        ResponseEntity<PlantsHarvestResponse[]> response = restTemplate.getForEntity(url, PlantsHarvestResponse[].class);
-        return Arrays.asList(response.getBody());
+        return toResponses(harvestLookup.listHarvests(null, blockCode));
+    }
+
+    private static List<PlantsHarvestResponse> toResponses(List<HarvestSummary> harvests) {
+        return harvests.stream().map(PlantsIntegrationService::toResponse).toList();
+    }
+
+    /** The Plants harvest in the Product Transformation contract, field for field. */
+    static PlantsHarvestResponse toResponse(HarvestSummary harvest) {
+        return PlantsHarvestResponse.builder()
+                .id(harvest.id())
+                .farmId(harvest.farmId())
+                .blockCode(harvest.blockCode())
+                .varietyId(harvest.varietyId())
+                .varietyName(harvest.varietyName())
+                .harvestDate(harvest.harvestDate() != null ? harvest.harvestDate().toString() : null)
+                .quantityKg(harvest.quantityKg())
+                .source(harvest.source())
+                .lastUpdated(harvest.lastUpdated())
+                .build();
     }
 
     /**
      * Map a Plants harvest to the Product Transformation HarvestEvent.
      *
-     * <p><strong>Identity convention (agreed with the Plants team, option B):</strong>
-     * a harvest lot and a transformation lot are not the same thing — one harvest
-     * can be split into several drying lots, and several harvests can be merged
-     * into one transformation lot. Product Transformation therefore keeps its own
-     * {@code batchId} (supplied by the caller), and stores the Plants identity in
-     * two dedicated fields: {@code lotNumber} and {@code plantsHarvestId}. Both are
-     * returned by the API, so a transformation lot can always be traced back to
-     * the farm harvest and block it came from.
+     * <p>The batch/lot identifier is supplied by the caller and is stored
+     * as-is: this method never regenerates it, so the original lot number of
+     * the harvest is preserved across imports. The Plants record id is kept in
+     * {@code plantsHarvestId} to keep the cross-module link.
      *
      * <p>The variety name comes back from Plants as the planted name
-     * ("Keitt", "keitt", "Amélie"...), so it is resolved through
-     * {@link MangoVariety#fromPlants(String)} — the lenient resolver: an unmapped
-     * variety must not refuse a whole harvest.
+     * ("Keitt", "keitt", "Amélie"...), so it is resolved to a catalogue key
+     * through the plants variety catalogue
+     * ({@link MangoVarietyCodes#keyOfPlantsName(String)}); an unknown name gives
+     * {@code OTHER}.
      *
      * <p>The quality grade is not part of the Plants harvest contract: the
      * caller remains responsible for it and must set it before persisting.
@@ -123,16 +126,16 @@ public class PlantsIntegrationService {
      * from the batch id (see {@code DtoMapper}), and remains the caller's
      * responsibility.
      *
-     * @param harvest  harvest returned by the Plants module
-     * @param batchId  Product Transformation batch identifier (not the Plants lot)
+     * @param harvest          harvest returned by the Plants module
+     * @param originalBatchId  original lot/batch identifier to preserve
      * @return a HarvestEvent carrying the Plants identity and values
      */
-    public HarvestEvent toHarvestEvent(PlantsHarvestResponse harvest, String batchId) {
+    public HarvestEvent toHarvestEvent(PlantsHarvestResponse harvest, String originalBatchId) {
         if (harvest == null) {
             throw new IllegalArgumentException("Plants harvest must not be null");
         }
-        if (batchId == null || batchId.isBlank()) {
-            throw new IllegalArgumentException("batchId (Product Transformation lot) is required");
+        if (originalBatchId == null || originalBatchId.isBlank()) {
+            throw new IllegalArgumentException("originalBatchId (Plants lot/batch) is required");
         }
         if (harvest.getHarvestDate() == null || harvest.getHarvestDate().isBlank()) {
             throw new IllegalArgumentException("Plants harvest date is required");
@@ -140,12 +143,12 @@ public class PlantsIntegrationService {
 
         HarvestEvent event = new HarvestEvent();
         event.setPlantsHarvestId(harvest.getId());
-        event.setLotNumber(harvest.getLotNumber());
-        event.setBatchId(batchId.trim());
+        event.setBatchId(originalBatchId.trim());
         event.setHarvestDate(LocalDate.parse(harvest.getHarvestDate()));
-        event.setMangoVariety(MangoVariety.fromPlants(harvest.getVarietyName()));
-        event.setFarmId(harvest.getFarmId() != null ? String.valueOf(harvest.getFarmId()) : null);
-        event.setBlockId(harvest.getBlockCode());
+        event.setVarietyKey(mangoVarietyCodes.keyOfPlantsName(harvest.getVarietyName()));
+        // A Plants block code is the code of a farm.block row: the same block for both modules.
+        event.setFarmBlockId(blocks.resolve(harvest.getFarmId() != null ? String.valueOf(harvest.getFarmId()) : null,
+                harvest.getBlockCode()));
         event.setHarvestQuantityKg(harvest.getQuantityKg() != null
                 ? BigDecimal.valueOf(harvest.getQuantityKg())
                 : null);

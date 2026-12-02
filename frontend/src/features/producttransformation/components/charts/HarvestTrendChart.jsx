@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Area,
   AreaChart,
@@ -22,9 +23,10 @@ const COLUMNS = [
 ];
 
 export default function HarvestTrendChart({ data, demo = false }) {
+  const { t } = useTranslation('producttransformation');
   return (
     <PTChartShell
-      title="Harvest Quantity Trend"
+      title={t('dashboard.charts.harvestTrend')}
       subtitle="From Plants harvest events (kg)"
       unit="kg"
       demo={demo}
@@ -59,7 +61,7 @@ export default function HarvestTrendChart({ data, demo = false }) {
           style={{ height: CHART_HEIGHT }}
           className="flex items-center justify-center text-sm text-gray-500"
         >
-          No harvest trend data for this period.
+          {t('dashboard.charts.harvestTrendEmpty')}
         </div>
       )}
     </PTChartShell>

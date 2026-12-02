@@ -166,10 +166,10 @@ describe('BatchDetail', () => {
 
     expect(screen.getByText('Grade B')).toBeTruthy();
     expect(screen.getByText('Moussa DEMO (Lavage)')).toBeTruthy();
-    expect(screen.getByText('565 kg · 92.59 % yield')).toBeTruthy();
-    expect(screen.getByText('1,380 L')).toBeTruthy();
-    expect(screen.getByText('80 % → 13 %')).toBeTruthy();
-    expect(screen.getByText('54.8 °C (target 55 °C)')).toBeTruthy();
+    expect(screen.getByText('565.00 kg · 92.59 % yield')).toBeTruthy();
+    expect(screen.getByText('1380.00 L')).toBeTruthy();
+    expect(screen.getByText('80.00 % → 13.00 %')).toBeTruthy();
+    expect(screen.getByText('54.80 °C (target 55.00 °C)')).toBeTruthy();
     expect(screen.getByText('REWORK · 5 defect(s)')).toBeTruthy();
     expect(screen.getByText('Two Kg Bag')).toBeTruthy();
     expect(screen.getByText('LOT-DEMO-003-PKG')).toBeTruthy();
@@ -231,7 +231,7 @@ describe('BatchDetail', () => {
     expect(screen.getAllByText('Not recorded yet')).toHaveLength(6);
     expect(screen.getAllByText('No record for this batch yet.')).toHaveLength(6);
     expect(screen.getByText('1 of 7 steps recorded')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
   it('still reports a real reception failure instead of hiding it', async () => {
@@ -262,7 +262,7 @@ describe('BatchDetail', () => {
     expect(await screen.findByText('Batch not found')).toBeTruthy();
 
     batchApi.getBatchById.mockResolvedValue({ ...BATCH });
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('LOT-DEMO-003')).toBeTruthy();
     expect(batchApi.getBatchById).toHaveBeenCalledTimes(2);
