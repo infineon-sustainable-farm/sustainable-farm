@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | Accepted |
-| Date | 2026-12-01 |
+| Date | 2026-12-01, révisé le 2026-12-02 (accès par module, écran Administration) |
 | Décisions liées | ADR 0003 (communication entre modules), ADR 0004 (référentiels partagés) |
 | Discussion | PR #93 (2026-11-15) : « le système central fournit l'identité, chaque module définit et applique ses permissions » |
 
@@ -28,7 +28,7 @@ L'identité est construite une seule fois, dans l'application, sans fournisseur 
 
 | Couche | Paquet | Contenu |
 |---|---|---|
-| Contrat | `core.security` | `CurrentUser` (compte, personne, nom, admin plateforme, rôles par module), `CurrentUserProvider`, `ModuleRole`, `ModuleRoleCatalog`, l'annotation `@RequiresModuleRole` et son intercepteur. Aucune dépendance à Spring Security ni à `identity` |
+| Contrat | `core.security` | `CurrentUser` (compte, personne, nom, admin plateforme, un rôle par module), `CurrentUserProvider`, `ModuleRole`, `ModuleRoleCatalog`, les annotations `@RequiresModuleRole` et `@SharedRead`, l'intercepteur de la règle par défaut. Aucune dépendance à Spring Security ni à `identity` |
 | Implémentation | `modules.identity` (propriétaire PANK4SS) | Comptes, connexion, sessions, CSRF, liens à usage unique, rôles par module, chaîne de sécurité, implémentation de `CurrentUserProvider` |
 | Accès ouvert | `core.config.SecurityConfig` | Chaîne ouverte, sans session, de plus basse priorité : elle répond quand `identity` est absent ou désactivé |
 
@@ -36,8 +36,8 @@ L'identité est construite une seule fois, dans l'application, sans fournisseur 
 
 | Moyen | Effet |
 |---|---|
-| `APP_IDENTITY_ENABLED=false` (`app.identity.enabled`) | Tous les beans d'`identity` portent `@IdentityEnabled` : ils ne sont pas créés. La chaîne ouverte du `core` répond, `@RequiresModuleRole` ne vérifie rien (aucun `CurrentUserProvider`), `/api/auth/status` répond 404 et le frontend tourne sans connexion |
-| Supprimer `modules/identity` et `frontend/src/app/auth` | Même effet ; rien d'autre ne dépend de ces dossiers (règle ArchUnit). Côté frontend, retirer `AuthProvider` de `main.jsx`, `RequireAuth` et `authRoutes` de `app/routes.jsx`, `UserMenu` du lanceur et de la barre latérale, et le panneau d'accès de l'écran Staff |
+| `APP_IDENTITY_ENABLED=false` (`app.identity.enabled`) | Tous les beans d'`identity` portent `@IdentityEnabled` : ils ne sont pas créés. La chaîne ouverte du `core` répond, l'intercepteur ne vérifie rien (aucun `CurrentUserProvider`), `/api/auth/status` répond 404 et le frontend tourne sans connexion, avec tous les modules |
+| Supprimer `modules/identity` et `frontend/src/app/auth` | Même effet ; rien d'autre ne dépend de ces dossiers (règle ArchUnit). Côté frontend, retirer `AuthProvider` de `main.jsx`, `RequireAuth` et `authRoutes` de `app/routes.jsx`, `UserMenu` du lanceur, de la barre latérale ; l'écran Administration part avec `app/auth` |
 
 Deux règles ArchUnit le garantissent : Spring Security n'est utilisé que par `identity` et la chaîne ouverte de `core.config` ; aucune classe hors d'`identity` ne dépend d'`identity`.
 
@@ -47,7 +47,7 @@ Deux règles ArchUnit le garantissent : Spring Security n'est utilisé que par `
 |---|---|
 | `user_account` | `person_id` (unique, clé étrangère vers `person`), `email` (identifiant de connexion, unique, en minuscules), `credential_hash` (hash du mot de passe), `status` (`INVITED`, `ACTIVE`, `DISABLED`), `global_role` (`PLATFORM_ADMIN`, `MEMBER`), échecs, blocage, dernière connexion, mot de passe à changer, version |
 | `account_token` | Lien à usage unique (`INVITATION`, `PASSWORD_RESET`) : seul le SHA-256 du jeton est stocké |
-| `module_role_assignment` | `(person_id, module, role)` |
+| `module_role_assignment` | `(person_id, module, role)`, une ligne au plus par personne et par module (`V8__identity_one_role_per_module.sql`) |
 | `spring_session`, `spring_session_attributes` | Sessions serveur (schéma officiel de spring-session-jdbc 4.1) |
 
 Migration : `V7__identity_accounts_and_roles.sql`. Un compte n'a ni nom ni téléphone : ils restent dans l'annuaire.
@@ -63,7 +63,7 @@ Migration : `V7__identity_accounts_and_roles.sql`. Un compte n'a ni nom ni tél�
 | CSRF | `csrf.spa()` : jeton dans le cookie `XSRF-TOKEN`, renvoyé par axios dans `X-XSRF-TOKEN` |
 | Compte désactivé, rôle changé | Relus à chaque requête : un compte désactivé est déconnecté aussitôt |
 | Routes ouvertes | `GET /api/auth/status`, connexion, acceptation d'invitation, demande et confirmation de réinitialisation, `/actuator/health` ; Swagger UI en profil `dev` (`app.identity.public-api-docs`) |
-| Admin | `/api/identity/accounts/**` et `/api/identity/people/**` réservés aux `PLATFORM_ADMIN` ; `/api/identity/module-roles` lisible par tout utilisateur connecté |
+| Admin | `/api/identity/accounts/**` et `/api/identity/people/**` réservés aux `PLATFORM_ADMIN` (dont `GET /api/identity/people` pour l'écran Administration et `PUT /api/identity/people/{id}/module-roles/{module}` qui pose ou retire le rôle) ; `/api/identity/module-roles` lisible par tout utilisateur connecté |
 | Erreurs | 401 et 403, sans redirection |
 
 ### Mots de passe
@@ -79,31 +79,48 @@ Migration : `V7__identity_accounts_and_roles.sql`. Un compte n'a ni nom ni tél�
 
 | Cas | Avec e-mail (`APP_MAIL_ENABLED=true`) | Sans e-mail |
 |---|---|---|
-| Invitation | Un admin plateforme invite une personne depuis l'écran Staff ; elle reçoit un lien valable 48 heures | Le panneau d'accès affiche le lien à transmettre |
-| Mot de passe oublié | Lien valable 1 heure, même réponse 202 que l'adresse existe ou non | L'admin génère le lien depuis le panneau d'accès |
+| Invitation | Un admin plateforme invite une personne depuis l'écran Administration ; elle reçoit un lien valable 48 heures | L'écran affiche le lien à transmettre |
+| Mot de passe oublié | Lien valable 1 heure, même réponse 202 que l'adresse existe ou non | L'admin génère le lien depuis l'écran Administration |
 
 Les liens pointent vers `APP_PUBLIC_URL`. L'envoi passe par `core.notification.NotificationService`.
 
 ### Autorisations : identité centrale, permissions par module
 
+Modèle des plateformes internes d'entreprise (Odoo, SAP Fiori, Microsoft 365) : une seule connexion, et chacun ne voit que les modules qui lui sont attribués (moindre privilège). Pas d'inscription libre : un compte naît d'une invitation.
+
 | Niveau | Où | Contenu |
 |---|---|---|
-| Rôle global | `identity` | `PLATFORM_ADMIN` (comptes et rôles ; détient tous les rôles de module) ou `MEMBER` |
-| Rôles de module | Chaque module déclare un bean `ModuleRoleCatalog` dans son paquet `config` ; `identity` stocke qui les détient | Aujourd'hui un rôle `EDITOR` par module (`ModuleRoleCatalog.editor(module)`) ; un module ajoute des rôles plus fins quand il en a besoin |
-| Règles sur les données | Dans chaque module | Par exemple les zones attribuées par sitesecurity |
+| Rôle global | `identity` | `PLATFORM_ADMIN` (comptes et rôles ; ouvre tous les modules avec tous les droits) ou `MEMBER` |
+| Rôle de module | Chaque module déclare un bean `ModuleRoleCatalog` dans son paquet `config` ; `identity` stocke qui le détient | **Un rôle au plus par personne et par module.** Les rôles d'un catalogue sont ordonnés et chacun dit s'il écrit (`writes`). Catalogue standard : `VIEWER` (lit), `EDITOR` (lit et écrit). sitesecurity : `USER` (lit selon ses permissions et ses zones), `ADMIN` |
+| Règles sur les données | Dans chaque module | Par exemple les permissions par écran et les zones de sitesecurity, gérées par sitesecurity |
 
-Règle : tout utilisateur connecté lit tous les modules ; écrire demande un rôle du module. Un module protège ses routes d'écriture avec `@RequiresModuleRole(module = "machinery")` (rôle `EDITOR` par défaut). Les rôles s'attribuent dans le panneau « Accès » de l'écran Staff : pas de nouvel écran ni de nouveau module dans la navigation.
+Règle par défaut, appliquée par `core.security.ModuleRoleInterceptor` à tout contrôleur d'un module qui a un catalogue (le module se lit dans le paquet `modules.<module>`) :
+
+| Requête | Il faut |
+|---|---|
+| `@RequiresModuleRole` sur la méthode ou la classe | Un des rôles nommés (remplace la règle par défaut) |
+| Lecture (GET, HEAD) marquée `@SharedRead`, ou d'un référentiel partagé (`sharedReads`) | Être connecté |
+| Autre lecture | Un rôle du module |
+| Écriture (POST, PUT, PATCH, DELETE) | Un rôle du module qui écrit |
+| Admin plateforme | Toujours autorisé |
+
+Les modules sont donc protégés sans annoter leurs routes, y compris une route ajoutée plus tard. `@SharedRead` marque les listes qu'un autre module affiche (au 2026-12-02 : `GET /api/plants/variety-references`, `GET /api/machinery/equipment`, `GET /api/water-supply/plants/rainfall`, `GET /api/product-transformation/batches`). Le référentiel `farm` a un catalogue `sharedReferential` : tout utilisateur connecté le lit, son `EDITOR` le modifie (écran Fermes de watersupply). L'annuaire `staff` n'a pas de catalogue : il ne s'écrit que par visitormanagement.
+
+sitesecurity lit l'identité de la plateforme par `PlatformSiteSecurityIdentityProvider`, bâti sur `CurrentUserProvider` (donc sans dépendre d'`identity`) : son rôle `USER` ou `ADMIN` vient de l'écran Administration ; les permissions par écran et les zones d'un `USER` restent dans ses tables d'opérateurs, refus par défaut sans elles.
+
+Les rôles s'attribuent dans l'écran Administration de la plateforme (`/admin`), réservé aux admins plateforme : une liste par module, « Aucun accès » puis les rôles du catalogue.
 
 ### Frontend
 
 | Élément | Choix |
 |---|---|
-| Contrat des modules | `shared/auth/useAccess(module)` : `canEdit`, `hasRole(role)`, `isPlatformAdmin` ; accès complet sans le module `identity` |
+| Contrat des modules | `shared/auth/useAccess(module)` : `canView`, `canEdit` (rôle qui écrit), `role`, `hasRole(role)`, `isPlatformAdmin` ; accès complet sans le module `identity`. `/api/me` donne `moduleAccess` : `{ machinery: { role, writes } }` |
 | État | `app/auth/AuthProvider`, monté au-dessus du routeur dans `main.jsx`, lit `/api/auth/status` puis `/api/me` ; un 401 de l'API efface l'utilisateur |
 | Pages | `/login`, `/accept-invitation`, `/reset-password`, `/change-password`, hors du shell, avec le sélecteur de langue ; textes en anglais, allemand et français (clé `auth` de `common.json`) |
-| Garde | `RequireAuth` entoure le lanceur et les modules : vers `/login?next=...` sans session, vers `/change-password` avec un mot de passe temporaire |
-| Utilisateur | Nom, rôle, changement de mot de passe et déconnexion en bas de la barre latérale et dans l'en-tête du lanceur |
-| Administration | Bouton « Accès » sur chaque ligne de l'écran Staff, pour les admins plateforme : compte, invitation, lien de réinitialisation, activation, rôle plateforme, rôles par module |
+| Garde | `RequireAuth` entoure le lanceur et les modules : vers `/login?next=...` sans session, vers `/change-password` avec un mot de passe temporaire. `RequireModuleAccess` entoure les routes de chaque module : sans rôle, une page « pas d'accès à ce module » |
+| Lanceur | Seulement les modules attribués ; avec un seul module, l'utilisateur y entre directement ; sans module, un message dit qu'un admin donne les accès. La barre latérale suit la même règle |
+| Utilisateur | Nom, rôle, écran Administration (admins plateforme), changement de mot de passe et déconnexion en bas de la barre latérale et dans l'en-tête du lanceur |
+| Administration | Écran `/admin` (`app/auth/admin`), pour les admins plateforme : onglet « Personnes » (annuaire, état du compte, rôle plateforme, recherche, filtre) et onglet « Accès par module » ; une fenêtre par personne : compte, invitation, lien de réinitialisation, activation, rôle plateforme, un rôle par module et par référentiel. Le bouton « Accès » de l'écran Staff est retiré : l'administration ne dépend plus d'un module métier |
 
 ### Tests
 
@@ -114,14 +131,17 @@ Le profil de test désactive `identity` : les tests des modules appellent l'API 
 | Étape | Contenu | Qui | État |
 |---|---|---|---|
 | 1. Socle | Contrat, module `identity`, comptes, connexion, sessions, CSRF, liens, pages, garde, menu | Admin | Fait |
-| 2. Rôles | Catalogues par module, panneau d'accès de l'écran Staff, annotation, `useAccess` | Admin | Fait |
-| 3. Adoption | Chaque propriétaire protège ses routes d'écriture (`@RequiresModuleRole`) et masque ses boutons (`useAccess(module).canEdit`) ; sitesecurity branche `SiteSecurityIdentityProvider` sur `CurrentUserProvider` | Chaque module, une PR chacun | À faire |
+| 2. Rôles | Catalogues par module, annotation, `useAccess` | Admin | Fait |
+| 3. Accès par module (révision du 2026-12-02) | Un rôle par module, rôles ordonnés, règle par défaut, `@SharedRead`, référentiel `farm`, lanceur filtré, garde par module, écran Administration, branchement de sitesecurity | Admin | Fait |
+| 4. Finitions par module | Chaque propriétaire masque ses boutons d'écriture aux lecteurs (`useAccess(module).canEdit`) et marque `@SharedRead` une liste qu'un autre module viendrait à lire ; sitesecurity ajoute l'écran des permissions et des zones de ses utilisateurs | Chaque module, une PR chacun | À faire |
 
 ## Conséquences
 
 | Type | Conséquence |
 |---|---|
 | Positive | Un seul système de comptes et une seule connexion pour tous les modules ; les modules ne manipulent ni mot de passe ni session |
+| Positive | Moindre privilège par défaut : chacun ne voit et n'appelle que ses modules, sans annotation à poser module par module |
+| Négative | Une liste lue par un autre module et oubliée dans `@SharedRead` répond 403 à un utilisateur qui n'a pas ce module : à marquer quand on ajoute un tel appel |
 | Positive | Détachable par une propriété, ou en supprimant deux dossiers ; garanti par ArchUnit |
 | Positive | Rien à faire tourner en plus : les sessions sont dans la base existante et survivent à un redémarrage |
 | Positive | Le contrat `CurrentUser` ne dépend pas de la source d'identité : un fournisseur OIDC pourra remplacer `identity` sans toucher aux modules |

@@ -108,7 +108,8 @@
     },
     "menu": {
       "changePassword": "Changer le mot de passe",
-      "signOut": "Se déconnecter"
+      "signOut": "Se déconnecter",
+      "admin": "Administration"
     },
     "roles": {
       "PLATFORM_ADMIN": "Admin plateforme",
@@ -120,7 +121,10 @@
       "DISABLED": "Désactivé"
     },
     "moduleRole": {
-      "EDITOR": "Peut modifier"
+      "VIEWER": "Lecteur",
+      "EDITOR": "Éditeur",
+      "USER": "Utilisateur",
+      "ADMIN": "Admin"
     },
     "access": {
       "title": "Accès de {{name}}",
@@ -137,8 +141,54 @@
       "linkToShare": "L'application n'envoie pas d'e-mail. Transmettez ce lien à usage unique à la personne :",
       "copy": "Copier",
       "copied": "Lien copié.",
-      "moduleRoles": "Rôles par module",
-      "moduleRolesHint": "Toute personne connectée peut consulter tous les modules. Modifier un module demande son rôle. Un admin plateforme peut tout modifier."
+      "moduleRoles": "Modules",
+      "moduleRolesHint": "Sans rôle, la personne ne voit pas le module. Un lecteur le consulte, un éditeur modifie aussi ses données.",
+      "adminHasAll": "Un admin plateforme ouvre tous les modules avec tous les droits.",
+      "noModuleAccess": "Aucun accès",
+      "readOnly": "Lecture seule",
+      "roleIn": "Rôle dans {{module}}",
+      "referentials": "Référentiels partagés",
+      "referentialsHint": "Tout utilisateur connecté les lit, chaque module les affiche. Les modifier demande le rôle Éditeur."
+    },
+    "noModuleAccess": {
+      "title": "Pas d'accès à ce module",
+      "message": "Votre compte n'a aucun rôle dans ce module. Demandez-le à un admin plateforme si besoin.",
+      "home": "Retour à l'accueil"
+    },
+    "noModules": {
+      "title": "Aucun module pour le moment",
+      "message": "Votre compte n'a encore accès à aucun module. Un admin plateforme vous donne les accès."
+    },
+    "admin": {
+      "back": "Retour à l'accueil",
+      "title": "Administration",
+      "subtitle": "Comptes et accès des personnes de l'annuaire.",
+      "forbiddenTitle": "Réservé aux admins plateforme",
+      "forbidden": "Cet écran est réservé aux admins plateforme.",
+      "tabs": {
+        "people": "Personnes",
+        "modules": "Accès par module"
+      },
+      "columns": {
+        "name": "Nom",
+        "email": "E-mail",
+        "account": "Compte",
+        "platformRole": "Rôle plateforme",
+        "modules": "Modules",
+        "role": "Rôle",
+        "actions": "Actions"
+      },
+      "allModules": "Tous",
+      "search": "Chercher par nom ou e-mail",
+      "allStates": "Tous",
+      "noPeople": "Personne ne correspond.",
+      "module": "Module",
+      "nobodyInModule": "Personne n'a de rôle dans ce module.",
+      "adminsToo": "Les admins plateforme l'ouvrent aussi : {{names}}.",
+      "manage": "Gérer les accès de {{name}}",
+      "referentials": {
+        "farm": "Fermes et parcelles"
+      }
     }
   }
 }

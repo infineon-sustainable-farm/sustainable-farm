@@ -108,7 +108,8 @@
     },
     "menu": {
       "changePassword": "Passwort ändern",
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "admin": "Verwaltung"
     },
     "roles": {
       "PLATFORM_ADMIN": "Plattform-Admin",
@@ -120,7 +121,10 @@
       "DISABLED": "Deaktiviert"
     },
     "moduleRole": {
-      "EDITOR": "Darf bearbeiten"
+      "VIEWER": "Leser",
+      "EDITOR": "Bearbeiter",
+      "USER": "Benutzer",
+      "ADMIN": "Admin"
     },
     "access": {
       "title": "Zugang von {{name}}",
@@ -137,8 +141,54 @@
       "linkToShare": "Die Anwendung sendet keine E-Mail. Geben Sie der Person diesen Einmal-Link:",
       "copy": "Kopieren",
       "copied": "Link kopiert.",
-      "moduleRoles": "Rollen je Modul",
-      "moduleRolesHint": "Alle Angemeldeten können jedes Modul lesen. Bearbeiten braucht die Rolle des Moduls. Ein Plattform-Admin darf alles bearbeiten."
+      "moduleRoles": "Module",
+      "moduleRolesHint": "Ohne Rolle sieht die Person das Modul nicht. Ein Leser sieht es ein, ein Bearbeiter ändert auch seine Daten.",
+      "adminHasAll": "Ein Plattform-Admin öffnet jedes Modul mit allen Rechten.",
+      "noModuleAccess": "Kein Zugang",
+      "readOnly": "Nur lesen",
+      "roleIn": "Rolle in {{module}}",
+      "referentials": "Gemeinsame Stammdaten",
+      "referentialsHint": "Alle angemeldeten Personen lesen sie, jedes Modul zeigt sie an. Ändern erfordert die Rolle Bearbeiter."
+    },
+    "noModuleAccess": {
+      "title": "Kein Zugang zu diesem Modul",
+      "message": "Ihr Konto hat keine Rolle in diesem Modul. Fragen Sie bei Bedarf einen Plattform-Admin.",
+      "home": "Zur Startseite"
+    },
+    "noModules": {
+      "title": "Noch kein Modul",
+      "message": "Ihr Konto hat noch kein Modul. Ein Plattform-Admin vergibt die Zugänge."
+    },
+    "admin": {
+      "back": "Zur Startseite",
+      "title": "Verwaltung",
+      "subtitle": "Konten und Zugänge der Personen im Verzeichnis.",
+      "forbiddenTitle": "Nur für Plattform-Admins",
+      "forbidden": "Diese Seite ist Plattform-Admins vorbehalten.",
+      "tabs": {
+        "people": "Personen",
+        "modules": "Zugang nach Modul"
+      },
+      "columns": {
+        "name": "Name",
+        "email": "E-Mail",
+        "account": "Konto",
+        "platformRole": "Plattformrolle",
+        "modules": "Module",
+        "role": "Rolle",
+        "actions": "Aktionen"
+      },
+      "allModules": "Alle",
+      "search": "Nach Name oder E-Mail suchen",
+      "allStates": "Alle",
+      "noPeople": "Niemand gefunden.",
+      "module": "Modul",
+      "nobodyInModule": "Niemand hat eine Rolle in diesem Modul.",
+      "adminsToo": "Die Plattform-Admins öffnen es ebenfalls: {{names}}.",
+      "manage": "Zugänge von {{name}} verwalten",
+      "referentials": {
+        "farm": "Betriebe und Felder"
+      }
     }
   }
 }

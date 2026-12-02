@@ -5,7 +5,7 @@ import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.Account
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.AccountChange;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.Catalog;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.InviteRequest;
-import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.ModuleRolesChange;
+import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.ModuleRoleChange;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.OneTimeLink;
 import com.infineonbit.sustainablefarm.modules.identity.dto.IdentityDtos.PersonAccess;
 import com.infineonbit.sustainablefarm.modules.identity.service.AccountService;
@@ -21,13 +21,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 /**
- * Accounts and module roles, administered from the Staff screen (ADR 0005). The routes under
+ * Accounts and module roles, administered from the Administration screen (ADR 0005). The routes under
  * {@code /accounts} and {@code /people} are for platform admins (security chain); the role
  * catalogs are readable by every signed-in user, to label the roles.
  */
@@ -66,14 +67,20 @@ public class IdentityAdminController {
         return accountService.resetLink(accountId);
     }
 
+    @GetMapping("/people")
+    public List<PersonAccess> people(@RequestParam(required = false) String q) {
+        return accountService.people(q);
+    }
+
     @GetMapping("/people/{personId}")
     public PersonAccess access(@PathVariable Long personId) {
         return accountService.accessOf(personId);
     }
 
-    @PutMapping("/people/{personId}/module-roles")
-    public PersonAccess replaceRoles(@PathVariable Long personId, @Valid @RequestBody ModuleRolesChange change) {
-        moduleRoleService.replace(personId, change.module(), change.roles());
+    @PutMapping("/people/{personId}/module-roles/{module}")
+    public PersonAccess setRole(@PathVariable Long personId, @PathVariable String module,
+            @RequestBody ModuleRoleChange change) {
+        moduleRoleService.set(personId, module, change.role());
         return accountService.accessOf(personId);
     }
 }

@@ -161,25 +161,98 @@ class IdentityApiTest {
     }
 
     @Test
-    void moduleRoles_areGrantedFromTheCatalogs_andReadInMe() throws Exception {
+    void moduleRoles_areGrantedFromTheCatalogs_oneByModule_andReadInMe() throws Exception {
         PersonDto admin = account("Josiane Admin", GlobalRole.PLATFORM_ADMIN);
         PersonDto member = account("Karim Editor", GlobalRole.MEMBER);
         TestBrowser adminBrowser = new TestBrowser(mockMvc);
-        adminBrowser.signIn(admin.email(), PASSWORD).andExpect(status().isOk());
+        adminBrowser.signIn(admin.email(), PASSWORD).andExpect(status().isOk())
+                .andExpect(jsonPath("$.moduleAccess.machinery.writes").value(true));
 
         JsonNode catalogs = json.readTree(adminBrowser.get("/api/identity/module-roles").andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
-        assertThat(catalogs.findValuesAsText("module")).contains("machinery", "cropstorage", "sitesecurity");
+        assertThat(catalogs.findValuesAsText("module")).contains("machinery", "cropstorage", "sitesecurity", "farm");
 
-        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles",
-                        "{\"module\":\"machinery\",\"roles\":[\"EDITOR\"]}")
-                .andExpect(status().isOk()).andExpect(jsonPath("$.moduleRoles.machinery[0]").value("EDITOR"));
-        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles",
-                        "{\"module\":\"machinery\",\"roles\":[\"OWNER\"]}")
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/machinery",
+                        "{\"role\":\"VIEWER\"}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.moduleRoles.machinery").value("VIEWER"));
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/machinery",
+                        "{\"role\":\"EDITOR\"}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.moduleRoles.machinery").value("EDITOR"));
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/machinery",
+                        "{\"role\":\"OWNER\"}")
                 .andExpect(status().isBadRequest());
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/nomodule",
+                        "{\"role\":\"EDITOR\"}")
+                .andExpect(status().isBadRequest());
+        adminBrowser.get("/api/identity/people?q=Karim Editor").andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].personId").value(member.id()))
+                .andExpect(jsonPath("$[0].account.status").value("ACTIVE"))
+                .andExpect(jsonPath("$[0].moduleRoles.machinery").value("EDITOR"));
 
         TestBrowser memberBrowser = new TestBrowser(mockMvc);
         memberBrowser.signIn(member.email(), PASSWORD).andExpect(status().isOk())
-                .andExpect(jsonPath("$.moduleRoles.machinery[0]").value("EDITOR"));
+                .andExpect(jsonPath("$.moduleAccess.machinery.role").value("EDITOR"))
+                .andExpect(jsonPath("$.moduleAccess.machinery.writes").value(true))
+                .andExpect(jsonPath("$.moduleAccess.plants").doesNotExist());
+        memberBrowser.get("/api/identity/people").andExpect(status().isForbidden());
+
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/machinery", "{\"role\":null}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.moduleRoles.machinery").doesNotExist());
+        memberBrowser.get("/api/me").andExpect(status().isOk()).andExpect(jsonPath("$.moduleAccess.machinery").doesNotExist());
+    }
+
+    @Test
+    void theModules_followTheRoles_readWithAnyRole_writeWithARoleThatWrites() throws Exception {
+        PersonDto admin = account("Lamine Admin", GlobalRole.PLATFORM_ADMIN);
+        PersonDto member = account("Mamadou Member", GlobalRole.MEMBER);
+        TestBrowser adminBrowser = new TestBrowser(mockMvc);
+        adminBrowser.signIn(admin.email(), PASSWORD).andExpect(status().isOk());
+        TestBrowser browser = new TestBrowser(mockMvc);
+        browser.signIn(member.email(), PASSWORD).andExpect(status().isOk());
+
+        // No role: the module is closed, its shared lists and the shared referentials stay readable.
+        browser.get("/api/machinery/spare-parts").andExpect(status().isForbidden());
+        browser.get("/api/machinery/equipment").andExpect(status().isOk());
+        browser.get("/api/plants/variety-references").andExpect(status().isOk());
+        browser.get("/api/farm/farms").andExpect(status().isOk());
+        browser.post("/api/farm/farms", "{}").andExpect(status().isForbidden());
+
+        // VIEWER reads and does not write.
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/machinery", "{\"role\":\"VIEWER\"}")
+                .andExpect(status().isOk());
+        browser.get("/api/machinery/spare-parts").andExpect(status().isOk());
+        browser.post("/api/machinery/equipment", "{}").andExpect(status().isForbidden());
+
+        // EDITOR writes: the request reaches the controller (and fails its validation here).
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/machinery", "{\"role\":\"EDITOR\"}")
+                .andExpect(status().isOk());
+        browser.post("/api/machinery/equipment", "{}").andExpect(status().isBadRequest());
+
+        // The platform admin enters every module.
+        adminBrowser.get("/api/machinery/spare-parts").andExpect(status().isOk());
+    }
+
+    @Test
+    void siteSecurity_takesItsRoleFromThePlatform() throws Exception {
+        PersonDto admin = account("Nafissa Admin", GlobalRole.PLATFORM_ADMIN);
+        PersonDto member = account("Oumar Guard", GlobalRole.MEMBER);
+        TestBrowser adminBrowser = new TestBrowser(mockMvc);
+        adminBrowser.signIn(admin.email(), PASSWORD).andExpect(status().isOk());
+        adminBrowser.get("/api/site-security/authorization/current").andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("admin"));
+
+        TestBrowser browser = new TestBrowser(mockMvc);
+        browser.signIn(member.email(), PASSWORD).andExpect(status().isOk());
+        browser.get("/api/site-security/authorization/current").andExpect(status().isForbidden());
+
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/sitesecurity", "{\"role\":\"USER\"}")
+                .andExpect(status().isOk());
+        browser.get("/api/site-security/authorization/current").andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("user"));
+        browser.get("/api/site-security/zones").andExpect(status().isForbidden());
+
+        adminBrowser.write(HttpMethod.PUT, "/api/identity/people/" + member.id() + "/module-roles/sitesecurity", "{\"role\":\"ADMIN\"}")
+                .andExpect(status().isOk());
+        browser.get("/api/site-security/zones").andExpect(status().isOk());
     }
 }

@@ -7,6 +7,7 @@ import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecur
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.ZoneRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.GateRepository;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.LogEntryRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityOperatorRepository;
 import com.infineonbit.sustainablefarm.modules.staff.api.InMemoryPersonDirectory;
 import java.util.List;
 import java.util.stream.Stream;
@@ -40,13 +41,17 @@ class SiteSecurityDevDataSeederTest {
     @Mock
     private LogEntryRepository logRepository;
 
+    @Mock
+    private SiteSecurityOperatorRepository operatorRepository;
+
     private InMemoryPersonDirectory people;
     private SiteSecurityDevDataSeeder seeder;
 
     @BeforeEach
     void setUp() {
         people = new InMemoryPersonDirectory();
-        seeder = new SiteSecurityDevDataSeeder(zoneRepository, gateRepository, userRepository, logRepository, people);
+        seeder = new SiteSecurityDevDataSeeder(zoneRepository, gateRepository, userRepository, logRepository, people,
+                operatorRepository);
         // The zones are reference data, loaded before this seeder.
         when(zoneRepository.findAll()).thenReturn(Stream.of("open", "controlled", "restricted", "critical")
                 .map(code -> new ZoneEntity(code, code, null, null, null, List.of())).toList());

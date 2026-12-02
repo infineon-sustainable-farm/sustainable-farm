@@ -2,6 +2,7 @@
 
 export const LOGIN_PATH = '/login'
 export const CHANGE_PASSWORD_PATH = '/change-password'
+export const ADMIN_PATH = '/admin'
 export const MIN_PASSWORD_LENGTH = 12
 
 /** A safe place to go after signing in: a path of this application only. */

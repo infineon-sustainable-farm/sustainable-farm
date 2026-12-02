@@ -58,7 +58,7 @@ The backend starts once PostgreSQL passes `pg_isready`; the frontend starts once
 |---|---|
 | `com.infineonbit.sustainablefarm` | `SustainableFarmApplication`, the entry point |
 | `core.config` | `SecurityConfig` (the open chain, used when the identity module is off), `WebConfig` (CORS from `app.cors.allowed-origins`), `OpenApiConfig`, the demo data seeder |
-| `core.security` | The security contract of the modules (ADR 0005): `CurrentUser`, `CurrentUserProvider`, `ModuleRoleCatalog`, `@RequiresModuleRole` and its interceptor |
+| `core.security` | The security contract of the modules (ADR 0005): `CurrentUser`, `CurrentUserProvider`, `ModuleRoleCatalog`, `@RequiresModuleRole`, `@SharedRead` and the interceptor of the default rule |
 | `core.entity` | `BaseEntity`: `Long` IDENTITY `id`, `created_at` and `updated_at` as `Instant` |
 | `core.exception` | `ApiError`, `CoreExceptionHandler` and the exceptions modules throw |
 | `core.money` | `Money` (embeddable amount and currency), `CurrencyCode`, the `CurrencyConversion` port |
@@ -280,16 +280,18 @@ The frontend client (`frontend/src/shared/api/client.js`) turns any error into a
 
 ### 2.9 Authentication and module roles
 
-The identity module (`modules.identity`, [ADR 0005](adr/0005-authentification-et-autorisations.md)) signs people of the `staff` directory in, keeps server sessions in the database and stores who holds which module role. The modules only read `core.security`:
+The identity module (`modules.identity`, [ADR 0005](adr/0005-authentification-et-autorisations.md)) signs people of the `staff` directory in, keeps server sessions in the database and stores the role of each person in each module (one per module). Platform admins manage accounts and roles in the Administration screen (`/admin`, user menu). The modules only read `core.security`:
 
 | A module wants to | It uses |
 |---|---|
-| Offer roles | A `ModuleRoleCatalog` bean in its `config` package; today `ModuleRoleCatalog.editor("<module>")`, one role `EDITOR` |
-| Protect a write route | `@RequiresModuleRole(module = "<module>")` on the controller method or class (EDITOR by default); a platform admin always passes |
+| Offer roles | A `ModuleRoleCatalog` bean in its `config` package: `ModuleRoleCatalog.standard("<module>")` (VIEWER reads, EDITOR reads and writes), or its own ordered roles with `ModuleRoleCatalog.of(...)` (sitesecurity: USER, ADMIN) |
+| Protect its routes | Nothing: the default rule of `ModuleRoleInterceptor` applies to every controller of the module (package `modules.<module>`): a read needs a role of the module, a write a role that writes; a platform admin always passes |
+| Let other modules read a list | `@SharedRead` on the GET method (for example `GET /api/plants/variety-references`) |
+| Ask for a finer role | `@RequiresModuleRole(module = "<module>", value = "<ROLE>")` on the method or class; it replaces the default rule |
 | Know who is calling | `CurrentUserProvider.current()` (empty for nobody, absent when identity is off) |
-| Hide a button in the frontend | `useAccess("<module>").canEdit` from `frontend/src/shared/auth` |
+| Show or hide in the frontend | `useAccess("<module>")` from `frontend/src/shared/auth`: `canView`, `canEdit`, `role` |
 
-Everyone signed in reads every module; writing needs the module role (routes protected module by module). Detachable: with `APP_IDENTITY_ENABLED=false`, or without `modules.identity` and `frontend/src/app/auth`, the application runs with open access; ArchUnit checks that nothing depends on `identity` and that only `identity` and `core.config` use Spring Security.
+The launcher and the sidebar show only the modules the user may open; a user with one module goes straight into it; a module route without access shows a "no access" page. The shared referential `farm` is read by everyone signed in and changed with its EDITOR role. Detachable: with `APP_IDENTITY_ENABLED=false`, or without `modules.identity` and `frontend/src/app/auth`, the application runs with open access; ArchUnit checks that nothing depends on `identity` and that only `identity` and `core.config` use Spring Security.
 
 ## 3. Frontend
 
@@ -401,6 +403,6 @@ The integration audit of 2026-11-29 left work in each module; the admin fixed it
 
 | Topic | Note |
 |---|---|
-| Module roles in use | The foundation is in place (ADR 0005); each module still has to protect its write routes and hide its buttons (step 3) |
+| Module roles in use | Every module is protected by the default rule (ADR 0005). Each owner still hides its write buttons from readers with `useAccess("<module>").canEdit`; sitesecurity still needs a screen for the permissions and zones of its users |
 | Event persistence | Spring events are not persisted: a listener failing after commit does not replay. Spring Modulith is the candidate ([ADR 0003](adr/0003-communication-entre-modules.md)) |
 | Plural table names | salesmarketing and watersupply keep plural table names; renaming them is possible at the next baseline since the database is disposable |

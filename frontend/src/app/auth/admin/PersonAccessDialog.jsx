@@ -2,31 +2,28 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Mail, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, ErrorState, Field, Modal, Select, Skeleton, StatusBadge, useToast } from '../../shared/ui'
-import { useAccess } from '../../shared/auth/useAccess'
-import { AUTH_KEYS, authApi } from './authApi'
-import FormAlert from './FormAlert'
+import { Button, ErrorState, Field, Modal, Select, Skeleton, StatusBadge, useToast } from '../../../shared/ui'
+import { AUTH_KEYS, authApi } from '../authApi'
+import FormAlert from '../FormAlert'
+import { STATUS_TONES, moduleName, roleName } from './accessLabels'
 
-const STATUS_TONES = { ACTIVE: 'success', INVITED: 'info', DISABLED: 'neutral' }
+/** Value of the role list meaning "no access to the module". */
+const NO_ACCESS = ''
 
 /**
- * Access of one person of the Staff directory (ADR 0005), for platform admins: the sign-in account
- * (invitation, reset link, enable or disable, platform role) and the module roles. Renders nothing
- * without the identity module or for a user who is not a platform admin.
+ * Access of one person of the directory (ADR 0005), in the Administration screen: the sign-in
+ * account (invitation, reset link, enable or disable, platform role) and one role per module.
  *
  * @param {{ person: { personId: number, fullName: string, email?: string } | null, onClose: () => void }} props
  */
-export default function StaffAccessPanel({ person, onClose }) {
+export default function PersonAccessDialog({ person, onClose }) {
   const { t } = useTranslation()
-  const { enabled, user } = useAccess()
-  if (!enabled || user?.globalRole !== 'PLATFORM_ADMIN') return null
   return (
     <Modal open={Boolean(person)} onClose={onClose} size="lg" title={person ? t('auth.access.title', { name: person.fullName }) : ''}>
       {person && <AccessContent person={person} />}
     </Modal>
   )
 }
-
 
 function AccessContent({ person }) {
   const { t } = useTranslation()
@@ -36,9 +33,12 @@ function AccessContent({ person }) {
   const access = useQuery({ queryKey: AUTH_KEYS.person(person.personId), queryFn: () => authApi.personAccess(person.personId) })
   const catalogs = useQuery({ queryKey: AUTH_KEYS.catalogs, queryFn: authApi.catalogs, staleTime: Infinity })
 
-  const refresh = (data) => queryClient.setQueryData(AUTH_KEYS.person(person.personId), data)
-  const afterLink = (result) => {
+  const changed = () => {
     queryClient.invalidateQueries({ queryKey: AUTH_KEYS.person(person.personId) })
+    queryClient.invalidateQueries({ queryKey: AUTH_KEYS.people })
+  }
+  const afterLink = (result) => {
+    changed()
     setLink(result)
     if (result.emailSent) toast.success(t('auth.access.emailSent'))
   }
@@ -46,11 +46,14 @@ function AccessContent({ person }) {
   const resetLink = useMutation({ mutationFn: () => authApi.resetLink(access.data.account.accountId), onSuccess: afterLink })
   const change = useMutation({
     mutationFn: (accountChange) => authApi.changeAccount(access.data.account.accountId, accountChange),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: AUTH_KEYS.person(person.personId) }),
+    onSuccess: changed,
   })
-  const roles = useMutation({
-    mutationFn: ({ module, codes }) => authApi.setModuleRoles(person.personId, module, codes),
-    onSuccess: refresh,
+  const role = useMutation({
+    mutationFn: ({ module, code }) => authApi.setModuleRole(person.personId, module, code || null),
+    onSuccess: (data) => {
+      queryClient.setQueryData(AUTH_KEYS.person(person.personId), data)
+      queryClient.invalidateQueries({ queryKey: AUTH_KEYS.people })
+    },
   })
 
   if (access.isPending || catalogs.isPending) return <Skeleton className="h-40" />
@@ -60,8 +63,11 @@ function AccessContent({ person }) {
 
   const account = access.data.account
   const moduleRoles = access.data.moduleRoles ?? {}
-  const error = invite.error ?? resetLink.error ?? change.error ?? roles.error
+  const error = invite.error ?? resetLink.error ?? change.error ?? role.error
   const busy = invite.isPending || resetLink.isPending || change.isPending
+  const isAdmin = account?.globalRole === 'PLATFORM_ADMIN'
+  const modules = catalogs.data.filter((catalog) => !catalog.sharedReads)
+  const referentials = catalogs.data.filter((catalog) => catalog.sharedReads)
 
   return (
     <div className="flex flex-col gap-6">
@@ -108,7 +114,7 @@ function AccessContent({ person }) {
 
         {(!account || account.status === 'INVITED') && (
           <div>
-            <Button icon={Mail} loading={invite.isPending} disabled={busy} onClick={() => invite.mutate()}>
+            <Button icon={Mail} loading={invite.isPending} disabled={busy || !person.email} onClick={() => invite.mutate()}>
               {account ? t('auth.access.inviteAgain') : t('auth.access.invite')}
             </Button>
           </div>
@@ -121,38 +127,53 @@ function AccessContent({ person }) {
       <section className="flex flex-col gap-3">
         <div>
           <h3 className="text-base font-semibold text-text">{t('auth.access.moduleRoles')}</h3>
-          <p className="text-sm text-text-muted">{t('auth.access.moduleRolesHint')}</p>
+          <p className="text-sm text-text-muted">
+            {isAdmin ? t('auth.access.adminHasAll') : t('auth.access.moduleRolesHint')}
+          </p>
         </div>
-        <ul className="divide-y divide-border-divider rounded-tile border border-border-subtle">
-          {catalogs.data.map((catalog) => (
-            <li key={catalog.module} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <span className="text-sm font-medium text-text">{t(`${catalog.module}:name`, { defaultValue: catalog.module })}</span>
-              <span className="flex flex-wrap gap-4">
-                {catalog.roles.map((role) => {
-                  const held = (moduleRoles[catalog.module] ?? []).includes(role.code)
-                  return (
-                    <label key={role.code} className="flex min-h-9 items-center gap-2 text-sm text-text" title={role.description}>
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 accent-primary"
-                        checked={held}
-                        disabled={roles.isPending}
-                        onChange={() => {
-                          const current = moduleRoles[catalog.module] ?? []
-                          const codes = held ? current.filter((code) => code !== role.code) : [...current, role.code]
-                          roles.mutate({ module: catalog.module, codes })
-                        }}
-                      />
-                      {t(`auth.moduleRole.${role.code}`, { defaultValue: role.code })}
-                    </label>
-                  )
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <RoleList catalogs={modules} moduleRoles={moduleRoles} disabled={isAdmin || role.isPending}
+          onChange={(module, code) => role.mutate({ module, code })} />
+        {referentials.length > 0 && (
+          <>
+            <div>
+              <h3 className="text-base font-semibold text-text">{t('auth.access.referentials')}</h3>
+              <p className="text-sm text-text-muted">{t('auth.access.referentialsHint')}</p>
+            </div>
+            <RoleList catalogs={referentials} moduleRoles={moduleRoles} disabled={isAdmin || role.isPending} referential
+              onChange={(module, code) => role.mutate({ module, code })} />
+          </>
+        )}
       </section>
     </div>
+  )
+}
+
+/** One role list per module: "No access" (or "Read only" for a referential), then its roles. */
+function RoleList({ catalogs, moduleRoles, disabled, referential = false, onChange }) {
+  const { t } = useTranslation()
+  return (
+    <ul className="divide-y divide-border-divider rounded-tile border border-border-subtle">
+      {catalogs.map((catalog) => {
+        const roles = referential ? catalog.roles.filter((role) => role.writes) : catalog.roles
+        return (
+          <li key={catalog.module} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+            <span className="text-sm font-medium text-text">{moduleName(t, catalog.module)}</span>
+            <Select
+              aria-label={t('auth.access.roleIn', { module: moduleName(t, catalog.module) })}
+              className="w-48"
+              value={moduleRoles[catalog.module] ?? NO_ACCESS}
+              disabled={disabled}
+              onChange={(event) => onChange(catalog.module, event.target.value)}
+            >
+              <option value={NO_ACCESS}>{referential ? t('auth.access.readOnly') : t('auth.access.noModuleAccess')}</option>
+              {roles.map((role) => (
+                <option key={role.code} value={role.code} title={role.description}>{roleName(t, role.code)}</option>
+              ))}
+            </Select>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

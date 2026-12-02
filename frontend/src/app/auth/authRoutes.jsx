@@ -1,3 +1,4 @@
+import AdminPage from './admin/AdminPage'
 import ChangePasswordPage from './ChangePasswordPage'
 import LoginPage from './LoginPage'
 import SetPasswordPage from './SetPasswordPage'
@@ -12,5 +13,8 @@ export const authRoutes = {
     { path: 'accept-invitation', element: <SetPasswordPage mode="invitation" /> },
     { path: 'reset-password', element: <SetPasswordPage mode="reset" /> },
   ],
-  signedIn: [{ path: 'change-password', element: <ChangePasswordPage /> }],
+  signedIn: [
+    { path: 'change-password', element: <ChangePasswordPage /> },
+    { path: 'admin', element: <AdminPage /> },
+  ],
 }

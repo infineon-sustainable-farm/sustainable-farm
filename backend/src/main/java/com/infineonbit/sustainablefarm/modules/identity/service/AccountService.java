@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -218,7 +219,27 @@ public class AccountService {
         PersonDto person = personDirectory.findById(personId)
                 .orElseThrow(() -> new ResourceNotFoundException("Person " + personId + " not found in the people directory"));
         Account account = accounts.findByPersonId(personId).map(a -> toAccount(a, person)).orElse(null);
-        return new PersonAccess(personId, account, moduleRoles.rolesOf(personId));
+        return new PersonAccess(personId, person.fullName(), person.email(), account, moduleRoles.rolesOf(personId));
+    }
+
+    /**
+     * The active people of the directory whose name or email contains {@code search} (every one for
+     * a blank search), by name, with their account and module roles: the Administration screen.
+     */
+    public List<PersonAccess> people(String search) {
+        List<PersonDto> people = personDirectory.searchActive(search == null ? "" : search.trim());
+        List<Long> ids = people.stream().map(PersonDto::id).toList();
+        Map<Long, UserAccount> byPerson = new HashMap<>();
+        accounts.findByPersonIdIn(ids).forEach(a -> byPerson.put(a.getPersonId(), a));
+        Map<Long, Map<String, String>> roles = moduleRoles.rolesOf(ids);
+        return people.stream()
+                .map(person -> {
+                    UserAccount account = byPerson.get(person.id());
+                    return new PersonAccess(person.id(), person.fullName(), person.email(),
+                            account == null ? null : toAccount(account, person),
+                            roles.getOrDefault(person.id(), Map.of()));
+                })
+                .toList();
     }
 
     /** Disables or enables an account, or changes its global role; an admin cannot lock itself out. */

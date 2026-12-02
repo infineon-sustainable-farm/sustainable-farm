@@ -108,7 +108,8 @@
     },
     "menu": {
       "changePassword": "Change password",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "admin": "Administration"
     },
     "roles": {
       "PLATFORM_ADMIN": "Platform admin",
@@ -120,7 +121,10 @@
       "DISABLED": "Disabled"
     },
     "moduleRole": {
-      "EDITOR": "Can edit"
+      "VIEWER": "Reader",
+      "EDITOR": "Editor",
+      "USER": "User",
+      "ADMIN": "Admin"
     },
     "access": {
       "title": "Access of {{name}}",
@@ -137,8 +141,54 @@
       "linkToShare": "No email is sent by the application. Give this one-time link to the person:",
       "copy": "Copy",
       "copied": "Link copied.",
-      "moduleRoles": "Module roles",
-      "moduleRolesHint": "Everyone signed in can read every module. Editing a module needs its role. A platform admin can edit everything."
+      "moduleRoles": "Modules",
+      "moduleRolesHint": "Without a role, the person does not see the module. A reader reads it, an editor also changes its data.",
+      "adminHasAll": "A platform admin opens every module with every right.",
+      "noModuleAccess": "No access",
+      "readOnly": "Read only",
+      "roleIn": "Role in {{module}}",
+      "referentials": "Shared referentials",
+      "referentialsHint": "Everyone signed in reads them, every module lists them. Changing them needs the Editor role."
+    },
+    "noModuleAccess": {
+      "title": "No access to this module",
+      "message": "Your account has no role in this module. Ask a platform admin if you need it.",
+      "home": "Back to home"
+    },
+    "noModules": {
+      "title": "No module yet",
+      "message": "Your account has no module for now. A platform admin gives the access."
+    },
+    "admin": {
+      "back": "Back to home",
+      "title": "Administration",
+      "subtitle": "Accounts and access of the people of the directory.",
+      "forbiddenTitle": "Platform admins only",
+      "forbidden": "This screen is for platform admins.",
+      "tabs": {
+        "people": "People",
+        "modules": "Access by module"
+      },
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "account": "Account",
+        "platformRole": "Platform role",
+        "modules": "Modules",
+        "role": "Role",
+        "actions": "Actions"
+      },
+      "allModules": "All",
+      "search": "Search by name or email",
+      "allStates": "All",
+      "noPeople": "Nobody matches.",
+      "module": "Module",
+      "nobodyInModule": "Nobody has a role in this module.",
+      "adminsToo": "The platform admins also open it: {{names}}.",
+      "manage": "Manage the access of {{name}}",
+      "referentials": {
+        "farm": "Farms and fields"
+      }
     }
   }
 }

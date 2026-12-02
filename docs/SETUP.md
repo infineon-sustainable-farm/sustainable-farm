@@ -68,14 +68,21 @@ The demo data is one SQL file, `backend/src/main/resources/seed/demo-data.sql`, 
 
 ### Sign in to the demo
 
-In the `dev` profile every person of the demo directory gets an account at the first start ([ADR 0005](adr/0005-authentification-et-autorisations.md)):
+In the `dev` profile every person of the demo directory gets an account at the first start, password `farm-demo-2026` ([ADR 0005](adr/0005-authentification-et-autorisations.md)). Each one shows a case:
 
-| Account | Email | Password |
+| Email (`@ferme-banfora.example`) | Roles | What it shows |
 |---|---|---|
-| Platform admin (accounts and roles, edits every module) | `aminata.konate@ferme-banfora.example` | `farm-demo-2026` |
-| Members, with the EDITOR role of one or two modules | the other emails of the Staff screen, for example `lassina.dao@ferme-banfora.example` (machinery) | `farm-demo-2026` |
+| `aminata.konate` | Platform admin | Every module, and the Administration screen (shield icon of the user menu) |
+| `lassina.dao` | Editor of machinery | One module only: the sign-in goes straight into machinery |
+| `mariam.sanou` | Editor of visitor management | One module only |
+| `seydou.hien` | Editor of product transformation and crop storage, reader of plants | A launcher of three modules; plants is read only |
+| `rasmata.zongo` | Editor of sales and marketing, reader of product transformation | Two modules |
+| `fatoumata.sawadogo` | Editor of water supply, energy supply and the farm referential | Farms, fields and zones can be changed |
+| `moumouni.ouattara` | Reader of every module, editor of plants, admin of site security | The manager |
+| `issouf.coulibaly` | User of site security (dashboard and access log, open and controlled zones) | The permissions inside a module |
+| `souleymane.barro` | None | The launcher without any module |
 
-These accounts exist for the demo only. Outside the `dev` profile, set `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME` and `APP_ADMIN_PASSWORD` in `.env`: the first platform admin is created at startup with this temporary password, to change at the first sign-in; the other people are then invited from the Access button of the Staff screen. With `APP_IDENTITY_ENABLED=false` the application runs without sign-in.
+These accounts exist for the demo only. Outside the `dev` profile, set `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME` and `APP_ADMIN_PASSWORD` in `.env`: the first platform admin is created at startup with this temporary password, to change at the first sign-in; the other people are then invited from the Administration screen, where they get their module roles. With `APP_IDENTITY_ENABLED=false` the application runs without sign-in.
 
 ### With Docker Compose directly
 

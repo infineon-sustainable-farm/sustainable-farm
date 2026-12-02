@@ -79,7 +79,7 @@ public class IdentitySecurityConfig {
                 if (publicApiDocs) {
                     auth.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs", "/api-docs/**").permitAll();
                 }
-                auth.requestMatchers("/api/identity/accounts/**", "/api/identity/people/**")
+                auth.requestMatchers("/api/identity/accounts", "/api/identity/accounts/**", "/api/identity/people", "/api/identity/people/**")
                         .hasRole(GlobalRole.PLATFORM_ADMIN.name())
                     .anyRequest().authenticated();
             })

@@ -9,7 +9,6 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Requests and answers of the identity API. */
 public final class IdentityDtos {
@@ -33,9 +32,17 @@ public final class IdentityDtos {
     public record PasswordResetRequest(@NotBlank String email) {
     }
 
-    /** The signed-in user, for the frontend. */
+    /**
+     * The signed-in user, for the frontend.
+     *
+     * @param moduleAccess the modules it may open, with its role there and whether that role writes
+     */
     public record Me(Long accountId, Long personId, String fullName, String email, GlobalRole globalRole,
-            boolean mustChangePassword, Map<String, Set<String>> moduleRoles) {
+            boolean mustChangePassword, Map<String, ModuleAccess> moduleAccess) {
+    }
+
+    /** The role of a user in a module, and whether that role writes. */
+    public record ModuleAccess(String role, boolean writes) {
     }
 
     public record Account(Long accountId, Long personId, String fullName, String email, AccountStatus status,
@@ -56,13 +63,23 @@ public final class IdentityDtos {
     public record OneTimeLink(Account account, String linkPath, boolean emailSent, Instant expiresAt) {
     }
 
-    /** The account and module roles of a person, for the Staff screen. */
-    public record PersonAccess(Long personId, Account account, Map<String, Set<String>> moduleRoles) {
+    /**
+     * A person of the directory with its account (null without one) and its role in each module, for
+     * the Administration screen.
+     */
+    public record PersonAccess(Long personId, String fullName, String email, Account account,
+            Map<String, String> moduleRoles) {
     }
 
-    public record ModuleRolesChange(@NotBlank String module, @NotNull Set<String> roles) {
+    /** The role to give in a module; {@code null} removes the access to the module. */
+    public record ModuleRoleChange(String role) {
     }
 
-    public record Catalog(String module, List<ModuleRole> roles) {
+    /**
+     * The roles of a module, from the weakest to the strongest.
+     *
+     * @param sharedReads whether every signed-in user reads the module (a shared referential)
+     */
+    public record Catalog(String module, List<ModuleRole> roles, boolean sharedReads) {
     }
 }

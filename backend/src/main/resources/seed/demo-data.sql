@@ -1022,23 +1022,36 @@ JOIN time_slot ts ON ts.id = b.time_slot_id
 WHERE b.status = 'CONFIRMED';
 
 -- ----------------------------------------------------------------------------
--- identity: module roles of the demo people (ADR 0005). The demo accounts themselves are created
--- at startup (identity, dev profile: password hashes are not kept in SQL); the first person is the
--- platform admin and holds every role.
+-- identity: module roles of the demo people (ADR 0005, one role per module). The demo accounts
+-- themselves are created at startup (identity, dev profile: password hashes are not kept in SQL);
+-- the first person (Aminata Konate) is the platform admin and enters every module. Each account
+-- shows a case (docs/SETUP.md): one module only (Lassina, Mariam), several modules with a reader
+-- role (Seydou, Rasmata), the manager who reads everything, a Site Security USER (Issouf, whose
+-- screens and zones Site Security seeds), and an account without any module (Souleymane).
 -- ----------------------------------------------------------------------------
 
 INSERT INTO module_role_assignment (created_at, updated_at, person_id, module, role)
-SELECT now(), now(), p.id, r.module, 'EDITOR'
+SELECT now(), now(), p.id, r.module, r.role
 FROM (VALUES
-    ('mariam.sanou@ferme-banfora.example',       'visitormanagement'),
-    ('souleymane.barro@ferme-banfora.example',   'visitormanagement'),
-    ('aminata.konate@ferme-banfora.example',     'plants'),
-    ('aminata.konate@ferme-banfora.example',     'cropstorage'),
-    ('issouf.coulibaly@ferme-banfora.example',   'sitesecurity'),
-    ('fatoumata.sawadogo@ferme-banfora.example', 'watersupply'),
-    ('fatoumata.sawadogo@ferme-banfora.example', 'energysupply'),
-    ('seydou.hien@ferme-banfora.example',        'producttransformation'),
-    ('rasmata.zongo@ferme-banfora.example',      'salesmarketing'),
-    ('lassina.dao@ferme-banfora.example',        'machinery')
-) AS r(email, module)
+    ('moumouni.ouattara@ferme-banfora.example',  'machinery',             'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'plants',                'EDITOR'),
+    ('moumouni.ouattara@ferme-banfora.example',  'producttransformation', 'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'salesmarketing',        'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'visitormanagement',     'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'watersupply',           'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'energysupply',          'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'cropstorage',           'VIEWER'),
+    ('moumouni.ouattara@ferme-banfora.example',  'sitesecurity',          'ADMIN'),
+    ('mariam.sanou@ferme-banfora.example',       'visitormanagement',     'EDITOR'),
+    ('issouf.coulibaly@ferme-banfora.example',   'sitesecurity',          'USER'),
+    ('fatoumata.sawadogo@ferme-banfora.example', 'watersupply',           'EDITOR'),
+    ('fatoumata.sawadogo@ferme-banfora.example', 'energysupply',          'EDITOR'),
+    ('fatoumata.sawadogo@ferme-banfora.example', 'farm',                  'EDITOR'),
+    ('seydou.hien@ferme-banfora.example',        'producttransformation', 'EDITOR'),
+    ('seydou.hien@ferme-banfora.example',        'cropstorage',           'EDITOR'),
+    ('seydou.hien@ferme-banfora.example',        'plants',                'VIEWER'),
+    ('rasmata.zongo@ferme-banfora.example',      'salesmarketing',        'EDITOR'),
+    ('rasmata.zongo@ferme-banfora.example',      'producttransformation', 'VIEWER'),
+    ('lassina.dao@ferme-banfora.example',        'machinery',             'EDITOR')
+) AS r(email, module, role)
 JOIN person p ON p.email = r.email;
