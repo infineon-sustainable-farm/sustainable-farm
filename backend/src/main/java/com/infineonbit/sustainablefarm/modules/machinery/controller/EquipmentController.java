@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.machinery.controller;
 
+import com.infineonbit.sustainablefarm.core.security.SharedRead;
 import com.infineonbit.sustainablefarm.modules.machinery.dto.Request.EquipmentCreationRequest;
 import com.infineonbit.sustainablefarm.modules.machinery.dto.Request.EquipmentStatusUpdateRequest;
 import com.infineonbit.sustainablefarm.modules.machinery.dto.Response.EquipmentObtainingResponse;
@@ -20,17 +21,17 @@ import org.springframework.web.bind.annotation.*;
  * <p>
  * Available Endpoints :
  * <ul>
- * <li>{@code POST /api/equipments} — equipment creation</li>
- * <li>{@code GET /api/equipments} — list of equipments</li>
- * <li>{@code PATCH /api/equipments/{id}} — equipment status update</li>
- * <li>{@code DELETE /api/equipments/{id}} — equipment deleting</li>
+ * <li>{@code POST /api/machinery/equipment} — equipment creation</li>
+ * <li>{@code GET /api/machinery/equipment} — list of equipments</li>
+ * <li>{@code PATCH /api/machinery/equipment/{id}} — equipment status update</li>
+ * <li>{@code DELETE /api/machinery/equipment/{id}} — equipment deleting</li>
  * </ul>
  *
  * @since 1.0
  */
 
 @RestController
-@RequestMapping("/api/equipments")
+@RequestMapping("/api/machinery/equipment")
 @AllArgsConstructor
 public class EquipmentController {
    private final EquipmentService equipmentService;
@@ -42,6 +43,7 @@ public class EquipmentController {
       return ResponseEntity.status(HttpStatus.CREATED).body(equipmentObtainingResponse);
    }
 
+   @SharedRead
    @GetMapping
    public ResponseEntity<Page<EquipmentObtainingResponse>> getAllEquipment(@PageableDefault(size = 10)Pageable pageable) {
       Page<EquipmentObtainingResponse> pageOfEquipmentObtaininResponse = equipmentService.obtainAllEquipments(pageable);

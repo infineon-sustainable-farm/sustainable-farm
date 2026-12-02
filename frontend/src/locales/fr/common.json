@@ -1,0 +1,257 @@
+{
+  "appName": "Sustainable Farm",
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "de": "Deutsch",
+    "fr": "Français"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "La page demandée n’existe pas ou a été déplacée.",
+    "backToModules": "Retour aux modules"
+  },
+  "actions": {
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "search": "Rechercher",
+    "dismiss": "Masquer"
+  },
+  "status": {
+    "loading": "Chargement…",
+    "noResults": "Aucun résultat",
+    "error": "Une erreur est survenue. Réessayez."
+  },
+  "confirm": {
+    "deleteTitle": "Supprimer cet élément ?"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} sur {{total}}"
+  },
+  "table": {
+    "actions": "Actions"
+  },
+  "toast": {
+    "region": "Notifications"
+  },
+  "shell": {
+    "navigation": "Modules",
+    "openMenu": "Ouvrir la navigation",
+    "closeMenu": "Fermer la navigation",
+    "allModules": "Tous les modules"
+  },
+  "launcher": {
+    "modules": "Modules"
+  },
+  "home": {
+    "eyebrow": "De Banfora, au Burkina Faso, jusqu’en Allemagne",
+    "hero": "Du verger à l’export, une seule plateforme.",
+    "lede": "Enregistrez le travail de la ferme et décidez avec les mêmes données à chaque étape de la filière mangue séchée."
+  },
+  "owner": {
+    "choose": "Choisir…",
+    "none": "Aucun choix disponible",
+    "loadError": "La liste n’a pas pu se charger.",
+    "askToAdd": "Demandez au module {{module}} de l’ajouter.",
+    "notInList": "Absent de la liste ? Demandez au module {{module}}.",
+    "addIn": "L’ajouter dans {{module}}"
+  },
+  "auth": {
+    "unavailable": "Le serveur ne répond pas. Réessayez dans un instant.",
+    "cancel": "Annuler",
+    "backToLogin": "Retour à la connexion",
+    "fields": {
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmez le nouveau mot de passe",
+      "passwordRule": "Au moins {{count}} caractères.",
+      "mismatch": "Les deux mots de passe sont différents.",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "capsLock": "Le verrouillage des majuscules est activé."
+    },
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Avec l’e-mail de votre compte et votre mot de passe.",
+      "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
+      "refused": "E-mail ou mot de passe incorrect, ou compte inactif.",
+      "noAccountTitle": "Pas encore de compte ?",
+      "noAccount": "Les comptes ne se créent pas ici : un admin plateforme vous invite depuis l’écran Administration, et vous recevez un lien pour choisir votre mot de passe."
+    },
+    "invitation": {
+      "title": "Choisissez votre mot de passe",
+      "subtitle": "Votre compte est prêt. Choisissez le mot de passe avec lequel vous vous connecterez.",
+      "submit": "Enregistrer le mot de passe",
+      "done": "Votre mot de passe est enregistré. Vous pouvez vous connecter."
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisissez un nouveau mot de passe.",
+      "submit": "Enregistrer le mot de passe",
+      "done": "Votre mot de passe est changé. Vous pouvez vous connecter.",
+      "requestTitle": "Mot de passe oublié ?",
+      "requestSubtitle": "Saisissez votre e-mail : s'il a un compte, un lien pour choisir un nouveau mot de passe lui est envoyé.",
+      "requestSubmit": "Envoyer le lien",
+      "requestSent": "Si cet e-mail a un compte, un lien lui a été envoyé. Il est valable 1 heure.",
+      "requestSentTitle": "Consultez vos e-mails"
+    },
+    "change": {
+      "title": "Changer votre mot de passe",
+      "subtitle": "Saisissez votre mot de passe actuel, puis le nouveau.",
+      "required": "Votre mot de passe est temporaire : choisissez le vôtre avant de continuer.",
+      "submit": "Changer le mot de passe",
+      "done": "Mot de passe changé."
+    },
+    "menu": {
+      "changePassword": "Changer le mot de passe",
+      "signOut": "Se déconnecter",
+      "admin": "Administration"
+    },
+    "roles": {
+      "PLATFORM_ADMIN": "Admin plateforme",
+      "MEMBER": "Membre"
+    },
+    "status": {
+      "ACTIVE": "Actif",
+      "INVITED": "Invité",
+      "DISABLED": "Désactivé"
+    },
+    "moduleRole": {
+      "VIEWER": "Lecteur",
+      "EDITOR": "Éditeur",
+      "USER": "Utilisateur",
+      "ADMIN": "Admin"
+    },
+    "access": {
+      "title": "Accès de {{name}}",
+      "account": "Compte",
+      "noEmail": "Pas d'e-mail dans l'annuaire Staff",
+      "noAccount": "Aucun compte",
+      "platformRole": "Rôle plateforme",
+      "disable": "Désactiver le compte",
+      "enable": "Réactiver le compte",
+      "resetLink": "Lien de réinitialisation du mot de passe",
+      "invite": "Envoyer l’invitation",
+      "inviteAgain": "Renvoyer l’invitation",
+      "emailSent": "L'e-mail a été envoyé.",
+      "linkToShare": "L'application n'envoie pas d'e-mail. Transmettez ce lien à usage unique à la personne :",
+      "copy": "Copier",
+      "copied": "Lien copié.",
+      "moduleRoles": "Modules",
+      "moduleRolesHint": "Choisissez, module par module, ce que la personne peut faire. Le changement s’applique tout de suite.",
+      "adminHasAll": "Un admin plateforme ouvre tous les modules avec tous les droits.",
+      "noModuleAccess": "Aucun accès",
+      "readOnly": "Lecture seule",
+      "roleIn": "Rôle dans {{module}}",
+      "referentials": "Référentiels partagés",
+      "referentialsHint": "Tout utilisateur connecté les lit, chaque module les affiche. Les modifier demande le rôle Éditeur.",
+      "linkReady": "Le lien est prêt : transmettez-le à la personne.",
+      "saved": "Accès enregistré."
+    },
+    "noModuleAccess": {
+      "title": "Pas d'accès à ce module",
+      "message": "Votre compte n'a aucun rôle dans ce module. Demandez-le à un admin plateforme si besoin.",
+      "home": "Retour à l'accueil"
+    },
+    "noModules": {
+      "title": "Aucun module pour le moment",
+      "message": "Votre compte n'a encore accès à aucun module. Un admin plateforme vous donne les accès."
+    },
+    "admin": {
+      "title": "Administration",
+      "subtitle": "Qui se connecte, et ce que chacun peut faire.",
+      "forbiddenTitle": "Réservé aux admins plateforme",
+      "forbidden": "Cet écran est réservé aux admins plateforme.",
+      "tabs": {
+        "people": "Personnes",
+        "modules": "Accès par module"
+      },
+      "columns": {
+        "name": "Personne",
+        "account": "Compte",
+        "role": "Rôle",
+        "actions": "Action",
+        "access": "Accès"
+      },
+      "allModules": "Tous les modules (admin)",
+      "search": "Chercher par nom ou e-mail",
+      "noPeople": "Personne ne correspond.",
+      "module": "Module",
+      "nobodyInModule": "Personne n'a de rôle dans ce module.",
+      "adminsToo": "Les admins plateforme l'ouvrent aussi : {{names}}.",
+      "referentials": {
+        "farm": "Fermes et parcelles"
+      },
+      "modules": "Modules",
+      "platformNav": "Plateforme",
+      "add": {
+        "title": "Ajouter un utilisateur",
+        "subtitle": "La personne reçoit une invitation pour choisir son mot de passe. Une personne déjà dans l’annuaire Staff est retrouvée par son e-mail.",
+        "submit": "Ajouter et inviter",
+        "fullName": "Nom complet",
+        "emailHint": "La personne se connecte avec.",
+        "exists": "Cette personne a déjà un compte : retrouvez-la dans la liste.",
+        "created": "{{name}} est invité·e.",
+        "emailSent": "Un e-mail avec le lien a été envoyé à {{email}}.",
+        "another": "Ajouter un autre utilisateur",
+        "done": "Terminer",
+        "modulesHint": "Choisissez, module par module, ce que la personne pourra faire. Vous pourrez le changer ensuite."
+      },
+      "kpi": {
+        "active": "Comptes actifs",
+        "invited": "Invitations en attente",
+        "invitedHint": "Mot de passe pas encore choisi",
+        "none": "Sans compte",
+        "noneHint": "Dans l’annuaire, jamais invités",
+        "noAccess": "Sans aucun module",
+        "noAccessHint": "Actifs, mais n’ouvrent encore rien"
+      },
+      "filterLabel": "Afficher",
+      "filters": {
+        "all": "Tous",
+        "active": "Actifs",
+        "invited": "Invités",
+        "none": "Sans compte",
+        "noAccess": "Sans module",
+        "disabled": "Désactivés"
+      },
+      "actions": {
+        "invite": "Inviter",
+        "giveAccess": "Donner l’accès",
+        "manage": "Gérer"
+      },
+      "noModule": "Aucun module",
+      "state": {
+        "NONE": "Pas encore de compte. Envoyez une invitation : la personne reçoit un lien pour choisir son mot de passe, valable 48 heures.",
+        "INVITED": "Invitation envoyée : la personne n’a pas encore choisi son mot de passe.",
+        "ACTIVE": "Le compte est actif. Dernière connexion : {{date}}.",
+        "DISABLED": "Le compte est désactivé : la personne ne peut plus se connecter."
+      },
+      "never": "jamais",
+      "needsEmail": "Ajoutez d’abord un e-mail à cette personne dans l’annuaire Staff.",
+      "roleAfterInvite": "Disponible une fois la personne invitée.",
+      "selfRole": "Vous ne pouvez pas changer votre propre rôle plateforme.",
+      "platformRoleHelp": "Un admin plateforme gère les comptes et ouvre tous les modules avec tous les droits.",
+      "disableTitle": "Désactiver le compte de {{name}} ?",
+      "disableMessage": "La personne est déconnectée tout de suite et ne peut plus se connecter. Vous pourrez réactiver le compte plus tard."
+    },
+    "roleHelp": {
+      "NONE": "Ne voit pas le module",
+      "SHARED": "Le consulte, comme tout le monde",
+      "VIEWER": "Consulte, ne modifie rien",
+      "EDITOR": "Consulte et modifie les données",
+      "USER": "Les écrans et zones donnés par Site security",
+      "ADMIN": "Tout dans Site security"
+    }
+  }
+}
