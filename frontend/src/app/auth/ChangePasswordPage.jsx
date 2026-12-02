@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { KeyRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Button, Field, Input, useToast } from '../../shared/ui'
+import { Button, Field, useToast } from '../../shared/ui'
 import AuthLayout from './AuthLayout'
 import FormAlert from './FormAlert'
 import PasswordFields from './PasswordFields'
+import PasswordInput from './PasswordInput'
+import { focusOnSurface } from '../styles'
 import { passwordReady } from './authPaths'
 import { authApi } from './authApi'
 import { useAuth } from './useAuth'
@@ -38,18 +41,18 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <AuthLayout title={t('auth.change.title')} subtitle={required ? t('auth.change.required') : t('auth.change.subtitle')}>
+    <AuthLayout icon={KeyRound} title={t('auth.change.title')} subtitle={required ? t('auth.change.required') : t('auth.change.subtitle')}>
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label={t('auth.fields.currentPassword')} required>
-          <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required autoFocus />
+          <PasswordInput autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required autoFocus />
         </Field>
         <PasswordFields password={password} confirmation={confirmation} onPassword={setPassword} onConfirmation={setConfirmation} />
         <FormAlert>{error}</FormAlert>
-        <Button type="submit" loading={submitting} disabled={!current || !passwordReady(password, confirmation)} fullWidth>
+        <Button type="submit" size="lg" loading={submitting} disabled={!current || !passwordReady(password, confirmation)} fullWidth>
           {t('auth.change.submit')}
         </Button>
         {!required && (
-          <Link to="/" className="text-center text-sm font-medium text-primary hover:underline">{t('auth.cancel')}</Link>
+          <Link to="/" className={`self-center rounded-control text-sm font-medium text-primary hover:underline ${focusOnSurface}`}>{t('auth.cancel')}</Link>
         )}
       </form>
     </AuthLayout>

@@ -118,7 +118,7 @@ class DemoDataSetTest {
         assertThat(count("SELECT count(*) FROM block b JOIN farm f ON f.id = b.farm_id")).isEqualTo(3);
 
         // Every seeded person is in the staff directory (shown on the Staff screen).
-        assertThat(count("SELECT count(*) FROM person p WHERE p.email LIKE '%@ferme-banfora.example'"
+        assertThat(count("SELECT count(*) FROM person p WHERE p.email LIKE '%@sustainablefarm.example'"
                 + " AND NOT EXISTS (SELECT 1 FROM staff s WHERE s.person_id = p.id)")).isZero();
 
         // A product transformation batch per plants harvest lot, with the same code and block.

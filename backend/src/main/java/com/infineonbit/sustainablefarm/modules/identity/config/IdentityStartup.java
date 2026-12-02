@@ -24,7 +24,8 @@ import java.util.List;
  *       at the first sign-in);</li>
  *   <li>{@code dev} profile, on a database without accounts: one account per demo person with an
  *       email, with the password {@code app.identity.demo-password} ({@code APP_DEMO_PASSWORD},
- *       set in application-dev.properties only); the first one is platform admin (docs/SETUP.md).</li>
+ *       set in application-dev.properties only); the person of {@code app.identity.demo-admin-email}
+ *       (else the first one) is platform admin (docs/SETUP.md).</li>
  * </ul>
  */
 @Component
@@ -41,6 +42,9 @@ public class IdentityStartup {
     @Value("${app.identity.demo-password:}")
     private String demoPassword;
 
+    @Value("${app.identity.demo-admin-email:}")
+    private String demoAdminEmail;
+
     @Value("${app.identity.admin.email:}")
     private String adminEmail;
 
@@ -55,11 +59,14 @@ public class IdentityStartup {
         if (environment.acceptsProfiles(Profiles.of("dev")) && !demoPassword.isBlank() && !accountService.hasAccounts()) {
             List<PersonDto> people = personDirectory.listActive().stream()
                     .filter(p -> p.email() != null && !p.email().isBlank()).toList();
-            for (int i = 0; i < people.size(); i++) {
-                accountService.createDemoAccount(people.get(i), i == 0 ? GlobalRole.PLATFORM_ADMIN : GlobalRole.MEMBER, demoPassword);
+            // The demo admin: the person of app.identity.demo-admin-email, else the first one.
+            PersonDto admin = people.stream().filter(p -> p.email().equalsIgnoreCase(demoAdminEmail)).findFirst()
+                    .orElse(people.isEmpty() ? null : people.get(0));
+            for (PersonDto person : people) {
+                accountService.createDemoAccount(person, person == admin ? GlobalRole.PLATFORM_ADMIN : GlobalRole.MEMBER, demoPassword);
             }
-            if (!people.isEmpty()) {
-                log.info("Demo accounts created: {} people, admin {} (password in docs/SETUP.md)", people.size(), people.get(0).email());
+            if (admin != null) {
+                log.info("Demo accounts created: {} people, admin {} (password in docs/SETUP.md)", people.size(), admin.email());
             }
         }
         if (!adminEmail.isBlank() && !adminPassword.isBlank()) {

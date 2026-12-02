@@ -23,6 +23,9 @@ function cellValue(column, row) {
   return column.sortValue ? column.sortValue(row) : row[column.key]
 }
 
+// A column hidden on narrow screens: its header and its cells together.
+const HIDE_BELOW = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden' }
+
 /**
  * Data table of the kit.
  *
@@ -35,7 +38,9 @@ function cellValue(column, row) {
  *   sortValue?: (row: object) => unknown,
  *   align?: 'left'|'right'|'center',
  *   className?: string,
- * }>} props.columns - `cell` renders the cell (row[key] otherwise); the first column is bold.
+ *   hideBelow?: 'sm'|'md'|'lg',
+ * }>} props.columns - `cell` renders the cell (row[key] otherwise); the first column is bold. `hideBelow` hides the
+ *   column (header and cells) on screens narrower than that breakpoint.
  * @param {object[]} props.rows
  * @param {(row: object) => string|number} [props.getRowKey] - row.id by default.
  * @param {import('react').ReactNode} [props.caption] - accessible name of the table (visually hidden).
@@ -99,7 +104,7 @@ function Table({
                   key={column.key}
                   scope="col"
                   aria-sort={column.sortable ? (ARIA_SORT[direction] ?? 'none') : undefined}
-                  className={cx('py-2 pr-4 whitespace-nowrap', ALIGN[column.align] ?? ALIGN.left)}
+                  className={cx('py-2 pr-4 whitespace-nowrap', ALIGN[column.align] ?? ALIGN.left, HIDE_BELOW[column.hideBelow])}
                 >
                   {column.sortable ? (
                     <button
@@ -132,7 +137,7 @@ function Table({
             Array.from({ length: skeletonRows }, (_, index) => (
               <tr key={`skeleton-${index}`} className="border-b border-border-subtle" aria-hidden="true">
                 {Array.from({ length: columnCount }, (__, cellIndex) => (
-                  <td key={cellIndex} className="py-2 pr-4">
+                  <td key={cellIndex} className={cx('py-2 pr-4', HIDE_BELOW[columns[cellIndex]?.hideBelow])}>
                     <Skeleton className="h-5 w-full max-w-40" />
                   </td>
                 ))}
@@ -153,7 +158,13 @@ function Table({
                 {columns.map((column, index) => (
                   <td
                     key={column.key}
-                    className={cx('py-2 pr-4', index === 0 && 'font-medium', ALIGN[column.align] ?? ALIGN.left, column.className)}
+                    className={cx(
+                      'py-2 pr-4',
+                      index === 0 && 'font-medium',
+                      ALIGN[column.align] ?? ALIGN.left,
+                      HIDE_BELOW[column.hideBelow],
+                      column.className,
+                    )}
                   >
                     {column.cell ? column.cell(row) : row[column.key]}
                   </td>

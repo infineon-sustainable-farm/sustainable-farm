@@ -49,7 +49,7 @@ Owners are listed in `.github/module-owners.conf`. A module owner changes only t
 | New migration `backend/src/main/resources/db/migration/V<n>__<module>_<description>.sql` | The module owner; existing migrations, the baseline included, are never edited |
 | `backend/.../core/` | Admin |
 | `backend/.../modules/farm/`, `modules/staff/`, `modules/notification/` (shared referentials), `modules/identity/` (sign-in and module roles) | Admin (listed with owner PANK4SS) |
-| `backend/.../modules/<module>/config/<Module>RoleCatalog.java` | The module owner: the roles the module offers; protect the write routes with `@RequiresModuleRole(module = "<module>")` and hide the buttons with `useAccess("<module>").canEdit` (ADR 0005) |
+| `backend/.../modules/<module>/config/<Module>RoleCatalog.java` | The module owner: the roles the module offers (`ModuleRoleCatalog.standard` by default). The routes are protected by default (a role to read, EDITOR to write); mark a GET that other modules list with `@SharedRead`, ask for a finer role with `@RequiresModuleRole`, and hide the write buttons from readers with `useAccess("<module>").canEdit` (ADR 0005) |
 | `frontend/src/app/` (shell, router, launcher) | Admin |
 | `frontend/src/shared/` (`ui`, `api`, `i18n`, `hooks`, `utils`) and `frontend/src/index.css` | Admin |
 | `frontend/src/locales/<language>/common.json` | Admin |

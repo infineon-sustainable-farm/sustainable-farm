@@ -433,8 +433,7 @@
       "phoneTooLong": "Phone must be at most {{max}} characters.",
       "save": "Save person",
       "create": "Create person"
-    },
-    "access": "Access"
+    }
   },
   "education": {
     "documentTitle": "Educational Program — Visitor Management",

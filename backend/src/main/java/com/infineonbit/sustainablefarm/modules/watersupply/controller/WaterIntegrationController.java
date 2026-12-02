@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.watersupply.controller;
 
+import com.infineonbit.sustainablefarm.core.security.SharedRead;
 import com.infineonbit.sustainablefarm.modules.watersupply.dto.AvailabilityForecastRequest;
 import com.infineonbit.sustainablefarm.modules.watersupply.dto.BlockIrrigationNeedRequest;
 import com.infineonbit.sustainablefarm.modules.watersupply.dto.LotUsageRequest;
@@ -60,6 +61,7 @@ public class WaterIntegrationController {
 
     // --- Plants ---------------------------------------------------------------------------------
 
+    @SharedRead
     @GetMapping("/plants/rainfall")
     @Operation(summary = "Rain gauge rainfall of a Plants block over [from, to] (days, UTC)")
     public Map<String, Object> rainfall(@RequestParam String blockCode,

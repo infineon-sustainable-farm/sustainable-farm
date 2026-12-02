@@ -15,7 +15,7 @@ function useCommonCells() {
   }
 }
 
-/** Farms with their edit, delete and "show its fields" actions. */
+/** Farms with their edit, delete and "show its fields" actions; without `onEdit`, read only. */
 export function FarmsTable({ rows, selectedFarm, onEdit, onDelete, onToggleFields }) {
   const { t, text, area } = useCommonCells()
   const columns = [
@@ -32,8 +32,8 @@ export function FarmsTable({ rows, selectedFarm, onEdit, onDelete, onToggleField
       rows={rows}
       rowActions={(row) => (
         <div className="flex items-center justify-end gap-1">
-          <IconButton icon={Pencil} label={t('common.edit')} onClick={() => onEdit(row)} />
-          <IconButton icon={Trash2} tone="danger" label={t('common.delete')} onClick={() => onDelete(row)} />
+          {onEdit && <IconButton icon={Pencil} label={t('common.edit')} onClick={() => onEdit(row)} />}
+          {onDelete && <IconButton icon={Trash2} tone="danger" label={t('common.delete')} onClick={() => onDelete(row)} />}
           <Button size="sm" variant="ghost" onClick={() => onToggleFields(row.id)}>
             {selectedFarm === row.id ? t('farms.showAll') : t('farms.showFields')}
           </Button>
@@ -67,12 +67,12 @@ export function FieldsTable({ rows, varieties = [], onEdit, onDelete }) {
       caption={t('farms.fieldsTitle')}
       columns={columns}
       rows={rows}
-      rowActions={(row) => (
+      rowActions={onEdit ? (row) => (
         <div className="flex items-center justify-end gap-1">
           <IconButton icon={Pencil} label={t('common.edit')} onClick={() => onEdit(row)} />
           <IconButton icon={Trash2} tone="danger" label={t('common.delete')} onClick={() => onDelete(row)} />
         </div>
-      )}
+      ) : undefined}
     />
   )
 }
@@ -90,7 +90,7 @@ export function ZonesTable({ rows, onDelete }) {
       caption={t('farms.zonesTitle')}
       columns={columns}
       rows={rows}
-      rowActions={(row) => <IconButton icon={Trash2} tone="danger" label={t('common.delete')} onClick={() => onDelete(row)} />}
+      rowActions={onDelete ? (row) => <IconButton icon={Trash2} tone="danger" label={t('common.delete')} onClick={() => onDelete(row)} /> : undefined}
     />
   )
 }

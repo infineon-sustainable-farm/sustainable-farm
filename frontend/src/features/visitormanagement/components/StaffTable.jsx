@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, KeyRound, Pencil } from "lucide-react";
+import { CircleCheck, CircleX, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, IconButton, Table } from "../../../shared/ui";
 import { useLabels } from "../utils/labels";
@@ -9,14 +9,11 @@ import StatusTag from "./StatusTag";
  * every selector at once; reactivation goes through an update with active=true, the only path
  * the API offers.
  */
-function StaffActions({ member, isPending, onAction, onDeactivate, onEdit, onAccess }) {
+function StaffActions({ member, isPending, onAction, onDeactivate, onEdit }) {
     const { t } = useTranslation("visitormanagement");
     return (
         <>
             <IconButton icon={Pencil} label={t("staff.edit")} disabled={isPending} onClick={() => onEdit(member)} />
-            {onAccess && (
-                <IconButton icon={KeyRound} label={t("staff.access")} disabled={isPending} onClick={() => onAccess(member)} />
-            )}
             {member.active ? (
                 <Button
                     variant="ghost"
@@ -43,8 +40,7 @@ function StaffActions({ member, isPending, onAction, onDeactivate, onEdit, onAcc
     );
 }
 
-/** `onAccess` (optional): opens the sign-in access of a member (platform admins, ADR 0005). */
-export default function StaffTable({ staff, pendingAction, actionError, onAction, onDeactivate, onEdit, onAccess }) {
+export default function StaffTable({ staff, pendingAction, actionError, onAction, onDeactivate, onEdit }) {
     const { t } = useTranslation("visitormanagement");
     const labels = useLabels();
     const none = t("format.none");
@@ -77,7 +73,6 @@ export default function StaffTable({ staff, pendingAction, actionError, onAction
                             onAction={onAction}
                             onDeactivate={onDeactivate}
                             onEdit={onEdit}
-                            onAccess={onAccess}
                         />
                     </div>
                     {actionError?.id === member.id && (

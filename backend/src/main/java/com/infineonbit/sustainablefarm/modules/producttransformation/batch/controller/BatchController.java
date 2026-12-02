@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.batch.controller;
 
+import com.infineonbit.sustainablefarm.core.security.SharedRead;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.dto.request.BatchCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.dto.request.BatchStatusAdvanceRequest;
@@ -60,6 +61,7 @@ public class BatchController {
         return ResponseEntity.ok(response);
     }
 
+    @SharedRead
     @GetMapping
     @Transactional(readOnly = true)
     @Operation(summary = "Get all batches", description = "Retrieves all batches")
