@@ -74,14 +74,19 @@
       "newPassword": "Neues Passwort",
       "confirmPassword": "Neues Passwort bestätigen",
       "passwordRule": "Mindestens {{count}} Zeichen.",
-      "mismatch": "Die beiden Passwörter sind verschieden."
+      "mismatch": "Die beiden Passwörter sind verschieden.",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen",
+      "capsLock": "Die Feststelltaste ist aktiv."
     },
     "login": {
       "title": "Anmelden",
-      "subtitle": "Mit der E-Mail aus dem Staff-Verzeichnis.",
+      "subtitle": "Mit der E-Mail Ihres Kontos und Ihrem Passwort.",
       "submit": "Anmelden",
       "forgot": "Passwort vergessen?",
-      "refused": "E-Mail oder Passwort falsch, oder das Konto ist nicht aktiv."
+      "refused": "E-Mail oder Passwort falsch, oder das Konto ist nicht aktiv.",
+      "noAccountTitle": "Noch kein Konto?",
+      "noAccount": "Konten werden hier nicht angelegt: Ein Plattform-Admin lädt Sie über die Verwaltung ein, und Sie erhalten einen Link, um Ihr Passwort zu wählen."
     },
     "invitation": {
       "title": "Passwort wählen",
@@ -97,7 +102,8 @@
       "requestTitle": "Passwort vergessen?",
       "requestSubtitle": "Geben Sie Ihre E-Mail ein: Hat sie ein Konto, erhält sie einen Link für ein neues Passwort.",
       "requestSubmit": "Link senden",
-      "requestSent": "Hat diese E-Mail ein Konto, wurde ihr ein Link gesendet. Er gilt 1 Stunde."
+      "requestSent": "Hat diese E-Mail ein Konto, wurde ihr ein Link gesendet. Er gilt 1 Stunde.",
+      "requestSentTitle": "Prüfen Sie Ihre E-Mails"
     },
     "change": {
       "title": "Passwort ändern",

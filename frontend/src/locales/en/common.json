@@ -74,14 +74,19 @@
       "newPassword": "New password",
       "confirmPassword": "Confirm the new password",
       "passwordRule": "At least {{count}} characters.",
-      "mismatch": "The two passwords are different."
+      "mismatch": "The two passwords are different.",
+      "showPassword": "Show the password",
+      "hidePassword": "Hide the password",
+      "capsLock": "Caps Lock is on."
     },
     "login": {
       "title": "Sign in",
-      "subtitle": "With the email of the Staff directory.",
+      "subtitle": "Use the email of your account and your password.",
       "submit": "Sign in",
       "forgot": "Forgot your password?",
-      "refused": "Wrong email or password, or the account is not active."
+      "refused": "Wrong email or password, or the account is not active.",
+      "noAccountTitle": "No account yet?",
+      "noAccount": "Accounts are not created here: a platform admin invites you from the Administration screen, and you receive a link to choose your password."
     },
     "invitation": {
       "title": "Choose your password",
@@ -97,7 +102,8 @@
       "requestTitle": "Forgot your password?",
       "requestSubtitle": "Enter your email: if it has an account, a link to choose a new password is sent to it.",
       "requestSubmit": "Send the link",
-      "requestSent": "If this email has an account, a link was sent to it. It is valid 1 hour."
+      "requestSent": "If this email has an account, a link was sent to it. It is valid 1 hour.",
+      "requestSentTitle": "Check your email"
     },
     "change": {
       "title": "Change your password",

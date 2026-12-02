@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ArrowLeft, KeyRound, MailCheck, ShieldCheck } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Field, Input } from '../../shared/ui'
@@ -7,6 +8,8 @@ import FormAlert from './FormAlert'
 import PasswordFields from './PasswordFields'
 import { passwordReady } from './authPaths'
 import { authApi } from './authApi'
+import { LOGIN_PATH } from './authPaths'
+import { focusOnSurface, primaryLinkButton } from '../styles'
 
 /**
  * The pages of a one-time link: accept an invitation (`mode="invitation"`), or reset a password
@@ -39,7 +42,11 @@ export default function SetPasswordPage({ mode }) {
 
   if (mode === 'reset' && !token) {
     return (
-      <AuthLayout title={t('auth.reset.requestTitle')} subtitle={t('auth.reset.requestSubtitle')}>
+      <AuthLayout
+        icon={done ? MailCheck : KeyRound}
+        title={done ? t('auth.reset.requestSentTitle') : t('auth.reset.requestTitle')}
+        subtitle={done ? null : t('auth.reset.requestSubtitle')}
+      >
         {done ? (
           <FormAlert tone="success">{t('auth.reset.requestSent')}</FormAlert>
         ) : (
@@ -48,7 +55,7 @@ export default function SetPasswordPage({ mode }) {
               <Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
             </Field>
             <FormAlert>{error}</FormAlert>
-            <Button type="submit" loading={submitting} disabled={!email} fullWidth>{t('auth.reset.requestSubmit')}</Button>
+            <Button type="submit" size="lg" loading={submitting} disabled={!email} fullWidth>{t('auth.reset.requestSubmit')}</Button>
           </form>
         )}
         <BackToLogin />
@@ -58,19 +65,22 @@ export default function SetPasswordPage({ mode }) {
 
   const save = mode === 'invitation' ? authApi.acceptInvitation : authApi.confirmPasswordReset
   return (
-    <AuthLayout title={t(`${keys}.title`)} subtitle={t(`${keys}.subtitle`)}>
+    <AuthLayout icon={mode === 'invitation' ? ShieldCheck : KeyRound} title={t(`${keys}.title`)} subtitle={done ? null : t(`${keys}.subtitle`)}>
       {done ? (
-        <FormAlert tone="success">{t(`${keys}.done`)}</FormAlert>
+        <div className="flex flex-col gap-4">
+          <FormAlert tone="success">{t(`${keys}.done`)}</FormAlert>
+          <Link to={LOGIN_PATH} className={`${primaryLinkButton} w-full`}>{t('auth.login.submit')}</Link>
+        </div>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); run(() => save(token, password)) }} className="flex flex-col gap-4" noValidate>
           <PasswordFields password={password} confirmation={confirmation} onPassword={setPassword} onConfirmation={setConfirmation} />
           <FormAlert>{error}</FormAlert>
-          <Button type="submit" loading={submitting} disabled={!token || !passwordReady(password, confirmation)} fullWidth>
+          <Button type="submit" size="lg" loading={submitting} disabled={!token || !passwordReady(password, confirmation)} fullWidth>
             {t(`${keys}.submit`)}
           </Button>
         </form>
       )}
-      <BackToLogin />
+      {!done && <BackToLogin />}
     </AuthLayout>
   )
 }
@@ -78,7 +88,11 @@ export default function SetPasswordPage({ mode }) {
 function BackToLogin() {
   const { t } = useTranslation()
   return (
-    <Link to="/login" className="mt-4 block text-center text-sm font-medium text-primary hover:underline">
+    <Link
+      to={LOGIN_PATH}
+      className={`mt-6 inline-flex items-center gap-2 rounded-control text-sm font-medium text-primary hover:underline ${focusOnSurface}`}
+    >
+      <ArrowLeft size={16} aria-hidden="true" />
       {t('auth.backToLogin')}
     </Link>
   )
