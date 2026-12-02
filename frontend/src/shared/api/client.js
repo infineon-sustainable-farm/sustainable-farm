@@ -2,6 +2,9 @@ import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
+/** Dispatched on window when the API answers 401 (ADR 0005). */
+export const UNAUTHORIZED_EVENT = "sf:unauthorized";
+
 const instance = axios.create({
     baseURL: API_BASE_URL,
     timeout: 10000,
@@ -23,6 +26,10 @@ instance.interceptors.response.use(
         );
         apiError.status = status;
         apiError.data = body;
+        // The session ended (or never started): app/auth sends the user to the sign-in page.
+        if (status === 401 && typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: { url: error.config?.url } }));
+        }
         throw apiError;
     }
 );

@@ -1,9 +1,13 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, LayoutGrid } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { EmptyState } from '../shared/ui'
 import { HOME_PHOTO_SIZES, HOME_PHOTO_SRC, HOME_PHOTO_SRCSET } from './homePhoto'
 import LanguageSwitcher from './LanguageSwitcher'
+import AdminLink from './auth/AdminLink'
+import UserMenu from './auth/UserMenu'
 import { shellTransition } from './styles'
+import { useVisibleNavs } from './useVisibleNavs'
 
 // The cards sit over the photo or over the page background: the focus outline is drawn inside the
 // white card, where the primary colour always passes 3:1.
@@ -20,10 +24,15 @@ const focusInsideCard =
  * Below 1024 px the photo covers the top bar and the headline block, which takes the height the
  * cards leave, and the cards overlap its bottom edge; from 1024 px it covers the whole section.
  *
+ * Only the modules the user may open are shown (ADR 0005). A user with one module goes straight
+ * into it; a user with none reads that an administrator gives the access.
+ *
  * @param {{ navs: object[] }} props - `nav` exports of the integrated modules.
  */
-export default function LauncherPage({ navs }) {
+export default function LauncherPage({ navs: allNavs }) {
   const { t } = useTranslation('common')
+  const navs = useVisibleNavs(allNavs)
+  if (navs.length === 1) return <Navigate to={navs[0].basePath} replace />
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-surface">
@@ -53,7 +62,11 @@ export default function LauncherPage({ navs }) {
             <img src="/logo.webp" alt="" width="40" height="40" className="size-8 shrink-0 rounded-tile sm:size-10" />
             <p className="min-w-0 text-sm leading-tight font-semibold sm:text-base">{t('appName')}</p>
           </div>
-          <LanguageSwitcher tone="onImage" className="w-36 shrink-0" />
+          <div className="flex shrink-0 items-center gap-3">
+            <AdminLink />
+            <UserMenu tone="onImage" className="hidden w-56 sm:flex" />
+            <LanguageSwitcher tone="onImage" className="w-36 shrink-0" />
+          </div>
         </header>
 
         <main className="relative mx-auto flex w-full max-w-(--breakpoint-2xl) flex-1 flex-col justify-center px-4 pt-12 sm:px-8 lg:pt-8">
@@ -69,6 +82,11 @@ export default function LauncherPage({ navs }) {
         aria-label={t('launcher.modules')}
         className="relative mx-auto w-full max-w-(--breakpoint-2xl) px-4 pb-6 sm:px-8 lg:pb-12"
       >
+        {navs.length === 0 && (
+          <div className="rounded-card bg-surface-raised shadow-overlay">
+            <EmptyState icon={LayoutGrid} title={t('auth.noModules.title')} message={t('auth.noModules.message')} />
+          </div>
+        )}
         <ul className="flex flex-wrap justify-center gap-3">
           {navs.map((nav) => {
             const Icon = nav.icon

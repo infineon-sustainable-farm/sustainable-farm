@@ -26,6 +26,13 @@ function bodyNames() {
 }
 
 describe('Table', () => {
+  it('hides a column on narrow screens, its header and its cells together', () => {
+    render(<Table columns={[columns[0], { ...columns[2], hideBelow: 'md' }]} rows={rows} caption="Equipment" />)
+    expect(screen.getByRole('columnheader', { name: 'Stage' })).toHaveClass('max-md:hidden')
+    expect(screen.getByText('WATER')).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveClass('max-md:hidden')
+  })
+
   it('renders headers, cells, a caption and the machinery row look', () => {
     render(<Table columns={columns} rows={rows} caption="Equipment" />)
     expect(screen.getByRole('table', { name: 'Equipment' })).toBeInTheDocument()

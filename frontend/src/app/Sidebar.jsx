@@ -3,8 +3,10 @@ import { ArrowLeft, Menu, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import LanguageSwitcher from './LanguageSwitcher'
+import UserMenu from './auth/UserMenu'
 import { focusOnPrimary, shellTransition } from './styles'
 import { useMediaQuery } from './useMediaQuery'
+import { useVisibleNavs } from './useVisibleNavs'
 
 const ICON_SIZE = 18
 const DESKTOP_QUERY = '(min-width: 48rem)'
@@ -109,7 +111,10 @@ export default function Sidebar({ navs }) {
   const navRef = useRef(null)
   const toggleRef = useRef(null)
   const navId = useId()
-  const activeNav = navs.find((nav) => isWithin(pathname, nav.basePath))
+  // Only the modules the user may open (ADR 0005): with one, there is no launcher to go back to.
+  const visibleNavs = useVisibleNavs(navs)
+  const activeNav = visibleNavs.find((nav) => isWithin(pathname, nav.basePath))
+  const hasLauncher = visibleNavs.length > 1
 
   const closeAndRefocus = useCallback(() => {
     setOpen(false)
@@ -195,6 +200,7 @@ export default function Sidebar({ navs }) {
         </Link>
 
         {/* Way out of the module, styled apart from the module's links: an outlined back button. */}
+        {hasLauncher && (
         <Link
           to="/"
           onClick={closeOnNavigate}
@@ -204,6 +210,7 @@ export default function Sidebar({ navs }) {
           <ArrowLeft size={16} aria-hidden="true" className="shrink-0" />
           {t('shell.allModules')}
         </Link>
+        )}
 
         <div className="mt-5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {activeNav && <ModuleItems items={activeNav.items} onNavigate={closeOnNavigate} />}
@@ -215,6 +222,7 @@ export default function Sidebar({ navs }) {
               <ModuleFooter />
             </div>
           )}
+          <UserMenu />
           <LanguageSwitcher />
         </div>
       </nav>

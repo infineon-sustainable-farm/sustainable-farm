@@ -253,7 +253,7 @@ text-sm text-gray-500`, lignes `border-b border-gray-100`, cellules `py-2`, prem
 
 | Prop | Type | Défaut | Rôle |
 |---|---|---|---|
-| `columns` | `[{ key, header, cell, sortable, sortValue, align, className }]` | requis | Colonnes ; `cell(row)` rend la cellule, `row[key]` sinon |
+| `columns` | `[{ key, header, cell, sortable, sortValue, align, className, hideBelow }]` | requis | Colonnes ; `cell(row)` rend la cellule, `row[key]` sinon ; `hideBelow` (`sm`, `md`, `lg`) masque la colonne, en-tête et cellules, sous ce point de rupture |
 | `rows` | tableau | `[]` | Données |
 | `getRowKey` | fonction | `row.id` | Clé de ligne |
 | `caption` | nœud | | Nom accessible du tableau, masqué à l'écran |
@@ -280,6 +280,21 @@ et 44 px au toucher. Pages numérotées à partir de 0, comme l'API.
 | `totalPages` | nombre | Nombre de pages ; rien n'est rendu à 0 |
 | `onPageChange` | fonction | Reçoit la nouvelle page |
 | `label` | chaîne | Nom de la navigation, `common:pagination.label` par défaut |
+
+### SegmentedControl
+
+Absent de machinery, construit comme Tabs : rail gris clair, option choisie sur surface blanche avec
+ombre et en gras. Pour un choix unique parmi 2 à 5 options, toutes visibles, appliqué tout de suite
+(par exemple un rôle : Aucun accès, Lecteur, Éditeur). Modèle de groupe radio WAI-ARIA : un seul arrêt
+de tabulation, flèches, Début et Fin.
+
+| Prop | Type | Rôle |
+|---|---|---|
+| `options` | `[{ value, label, disabled }]` | Options, libellés déjà traduits |
+| `value`, `onChange` | | Option choisie (contrôlé) et changement |
+| `label` | chaîne traduite | Nom du groupe |
+| `size` | `sm`, `md` | Hauteur (`md` par défaut) |
+| `fullWidth`, `disabled` | booléens | Options sur toute la largeur ; groupe désactivé |
 
 ### Tabs
 

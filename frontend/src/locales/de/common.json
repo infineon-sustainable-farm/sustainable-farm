@@ -62,5 +62,196 @@
     "askToAdd": "Bitten Sie das Modul {{module}}, es hinzuzufügen.",
     "notInList": "Nicht in der Liste? Fragen Sie das Modul {{module}}.",
     "addIn": "In {{module}} hinzufügen"
+  },
+  "auth": {
+    "unavailable": "Der Server antwortet nicht. Versuchen Sie es gleich noch einmal.",
+    "cancel": "Abbrechen",
+    "backToLogin": "Zurück zur Anmeldung",
+    "fields": {
+      "email": "E-Mail",
+      "password": "Passwort",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Neues Passwort bestätigen",
+      "passwordRule": "Mindestens {{count}} Zeichen.",
+      "mismatch": "Die beiden Passwörter sind verschieden.",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen",
+      "capsLock": "Die Feststelltaste ist aktiv."
+    },
+    "login": {
+      "title": "Anmelden",
+      "subtitle": "Mit der E-Mail Ihres Kontos und Ihrem Passwort.",
+      "submit": "Anmelden",
+      "forgot": "Passwort vergessen?",
+      "refused": "E-Mail oder Passwort falsch, oder das Konto ist nicht aktiv.",
+      "noAccountTitle": "Noch kein Konto?",
+      "noAccount": "Konten werden hier nicht angelegt: Ein Plattform-Admin lädt Sie über die Verwaltung ein, und Sie erhalten einen Link, um Ihr Passwort zu wählen."
+    },
+    "invitation": {
+      "title": "Passwort wählen",
+      "subtitle": "Ihr Konto ist bereit. Wählen Sie das Passwort für die Anmeldung.",
+      "submit": "Passwort speichern",
+      "done": "Ihr Passwort ist gespeichert. Sie können sich anmelden."
+    },
+    "reset": {
+      "title": "Neues Passwort",
+      "subtitle": "Wählen Sie ein neues Passwort.",
+      "submit": "Passwort speichern",
+      "done": "Ihr Passwort ist geändert. Sie können sich anmelden.",
+      "requestTitle": "Passwort vergessen?",
+      "requestSubtitle": "Geben Sie Ihre E-Mail ein: Hat sie ein Konto, erhält sie einen Link für ein neues Passwort.",
+      "requestSubmit": "Link senden",
+      "requestSent": "Hat diese E-Mail ein Konto, wurde ihr ein Link gesendet. Er gilt 1 Stunde.",
+      "requestSentTitle": "Prüfen Sie Ihre E-Mails"
+    },
+    "change": {
+      "title": "Passwort ändern",
+      "subtitle": "Geben Sie Ihr aktuelles Passwort ein, dann das neue.",
+      "required": "Ihr Passwort ist vorläufig: Wählen Sie Ihr eigenes, bevor Sie fortfahren.",
+      "submit": "Passwort ändern",
+      "done": "Passwort geändert."
+    },
+    "menu": {
+      "changePassword": "Passwort ändern",
+      "signOut": "Abmelden",
+      "admin": "Verwaltung"
+    },
+    "roles": {
+      "PLATFORM_ADMIN": "Plattform-Admin",
+      "MEMBER": "Mitglied"
+    },
+    "status": {
+      "ACTIVE": "Aktiv",
+      "INVITED": "Eingeladen",
+      "DISABLED": "Deaktiviert"
+    },
+    "moduleRole": {
+      "VIEWER": "Leser",
+      "EDITOR": "Bearbeiter",
+      "USER": "Benutzer",
+      "ADMIN": "Admin"
+    },
+    "access": {
+      "title": "Zugang von {{name}}",
+      "account": "Konto",
+      "noEmail": "Keine E-Mail im Staff-Verzeichnis",
+      "noAccount": "Kein Konto",
+      "platformRole": "Plattformrolle",
+      "disable": "Konto deaktivieren",
+      "enable": "Konto wieder aktivieren",
+      "resetLink": "Link zum Zurücksetzen des Passworts",
+      "invite": "Einladung senden",
+      "inviteAgain": "Einladung erneut senden",
+      "emailSent": "Die E-Mail wurde gesendet.",
+      "linkToShare": "Die Anwendung sendet keine E-Mail. Geben Sie der Person diesen Einmal-Link:",
+      "copy": "Kopieren",
+      "copied": "Link kopiert.",
+      "moduleRoles": "Module",
+      "moduleRolesHint": "Wählen Sie Modul für Modul, was die Person tun darf. Die Änderung gilt sofort.",
+      "adminHasAll": "Ein Plattform-Admin öffnet jedes Modul mit allen Rechten.",
+      "noModuleAccess": "Kein Zugang",
+      "readOnly": "Nur lesen",
+      "roleIn": "Rolle in {{module}}",
+      "referentials": "Gemeinsame Stammdaten",
+      "referentialsHint": "Alle angemeldeten Personen lesen sie, jedes Modul zeigt sie an. Ändern erfordert die Rolle Bearbeiter.",
+      "linkReady": "Der Link ist bereit: Geben Sie ihn der Person.",
+      "saved": "Zugang gespeichert."
+    },
+    "noModuleAccess": {
+      "title": "Kein Zugang zu diesem Modul",
+      "message": "Ihr Konto hat keine Rolle in diesem Modul. Fragen Sie bei Bedarf einen Plattform-Admin.",
+      "home": "Zur Startseite"
+    },
+    "noModules": {
+      "title": "Noch kein Modul",
+      "message": "Ihr Konto hat noch kein Modul. Ein Plattform-Admin vergibt die Zugänge."
+    },
+    "admin": {
+      "title": "Verwaltung",
+      "subtitle": "Wer sich anmeldet und was jede Person tun darf.",
+      "forbiddenTitle": "Nur für Plattform-Admins",
+      "forbidden": "Diese Seite ist Plattform-Admins vorbehalten.",
+      "tabs": {
+        "people": "Personen",
+        "modules": "Zugang nach Modul"
+      },
+      "columns": {
+        "name": "Person",
+        "account": "Konto",
+        "role": "Rolle",
+        "actions": "Aktion",
+        "access": "Zugang"
+      },
+      "allModules": "Alle Module (Admin)",
+      "search": "Nach Name oder E-Mail suchen",
+      "noPeople": "Niemand gefunden.",
+      "module": "Modul",
+      "nobodyInModule": "Niemand hat eine Rolle in diesem Modul.",
+      "adminsToo": "Die Plattform-Admins öffnen es ebenfalls: {{names}}.",
+      "referentials": {
+        "farm": "Betriebe und Felder"
+      },
+      "modules": "Module",
+      "platformNav": "Plattform",
+      "add": {
+        "title": "Benutzer hinzufügen",
+        "subtitle": "Die Person erhält eine Einladung, um ihr Passwort zu wählen. Wer schon im Staff-Verzeichnis steht, wird über die E-Mail gefunden.",
+        "submit": "Hinzufügen und einladen",
+        "fullName": "Vollständiger Name",
+        "emailHint": "Damit meldet sich die Person an.",
+        "exists": "Diese Person hat bereits ein Konto: Sie finden sie in der Liste.",
+        "created": "{{name}} ist eingeladen.",
+        "emailSent": "Eine E-Mail mit dem Link wurde an {{email}} gesendet.",
+        "another": "Weiteren Benutzer hinzufügen",
+        "done": "Fertig",
+        "modulesHint": "Wählen Sie Modul für Modul, was die Person tun darf. Sie können es später ändern."
+      },
+      "kpi": {
+        "active": "Aktive Konten",
+        "invited": "Offene Einladungen",
+        "invitedHint": "Passwort noch nicht gewählt",
+        "none": "Ohne Konto",
+        "noneHint": "Im Verzeichnis, nie eingeladen",
+        "noAccess": "Ohne Modul",
+        "noAccessHint": "Aktiv, öffnen aber noch nichts"
+      },
+      "filterLabel": "Anzeigen",
+      "filters": {
+        "all": "Alle",
+        "active": "Aktiv",
+        "invited": "Eingeladen",
+        "none": "Ohne Konto",
+        "noAccess": "Ohne Modul",
+        "disabled": "Deaktiviert"
+      },
+      "actions": {
+        "invite": "Einladen",
+        "giveAccess": "Zugang geben",
+        "manage": "Verwalten"
+      },
+      "noModule": "Noch kein Modul",
+      "state": {
+        "NONE": "Noch kein Konto. Senden Sie eine Einladung: Die Person erhält einen Link, um ihr Passwort zu wählen, 48 Stunden gültig.",
+        "INVITED": "Einladung gesendet: Die Person hat noch kein Passwort gewählt.",
+        "ACTIVE": "Das Konto ist aktiv. Letzte Anmeldung: {{date}}.",
+        "DISABLED": "Das Konto ist deaktiviert: Die Person kann sich nicht mehr anmelden."
+      },
+      "never": "nie",
+      "needsEmail": "Ergänzen Sie zuerst eine E-Mail für diese Person im Staff-Verzeichnis.",
+      "roleAfterInvite": "Verfügbar, sobald die Person eingeladen ist.",
+      "selfRole": "Sie können Ihre eigene Plattformrolle nicht ändern.",
+      "platformRoleHelp": "Ein Plattform-Admin verwaltet die Konten und öffnet jedes Modul mit allen Rechten.",
+      "disableTitle": "Konto von {{name}} deaktivieren?",
+      "disableMessage": "Die Person wird sofort abgemeldet und kann sich nicht mehr anmelden. Sie können das Konto später wieder aktivieren."
+    },
+    "roleHelp": {
+      "NONE": "Sieht das Modul nicht",
+      "SHARED": "Liest es, wie alle",
+      "VIEWER": "Liest, ändert nichts",
+      "EDITOR": "Liest und ändert die Daten",
+      "USER": "Die Seiten und Zonen, die Site Security freigibt",
+      "ADMIN": "Alles in Site Security"
+    }
   }
 }

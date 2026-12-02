@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,6 +9,7 @@ import { HOME_PHOTO_SIZES, HOME_PHOTO_SRCSET } from './homePhoto'
 import LauncherPage from './LauncherPage'
 import { collectModules } from './modules'
 import { loadRealModuleFiles } from '../test/appFixtures'
+import { AccessContext } from '../shared/auth/accessContext'
 
 const navs = collectModules(await loadRealModuleFiles())
   .map((module) => module.nav)
@@ -32,7 +33,7 @@ describe('LauncherPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
-    expect(tiles.getAllByRole('link')).toHaveLength(7)
+    expect(tiles.getAllByRole('link')).toHaveLength(navs.length)
     expect(tiles.getByRole('link', { name: 'Machinery' })).toHaveAttribute('href', '/machinery')
     expect(screen.queryByRole('button', { name: 'Open navigation' })).not.toBeInTheDocument()
   })
@@ -90,5 +91,47 @@ describe('LauncherPage', () => {
     expect(screen.getByRole('button', { name: 'Français' })).toHaveAttribute('aria-pressed', 'true')
     expect(tiles.getByRole('link', { name: 'Machines' })).toHaveAttribute('href', '/machinery')
     await act(() => i18n.changeLanguage('en'))
+  })
+
+  describe('with sign-in (ADR 0005)', () => {
+    function renderFor(user) {
+      render(
+        <AccessContext.Provider value={{ enabled: true, user }}>
+          <MemoryRouter initialEntries={['/']}>
+            <Routes>
+              <Route path="/" element={<LauncherPage navs={navs} />} />
+              <Route path="/machinery" element={<p>Machinery home</p>} />
+            </Routes>
+          </MemoryRouter>
+        </AccessContext.Provider>,
+      )
+    }
+
+    it('shows only the modules the user may open', () => {
+      renderFor({
+        globalRole: 'MEMBER',
+        moduleAccess: { machinery: { role: 'EDITOR', writes: true }, plants: { role: 'VIEWER', writes: false } },
+      })
+      const tiles = within(screen.getByRole('navigation', { name: i18n.t('launcher.modules') }))
+      expect(tiles.getAllByRole('link').map((link) => link.getAttribute('href')).sort()).toEqual(['/machinery', '/plants'])
+    })
+
+    it('goes straight into the only module of the user', () => {
+      renderFor({ globalRole: 'MEMBER', moduleAccess: { machinery: { role: 'EDITOR', writes: true } } })
+      expect(screen.getByText('Machinery home')).toBeInTheDocument()
+    })
+
+    it('tells a user without any module who gives the access', () => {
+      renderFor({ globalRole: 'MEMBER', moduleAccess: {} })
+      expect(screen.getByText(i18n.t('auth.noModules.title'))).toBeInTheDocument()
+      const tiles = within(screen.getByRole('navigation', { name: i18n.t('launcher.modules') }))
+      expect(tiles.queryAllByRole('link')).toHaveLength(0)
+    })
+
+    it('shows every module to a platform admin', () => {
+      renderFor({ globalRole: 'PLATFORM_ADMIN', moduleAccess: {} })
+      const tiles = within(screen.getByRole('navigation', { name: i18n.t('launcher.modules') }))
+      expect(tiles.getAllByRole('link')).toHaveLength(navs.length)
+    })
   })
 })

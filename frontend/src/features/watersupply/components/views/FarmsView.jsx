@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, ConfirmDialog, EmptyState } from '../../../../shared/ui'
+import { useAccess } from '../../../../shared/auth/useAccess'
 import { useCreateParam } from '../../../../shared/hooks/useCreateParam'
 import { farmApi, fieldApi, zoneApi } from '../../api/watersupplyApi'
 import { coordinatesError, useGeolocation } from '../../hooks/useGeolocation'
@@ -30,6 +31,8 @@ const BLOCK_CODE_PATTERN = /^[A-Za-z0-9]{1,50}$/
  * REVIEWED: first version, see useGeolocation.
  */
 export function FarmsView({ notify }) {
+  // Farms, fields and zones are the shared farm referential (ADR 0004): changing them needs its EDITOR role (ADR 0005).
+  const { canEdit } = useAccess('farm')
   const { t } = useTranslation('watersupply')
   const geoMessage = useGeoMessage()
   const varietyCatalog = useVarietyCatalog()
@@ -60,9 +63,9 @@ export function FarmsView({ notify }) {
   const [createFarmRequested, clearCreateRequest] = useCreateParam()
   const [createFieldRequested] = useCreateParam('field')
   const [createZoneRequested] = useCreateParam('zone')
-  const farmFormOpen = showFarmForm || createFarmRequested
-  const fieldFormOpen = showFieldForm || createFieldRequested
-  const zoneFormOpen = showZoneForm || createZoneRequested
+  const farmFormOpen = canEdit && (showFarmForm || createFarmRequested)
+  const fieldFormOpen = canEdit && (showFieldForm || createFieldRequested)
+  const zoneFormOpen = canEdit && (showZoneForm || createZoneRequested)
   const closeFarmForm = () => {
     setShowFarmForm(false)
     clearCreateRequest()
@@ -289,9 +292,9 @@ export function FarmsView({ notify }) {
       .catch((err) => setError(err.message || t('farms.deleteError')))
       .finally(() => setBusy(false))
   }
-  const newButton = (label, onClick) => (
-    <Button size="sm" icon={Plus} onClick={onClick}>{label}</Button>
-  )
+  const newButton = (label, onClick) => (canEdit
+    ? <Button size="sm" icon={Plus} onClick={onClick}>{label}</Button>
+    : undefined)
 
   return (
     <Screen title={t('farms.title')} subtitle={t('farms.subtitle')}>
@@ -312,8 +315,8 @@ export function FarmsView({ notify }) {
               <FarmsTable
                 rows={visibleFarms}
                 selectedFarm={selectedFarm}
-                onEdit={openFarmForm}
-                onDelete={(row) => setDeleteTarget({ kind: 'farm', id: row.id, title: row.name })}
+                onEdit={canEdit ? openFarmForm : undefined}
+                onDelete={canEdit ? (row) => setDeleteTarget({ kind: 'farm', id: row.id, title: row.name }) : undefined}
                 onToggleFields={(id) => setSelectedFarm((prev) => (prev === id ? null : id))}
               />
             )}
@@ -326,7 +329,12 @@ export function FarmsView({ notify }) {
             {visibleFields.length === 0 ? (
               <EmptyState title={t('farms.noFieldsTitle')} message={t('farms.noFields')} />
             ) : (
-              <FieldsTable rows={visibleFields} varieties={varietyCatalog.varieties} onEdit={editField} onDelete={(row) => setDeleteTarget({ kind: 'field', id: row.id, title: row.name })} />
+              <FieldsTable
+                rows={visibleFields}
+                varieties={varietyCatalog.varieties}
+                onEdit={canEdit ? editField : undefined}
+                onDelete={(row) => setDeleteTarget({ kind: 'field', id: row.id, title: row.name })}
+              />
             )}
           </Card>
 
@@ -334,7 +342,10 @@ export function FarmsView({ notify }) {
             {visibleZones.length === 0 ? (
               <EmptyState title={t('farms.noZonesTitle')} message={t('farms.noZones')} />
             ) : (
-              <ZonesTable rows={visibleZones} onDelete={(row) => setDeleteTarget({ kind: 'zone', id: row.id, title: row.name })} />
+              <ZonesTable
+                rows={visibleZones}
+                onDelete={canEdit ? (row) => setDeleteTarget({ kind: 'zone', id: row.id, title: row.name }) : undefined}
+              />
             )}
           </Card>
         </>
