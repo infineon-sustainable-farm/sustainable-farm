@@ -9,7 +9,8 @@
     "qualityControl": "Contrôle qualité",
     "compliance": "Conformité",
     "packaging": "Conditionnement",
-    "equipment": "Équipements"
+    "equipment": "Équipements",
+    "operators": "Opérateurs"
   },
   "common": {
     "na": "N/D",
@@ -580,7 +581,60 @@
       "utilizationSeries": "Utilisation (%)",
       "energyBreakdown": "Répartition de la consommation d’énergie",
       "energyBreakdownSubtitle": "Réseau, solaire et groupe électrogène",
-      "energyBreakdownEmpty": "Aucune donnée de répartition de l’énergie disponible."
+      "energyBreakdownEmpty": "Aucune donnée de répartition de l’énergie disponible.",
+      "batchProcessing": "Statut des lots",
+      "batchProcessingEmpty": "Aucune donnée de statut des lots pour cette période.",
+      "processingPerformance": "Performance de transformation",
+      "processingPerformanceEmpty": "Aucune donnée de performance pour cette période.",
+      "gradeDistribution": "Répartition par catégorie",
+      "gradeDistributionEmpty": "Aucune donnée de répartition pour cette période."
+    },
+    "loading": "Chargement des derniers chiffres…",
+    "retry": "Réessayer",
+    "sourceDemo": "Source : jeu de démonstration (format Plants)",
+    "demoNotice": "Le mode démo est actif : les graphiques sans données réelles utilisent un jeu synthétique (LOT-DEMO). Les données réelles de l'API restent prioritaires. Le jeu synthétique se trouve dans frontend/src/features/producttransformation/data/dashboardDemoData.js.",
+    "export": {
+      "demoBadge": "Données de démo",
+      "unit": "Unité : {{unit}}",
+      "exportPng": "Exporter le graphique en image PNG",
+      "exportCsv": "Exporter les données du graphique en CSV"
     }
+  },
+  "batchDetail": {
+    "backToBatches": "Retour aux lots",
+    "timeline": "Traçabilité",
+    "stepsRecorded": "{{recorded}} étape(s) sur {{total}} enregistrée(s)",
+    "statusChain": "Chaîne de statuts",
+    "dateNotSet": "Date non renseignée",
+    "notRecordedYet": "Pas encore enregistré",
+    "noRecord": "Aucun enregistrement pour ce lot pour l'instant."
+  },
+  "operators": {
+    "title": "Opérateurs",
+    "subtitle": "Opérateurs référencés par le séchage, le contrôle qualité, la conformité et le conditionnement.",
+    "filters": "Filtres",
+    "role": "Rôle",
+    "filterByRole": "Filtrer par rôle",
+    "allRoles": "Tous les rôles",
+    "status": "Statut",
+    "filterByStatus": "Filtrer par statut",
+    "allStatuses": "Tous les statuts",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "search": "Rechercher",
+    "searchOperators": "Rechercher des opérateurs",
+    "searchPlaceholder": "ID, nom ou certification",
+    "count_one": "{{count}} opérateur",
+    "count_other": "{{count}} opérateurs",
+    "columns": {
+      "operator": "Opérateur",
+      "name": "Nom",
+      "role": "Rôle",
+      "certifications": "Certifications",
+      "status": "Statut",
+      "hireDate": "Date d'embauche"
+    },
+    "noOperator": "Aucun opérateur enregistré",
+    "noMatch": "Aucun opérateur ne correspond aux filtres"
   }
 }

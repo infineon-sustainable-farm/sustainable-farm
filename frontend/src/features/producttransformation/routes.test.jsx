@@ -22,7 +22,13 @@ const SCREENS = [
   ['compliance', 'Compliance'],
   ['packaging', 'Packaging'],
   ['equipment', 'Equipment'],
+  ['operators', 'Operators'],
 ];
+
+// Routes that are not sidebar entries: the batch traceability timeline is reached from a batch row.
+const ROUTE_PATHS = SCREENS.flatMap(([path]) =>
+  path === 'batches' ? [path, 'batches/:batchId'] : [path],
+);
 
 function renderAt(path) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -39,7 +45,7 @@ describe('product transformation module routes', () => {
 
   it('keeps the same URLs, one sidebar entry per screen, and no Settings placeholder', () => {
     const [moduleRoute] = routes;
-    expect(moduleRoute.children.map((child) => child.path ?? '')).toEqual(SCREENS.map(([path]) => path));
+    expect(moduleRoute.children.map((child) => child.path ?? '')).toEqual(ROUTE_PATHS);
     expect(nav.items.map((item) => item.to)).toEqual(
       SCREENS.map(([path]) => (path ? `/product-transformation/${path}` : '/product-transformation')),
     );

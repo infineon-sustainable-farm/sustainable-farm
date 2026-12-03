@@ -9,7 +9,8 @@
     "qualityControl": "Quality Control",
     "compliance": "Compliance",
     "packaging": "Packaging",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "operators": "Operators"
   },
   "common": {
     "na": "N/A",
@@ -580,7 +581,60 @@
       "utilizationSeries": "Utilization (%)",
       "energyBreakdown": "Energy Consumption Breakdown",
       "energyBreakdownSubtitle": "Grid vs solar vs generator",
-      "energyBreakdownEmpty": "No energy breakdown data available."
+      "energyBreakdownEmpty": "No energy breakdown data available.",
+      "batchProcessing": "Batch Processing Status",
+      "batchProcessingEmpty": "No batch status data for this period.",
+      "processingPerformance": "Processing Performance",
+      "processingPerformanceEmpty": "No processing performance data for this period.",
+      "gradeDistribution": "Grade Distribution",
+      "gradeDistributionEmpty": "No grade distribution data for this period."
+    },
+    "loading": "Loading the latest figures…",
+    "retry": "Retry",
+    "sourceDemo": "Data source: DEMO dataset (Plants format)",
+    "demoNotice": "Demo mode is on: charts with no records fall back to a synthetic set (LOT-DEMO). Real API data is always used when present. The synthetic dataset lives in frontend/src/features/producttransformation/data/dashboardDemoData.js.",
+    "export": {
+      "demoBadge": "Demo data",
+      "unit": "Unit: {{unit}}",
+      "exportPng": "Export the chart as a PNG image",
+      "exportCsv": "Export the chart data as CSV"
     }
+  },
+  "batchDetail": {
+    "backToBatches": "Back to batches",
+    "timeline": "Traceability timeline",
+    "stepsRecorded": "{{recorded}} of {{total}} steps recorded",
+    "statusChain": "Status chain",
+    "dateNotSet": "Date not set",
+    "notRecordedYet": "Not recorded yet",
+    "noRecord": "No record for this batch yet."
+  },
+  "operators": {
+    "title": "Operators",
+    "subtitle": "Process operators referenced by drying, quality control, compliance and packaging.",
+    "filters": "Filters",
+    "role": "Role",
+    "filterByRole": "Filter by role",
+    "allRoles": "All roles",
+    "status": "Status",
+    "filterByStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "active": "Active",
+    "inactive": "Inactive",
+    "search": "Search",
+    "searchOperators": "Search operators",
+    "searchPlaceholder": "ID, name or certification",
+    "count_one": "{{count}} operator",
+    "count_other": "{{count}} operators",
+    "columns": {
+      "operator": "Operator",
+      "name": "Name",
+      "role": "Role",
+      "certifications": "Certifications",
+      "status": "Status",
+      "hireDate": "Hire date"
+    },
+    "noOperator": "No operator registered",
+    "noMatch": "No operator matches the filters"
   }
 }

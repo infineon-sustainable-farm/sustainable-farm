@@ -3,6 +3,7 @@
 // extra Vitest configuration (same approach as the Water Supply view tests).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import BatchList from './BatchList';
 import { batchApi } from '../api/batchApi';
 
@@ -44,7 +45,7 @@ beforeEach(() => {
 
 describe('BatchList', () => {
   it('loads and renders batches with quantity, status and origin', async () => {
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
 
     // The loading state is a skeleton table: wait for the rows before reading the table.
     await screen.findByText('B-001');
@@ -59,7 +60,7 @@ describe('BatchList', () => {
   });
 
   it('filters batches by status', async () => {
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
     await screen.findByText('B-001');
 
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'SHIPPED' } });
@@ -70,7 +71,7 @@ describe('BatchList', () => {
   });
 
   it('advances an eligible batch and reloads the list', async () => {
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
     await screen.findByText('B-001');
 
     const row = screen.getByText('B-001').closest('tr');
@@ -81,7 +82,7 @@ describe('BatchList', () => {
   });
 
   it('does not offer Advance for shipped or rejected batches', async () => {
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
     await screen.findByText('B-002');
 
     const shippedRow = screen.getByText('B-002').closest('tr');
@@ -91,7 +92,7 @@ describe('BatchList', () => {
   it('shows the empty state when there are no batches', async () => {
     batchApi.getAllBatches.mockResolvedValueOnce([]);
 
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
 
     expect(await screen.findByText('No batches found')).toBeTruthy();
   });
@@ -99,7 +100,7 @@ describe('BatchList', () => {
   it('surfaces a failed status advance without losing the table', async () => {
     batchApi.advanceBatchStatus.mockRejectedValueOnce(new Error('QC pending'));
 
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
     await screen.findByText('B-001');
 
     const row = screen.getByText('B-001').closest('tr');
@@ -116,7 +117,7 @@ describe('BatchList', () => {
   it('shows an error state and retries the load', async () => {
     batchApi.getAllBatches.mockRejectedValueOnce(new Error('Network down'));
 
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
 
     expect(await screen.findByText('Network down')).toBeTruthy();
 
@@ -129,7 +130,7 @@ describe('BatchList', () => {
     const unauthorized = Object.assign(new Error('Unauthorized'), { status: 401 });
     batchApi.getAllBatches.mockRejectedValueOnce(unauthorized);
 
-    render(<BatchList />);
+    render(<MemoryRouter><BatchList /></MemoryRouter>);
 
     expect(await screen.findByText('Unauthorized')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Try again/i })).toBeTruthy();

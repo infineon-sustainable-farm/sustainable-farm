@@ -9,7 +9,8 @@
     "qualityControl": "Qualitätskontrolle",
     "compliance": "Konformität",
     "packaging": "Verpackung",
-    "equipment": "Ausrüstung"
+    "equipment": "Ausrüstung",
+    "operators": "Bediener"
   },
   "common": {
     "na": "k. A.",
@@ -580,7 +581,60 @@
       "utilizationSeries": "Auslastung (%)",
       "energyBreakdown": "Aufteilung des Energieverbrauchs",
       "energyBreakdownSubtitle": "Netz, Solar und Generator",
-      "energyBreakdownEmpty": "Keine Daten zur Energieaufteilung verfügbar."
+      "energyBreakdownEmpty": "Keine Daten zur Energieaufteilung verfügbar.",
+      "batchProcessing": "Chargenstatus",
+      "batchProcessingEmpty": "Keine Chargenstatus-Daten für diesen Zeitraum.",
+      "processingPerformance": "Verarbeitungsleistung",
+      "processingPerformanceEmpty": "Keine Leistungsdaten für diesen Zeitraum.",
+      "gradeDistribution": "Klassenverteilung",
+      "gradeDistributionEmpty": "Keine Verteilungsdaten für diesen Zeitraum."
+    },
+    "loading": "Die neuesten Zahlen werden geladen…",
+    "retry": "Erneut versuchen",
+    "sourceDemo": "Quelle: DEMO-Datensatz (Plants-Format)",
+    "demoNotice": "Der Demo-Modus ist aktiv: Diagramme ohne Datensätze verwenden einen synthetischen Satz (LOT-DEMO). Echte API-Daten haben immer Vorrang. Der synthetische Satz liegt in frontend/src/features/producttransformation/data/dashboardDemoData.js.",
+    "export": {
+      "demoBadge": "Demo-Daten",
+      "unit": "Einheit: {{unit}}",
+      "exportPng": "Diagramm als PNG-Bild exportieren",
+      "exportCsv": "Diagrammdaten als CSV exportieren"
     }
+  },
+  "batchDetail": {
+    "backToBatches": "Zurück zu den Chargen",
+    "timeline": "Rückverfolgbarkeit",
+    "stepsRecorded": "{{recorded}} von {{total}} Schritten erfasst",
+    "statusChain": "Statuskette",
+    "dateNotSet": "Datum nicht gesetzt",
+    "notRecordedYet": "Noch nicht erfasst",
+    "noRecord": "Noch kein Eintrag für diese Charge."
+  },
+  "operators": {
+    "title": "Bediener",
+    "subtitle": "Bediener, auf die Trocknung, Qualitätskontrolle, Konformität und Verpackung verweisen.",
+    "filters": "Filter",
+    "role": "Rolle",
+    "filterByRole": "Nach Rolle filtern",
+    "allRoles": "Alle Rollen",
+    "status": "Status",
+    "filterByStatus": "Nach Status filtern",
+    "allStatuses": "Alle Status",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "search": "Suchen",
+    "searchOperators": "Bediener suchen",
+    "searchPlaceholder": "ID, Name oder Zertifizierung",
+    "count_one": "{{count}} Bediener",
+    "count_other": "{{count}} Bediener",
+    "columns": {
+      "operator": "Bediener",
+      "name": "Name",
+      "role": "Rolle",
+      "certifications": "Zertifizierungen",
+      "status": "Status",
+      "hireDate": "Eintrittsdatum"
+    },
+    "noOperator": "Kein Bediener registriert",
+    "noMatch": "Kein Bediener entspricht den Filtern"
   }
 }
