@@ -79,12 +79,16 @@ export default function DryingRunTable({ runs = [], equipment = [], operators = 
       rows={runs}
       getRowKey={(row) => row.runId}
       loading={loading}
-      rowActions={(run) => (
-        <RowActions
-          onEdit={onEdit ? () => onEdit(run) : undefined}
-          onDelete={onDelete ? () => onDelete(run) : undefined}
-        />
-      )}
+      rowActions={
+        onEdit || onDelete
+          ? (run) => (
+              <RowActions
+                onEdit={onEdit ? () => onEdit(run) : undefined}
+                onDelete={onDelete ? () => onDelete(run) : undefined}
+              />
+            )
+          : undefined
+      }
     />
   );
 }
