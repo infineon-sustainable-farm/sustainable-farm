@@ -57,14 +57,16 @@ export default function LauncherPage({ navs: allNavs }) {
           />
         </div>
 
-        <header className="relative mx-auto flex w-full max-w-(--breakpoint-2xl) items-center justify-between gap-4 px-4 py-4 sm:px-8">
+        <header className="relative mx-auto flex w-full max-w-(--breakpoint-2xl) flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4 sm:px-8">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <img src="/logo.webp" alt="" width="40" height="40" className="size-8 shrink-0 rounded-tile sm:size-10" />
             <p className="min-w-0 text-sm leading-tight font-semibold sm:text-base">{t('appName')}</p>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
+          {/* Narrower than the name and the controls, the controls go to a second line; under 1024 px
+              the Administration link and the user menu keep their icons only. */}
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <AdminLink />
-            <UserMenu tone="onImage" className="hidden w-56 sm:flex" />
+            <UserMenu tone="onImage" showAdmin={false} nameClassName="max-lg:sr-only" className="lg:w-56" />
             <LanguageSwitcher tone="onImage" className="w-36 shrink-0" />
           </div>
         </header>

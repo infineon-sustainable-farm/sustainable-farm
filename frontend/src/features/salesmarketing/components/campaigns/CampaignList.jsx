@@ -37,8 +37,8 @@ function CampaignTile({ campaign, onEdit, onDelete }) {
         <Badge tone={STATUS_TONES[status] ?? 'neutral'} className="mb-1">
           {t(`campaigns.status.${isKnown ? status : 'draft'}`)}
         </Badge>
-        <h3 className={`truncate font-semibold ${isDraft ? 'italic' : ''}`}>
-          <button type="button" className="truncate text-left" onClick={(event) => { event.stopPropagation(); onEdit(campaign); }}>
+        <h3 className={`line-clamp-2 font-semibold break-words ${isDraft ? 'italic' : ''}`}>
+          <button type="button" className="text-left" onClick={(event) => { event.stopPropagation(); onEdit(campaign); }}>
             {campaign.name}
           </button>
         </h3>
@@ -84,7 +84,7 @@ function CampaignList({ campaigns, onCreate, onEdit, onDelete }) {
           />
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {campaigns.map((campaign, index) => (
             <CampaignTile
               key={campaign.campaignId || index}

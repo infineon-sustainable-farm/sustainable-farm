@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 export default function RatingValue({ value }) {
     const { t } = useTranslation("visitormanagement");
     return (
-        <span className="inline-flex items-center gap-1">
+        // relative: the screen reader text (sr-only, absolute) stays inside the table that scrolls,
+        // instead of widening the page on phones.
+        <span className="relative inline-flex items-center gap-1">
             <span aria-hidden="true">{value}</span>
             <Star size={16} aria-hidden="true" fill="currentColor" className="text-warning-fg" />
             <span className="sr-only">{t("rating.starLabel", { star: value })}</span>

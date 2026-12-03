@@ -14,9 +14,9 @@ const TONES = {
 /**
  * The signed-in user, with the Administration screen (platform admins), the password change and
  * sign-out. Shown at the foot of the sidebar and in the header of the launcher; nothing without the
- * identity module.
+ * identity module. `nameClassName` lets a narrow header hide the name and role (e.g. `max-lg:sr-only`).
  */
-export default function UserMenu({ tone = 'onPrimary', showAdmin = true, className = '' }) {
+export default function UserMenu({ tone = 'onPrimary', showAdmin = true, nameClassName = '', className = '' }) {
   const { t } = useTranslation()
   const { enabled, user, signOut } = useAuth()
   const navigate = useNavigate()
@@ -31,7 +31,7 @@ export default function UserMenu({ tone = 'onPrimary', showAdmin = true, classNa
 
   return (
     <div className={`flex items-center gap-1 ${style.text} ${className}`}>
-      <div className="min-w-0 flex-1 px-1">
+      <div className={`min-w-0 flex-1 px-1 ${nameClassName}`}>
         <p className="truncate text-sm font-semibold" title={user.fullName}>{user.fullName}</p>
         <p className={`truncate text-xs ${style.muted}`}>
           {user.globalRole === 'PLATFORM_ADMIN' ? t('auth.roles.PLATFORM_ADMIN') : t('auth.roles.MEMBER')}
