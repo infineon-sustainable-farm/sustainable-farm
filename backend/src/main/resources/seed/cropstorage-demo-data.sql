@@ -65,9 +65,9 @@ JOIN (VALUES ('DEMO-S-A1-T', 22.50, 48.00, 3), ('DEMO-S-A1-T', 23.10, 50.00, 2),
 
 INSERT INTO quality_check (created_at, updated_at, batch_id, moisture_percent, quality_grade, passed, inspector_person_id, notes, checked_at)
 VALUES (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-001'), 14.00, 'A', true,
-        (SELECT id FROM person WHERE email = 'christelle@sustainablefarm.example'), 'Demo check', now() - interval '10 days'),
+        (SELECT id FROM person WHERE email = 'christelle@farm.test'), 'Demo check', now() - interval '10 days'),
        (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 17.50, 'B', false,
-        (SELECT id FROM person WHERE email = 'christelle@sustainablefarm.example'), 'Demo check: moisture above target', now() - interval '4 days');
+        (SELECT id FROM person WHERE email = 'christelle@farm.test'), 'Demo check: moisture above target', now() - interval '4 days');
 
 INSERT INTO loss_record (created_at, updated_at, batch_id, quantity_kg, cause, value_amount, value_currency, recorded_at)
 VALUES (now(), now(), (SELECT id FROM crop_storage_batch WHERE batch_code = 'DEMO-B-003'), 20.00, 'MOULD_OR_MOISTURE', 11000.00, 'XOF', now() - interval '4 days');

@@ -68,22 +68,24 @@ The demo data is one SQL file, `backend/src/main/resources/seed/demo-data.sql`, 
 
 ### Sign in to the demo
 
-In the `dev` profile every person of the demo directory gets an account at the first start, password `farm-demo-2026` ([ADR 0005](adr/0005-authentification-et-autorisations.md)). Each one shows a case:
+In the `dev` profile every person of the demo directory gets an account at the first start, password `farmdemo2026` ([ADR 0005](adr/0005-authentification-et-autorisations.md)). Each one shows a case:
 
 The demo people carry the first names of the project contributors, each one on the module they own.
 
-| Email (`@sustainablefarm.example`) | Roles | What it shows |
+| Email (`@farm.test`) | Roles | What it shows |
 |---|---|---|
 | `wilfried` | Platform admin | Lands on the Administration screen: accounts, invitations, roles; opens every module |
 | `rayane` | Editor of machinery | One module only: the sign-in goes straight into machinery |
-| `ben` | Editor of product transformation, reader of plants | Two modules; plants is read only |
-| `christelle` | Editor of crop storage, reader of product transformation | Two modules |
+| `ben` | Supervisor of product transformation, reader of plants | Every stage of the line; plants is read only |
+| `christelle` | Editor of crop storage, quality inspector of product transformation | Records the quality checkpoints only |
 | `tania` | Admin of site security | Site Security with every screen and zone |
-| `esther` | Editor of plants | One module only |
-| `alix` | Editor of visitor management, user of site security (dashboard and access log, open and controlled zones) | The permissions inside a module |
-| `phares` | Editor of water supply and of the farm referential | Farms, fields and zones can be changed |
-| `aida` | Editor of energy supply | One module only |
+| `esther` | Editor of plants, reception of visitor management | Runs the visits of the day; no staff, no event creation |
+| `alix` | Manager of visitor management, user of site security (dashboard and access log, open and controlled zones) | The whole visitor module; the permissions inside a module |
+| `phares` | Editor of water supply and of the farm referential, operator of product transformation | Farms, fields and zones can be changed; records washing, drying and packaging |
+| `aida` | Editor of energy supply, guide of visitor management | Sees only the visit slots she leads |
 | `marieta` | Editor of sales and marketing, reader of product transformation | Two modules |
+
+The tablet survey of the end of a visit opens without an account: `/visit-survey`.
 
 These accounts exist for the demo only. Outside the `dev` profile, set `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME` and `APP_ADMIN_PASSWORD` in `.env`: the first platform admin is created at startup with this temporary password, to change at the first sign-in; the other people are then invited from the Administration screen, where they get their module roles. With `APP_IDENTITY_ENABLED=false` the application runs without sign-in.
 
