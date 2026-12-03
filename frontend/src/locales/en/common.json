@@ -74,14 +74,19 @@
       "newPassword": "New password",
       "confirmPassword": "Confirm the new password",
       "passwordRule": "At least {{count}} characters.",
-      "mismatch": "The two passwords are different."
+      "mismatch": "The two passwords are different.",
+      "showPassword": "Show the password",
+      "hidePassword": "Hide the password",
+      "capsLock": "Caps Lock is on."
     },
     "login": {
       "title": "Sign in",
-      "subtitle": "With the email of the Staff directory.",
+      "subtitle": "Use the email of your account and your password.",
       "submit": "Sign in",
       "forgot": "Forgot your password?",
-      "refused": "Wrong email or password, or the account is not active."
+      "refused": "Wrong email or password, or the account is not active.",
+      "noAccountTitle": "No account yet?",
+      "noAccount": "Accounts are not created here: a platform admin invites you from the Administration screen, and you receive a link to choose your password."
     },
     "invitation": {
       "title": "Choose your password",
@@ -97,7 +102,8 @@
       "requestTitle": "Forgot your password?",
       "requestSubtitle": "Enter your email: if it has an account, a link to choose a new password is sent to it.",
       "requestSubmit": "Send the link",
-      "requestSent": "If this email has an account, a link was sent to it. It is valid 1 hour."
+      "requestSent": "If this email has an account, a link was sent to it. It is valid 1 hour.",
+      "requestSentTitle": "Check your email"
     },
     "change": {
       "title": "Change your password",
@@ -108,7 +114,8 @@
     },
     "menu": {
       "changePassword": "Change password",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "admin": "Administration"
     },
     "roles": {
       "PLATFORM_ADMIN": "Platform admin",
@@ -120,25 +127,131 @@
       "DISABLED": "Disabled"
     },
     "moduleRole": {
-      "EDITOR": "Can edit"
+      "VIEWER": "Reader",
+      "EDITOR": "Editor",
+      "USER": "User",
+      "ADMIN": "Admin"
     },
     "access": {
       "title": "Access of {{name}}",
-      "account": "Sign-in account",
+      "account": "Account",
       "noEmail": "No email in the Staff directory",
       "noAccount": "No account",
       "platformRole": "Platform role",
       "disable": "Disable the account",
-      "enable": "Enable the account",
+      "enable": "Enable the account again",
       "resetLink": "Password reset link",
-      "invite": "Invite to sign in",
-      "inviteAgain": "Send a new invitation",
+      "invite": "Send the invitation",
+      "inviteAgain": "Send the invitation again",
       "emailSent": "The email was sent.",
       "linkToShare": "No email is sent by the application. Give this one-time link to the person:",
       "copy": "Copy",
       "copied": "Link copied.",
-      "moduleRoles": "Module roles",
-      "moduleRolesHint": "Everyone signed in can read every module. Editing a module needs its role. A platform admin can edit everything."
+      "moduleRoles": "Modules",
+      "moduleRolesHint": "Choose, module by module, what the person may do. The change applies at once.",
+      "adminHasAll": "A platform admin opens every module with every right.",
+      "noModuleAccess": "No access",
+      "readOnly": "Read only",
+      "roleIn": "Role in {{module}}",
+      "referentials": "Shared referentials",
+      "referentialsHint": "Everyone signed in reads them, every module lists them. Changing them needs the Editor role.",
+      "linkReady": "The link is ready: give it to the person.",
+      "saved": "Access saved."
+    },
+    "noModuleAccess": {
+      "title": "No access to this module",
+      "message": "Your account has no role in this module. Ask a platform admin if you need it.",
+      "home": "Back to home"
+    },
+    "noModules": {
+      "title": "No module yet",
+      "message": "Your account has no module for now. A platform admin gives the access."
+    },
+    "admin": {
+      "title": "Administration",
+      "subtitle": "Who signs in, and what each person may do.",
+      "forbiddenTitle": "Platform admins only",
+      "forbidden": "This screen is for platform admins.",
+      "tabs": {
+        "people": "People",
+        "modules": "Access by module"
+      },
+      "columns": {
+        "name": "Person",
+        "account": "Account",
+        "role": "Role",
+        "actions": "Action",
+        "access": "Access"
+      },
+      "allModules": "Every module (admin)",
+      "search": "Search by name or email",
+      "noPeople": "Nobody matches.",
+      "module": "Module",
+      "nobodyInModule": "Nobody has a role in this module.",
+      "adminsToo": "The platform admins also open it: {{names}}.",
+      "referentials": {
+        "farm": "Farms and fields"
+      },
+      "modules": "Modules",
+      "platformNav": "Platform",
+      "add": {
+        "title": "Add a user",
+        "subtitle": "The person receives an invitation to choose a password. Someone already in the Staff directory is found by the email.",
+        "submit": "Add and invite",
+        "fullName": "Full name",
+        "emailHint": "The person signs in with it.",
+        "exists": "This person already has an account: find them in the list.",
+        "created": "{{name}} is invited.",
+        "emailSent": "An email with the link was sent to {{email}}.",
+        "another": "Add another user",
+        "done": "Done",
+        "modulesHint": "Choose, module by module, what the person may do. You can change it later."
+      },
+      "kpi": {
+        "active": "Active accounts",
+        "invited": "Invitations waiting",
+        "invitedHint": "Password not chosen yet",
+        "none": "Without an account",
+        "noneHint": "In the directory, never invited",
+        "noAccess": "Without any module",
+        "noAccessHint": "Active, but open nothing yet"
+      },
+      "filterLabel": "Show",
+      "filters": {
+        "all": "All",
+        "active": "Active",
+        "invited": "Invited",
+        "none": "No account",
+        "noAccess": "No module",
+        "disabled": "Disabled"
+      },
+      "actions": {
+        "invite": "Invite",
+        "giveAccess": "Give access",
+        "manage": "Manage"
+      },
+      "noModule": "No module yet",
+      "state": {
+        "NONE": "No account yet. Send an invitation: the person receives a link to choose a password, valid 48 hours.",
+        "INVITED": "Invitation sent: the person has not chosen a password yet.",
+        "ACTIVE": "The account is active. Last sign-in: {{date}}.",
+        "DISABLED": "The account is disabled: the person cannot sign in."
+      },
+      "never": "never",
+      "needsEmail": "Add an email to this person in the Staff directory first.",
+      "roleAfterInvite": "Available once the person is invited.",
+      "selfRole": "You cannot change your own platform role.",
+      "platformRoleHelp": "A platform admin manages the accounts and opens every module with every right.",
+      "disableTitle": "Disable the account of {{name}}?",
+      "disableMessage": "The person is signed out at once and can no longer sign in. You can enable the account again later."
+    },
+    "roleHelp": {
+      "NONE": "Does not see the module",
+      "SHARED": "Reads it, as everyone",
+      "VIEWER": "Reads, changes nothing",
+      "EDITOR": "Reads and changes the data",
+      "USER": "The screens and zones Site Security gives",
+      "ADMIN": "Everything in Site Security"
     }
   }
 }

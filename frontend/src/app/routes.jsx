@@ -5,6 +5,7 @@ import RootLayout from './RootLayout'
 import RouteError from './RouteError'
 import { authRoutes } from './auth/authRoutes'
 import RequireAuth from './auth/RequireAuth'
+import RequireModuleAccess from './RequireModuleAccess'
 
 /**
  * Route tree of the application, built from the modules (see modules.js):
@@ -14,14 +15,15 @@ import RequireAuth from './auth/RequireAuth'
  * - `/`: the launcher, full screen, one tile per integrated module;
  * - modules that opted into the shell: under AppLayout (the module's own sidebar);
  * - the other modules: as before, each with its own layout;
+ * - each module behind RequireModuleAccess: only the users with a role in it (ADR 0005);
  * - any unknown URL: the 404 page inside the shell.
  *
  * @param {ReturnType<import('./modules').collectModules>} modules
  */
 export function buildAppRoutes(modules) {
   const navs = modules.map((module) => module.nav).filter(Boolean)
-  const shellRoutes = modules.filter((module) => module.shell).flatMap((module) => module.routes)
-  const ownLayoutRoutes = modules.filter((module) => !module.shell).flatMap((module) => module.routes)
+  const shellRoutes = modules.filter((module) => module.shell).map(guarded)
+  const ownLayoutRoutes = modules.filter((module) => !module.shell).map(guarded)
 
   return [
     {
@@ -33,7 +35,7 @@ export function buildAppRoutes(modules) {
         {
           element: <RequireAuth />,
           children: [
-            ...authRoutes.signedIn,
+            ...authRoutes.signedIn(navs),
             { index: true, element: <LauncherPage navs={navs} /> },
             ...ownLayoutRoutes,
             {
@@ -50,4 +52,10 @@ export function buildAppRoutes(modules) {
       ],
     },
   ]
+}
+
+/** The routes of a module, behind its access check when it has a `nav` (its module id). */
+function guarded(module) {
+  if (!module.nav) return { children: module.routes }
+  return { element: <RequireModuleAccess module={module.nav.id} />, children: module.routes }
 }

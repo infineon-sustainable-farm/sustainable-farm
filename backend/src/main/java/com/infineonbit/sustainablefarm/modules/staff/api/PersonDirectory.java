@@ -11,8 +11,9 @@ import java.util.Optional;
  * and every module references the same {@code person} row.
  *
  * <p>Ownership (resource ownership audit, 2026-11-19): the people directory is administered by
- * the visitor management Staff screen, the only caller of {@link #create} and {@link #update}
- * (with the technical IoT person of watersupply, created at startup). Every other module only
+ * the visitor management Staff screen, the only caller of {@link #update} and the main caller of
+ * {@link #create}; identity also creates the person of a new user added in the Administration
+ * screen (and of the first admin), and watersupply its technical IoT person at startup. Every other module only
  * reads: it stores the id of a person picked in a list ({@code GET /api/staff/persons}) in a
  * plain {@code Long} column with a {@code core.schema.CrossModuleForeignKey} bean toward
  * {@link #TABLE}, checks it with {@link #requireExisting}, and shows the name with
@@ -45,8 +46,8 @@ public interface PersonDirectory {
     List<PersonDto> searchActive(String search);
 
     /**
-     * Creates a person. Owner module only (visitor management Staff screen) and the technical
-     * IoT person of watersupply.
+     * Creates a person. Owner module (visitor management Staff screen), identity (a new user of the
+     * Administration screen, the first admin) and the technical IoT person of watersupply.
      *
      * @throws IllegalArgumentException for a blank name
      * @throws com.infineonbit.sustainablefarm.core.exception.ConflictException when the email belongs to another person

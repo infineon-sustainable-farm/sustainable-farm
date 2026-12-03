@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.plants.controller;
 
+import com.infineonbit.sustainablefarm.core.security.SharedRead;
 import com.infineonbit.sustainablefarm.modules.plants.dto.Request.VarietyReferenceRequest;
 import com.infineonbit.sustainablefarm.modules.plants.dto.Response.VarietyReferenceResponse;
 import com.infineonbit.sustainablefarm.modules.plants.service.VarietyReferenceService;
@@ -53,6 +54,7 @@ public class VarietyReferenceController {
 
    private final VarietyReferenceService varietyReferenceService;
 
+   @SharedRead
    @GetMapping
    @Operation(summary = "List the variety references",
          description = "Ordered by name, ignoring case and accents. Each value has its source.")

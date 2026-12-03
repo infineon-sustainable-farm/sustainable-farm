@@ -10,25 +10,32 @@ function wrapper(value) {
   }
 }
 
-const member = { globalRole: 'MEMBER', moduleRoles: { machinery: ['EDITOR'] } }
+const member = {
+  globalRole: 'MEMBER',
+  moduleAccess: { machinery: { role: 'EDITOR', writes: true }, plants: { role: 'VIEWER', writes: false } },
+}
+
+function access(module, user) {
+  return renderHook(() => useAccess(module), { wrapper: wrapper({ enabled: true, user }) }).result.current
+}
 
 describe('useAccess', () => {
   it('allows everything without the identity module', () => {
     const { result } = renderHook(() => useAccess('plants'))
+    expect(result.current.canView).toBe(true)
     expect(result.current.canEdit).toBe(true)
   })
 
-  it('reads the module roles of the signed-in user', () => {
-    const { result: machinery } = renderHook(() => useAccess('machinery'), { wrapper: wrapper({ enabled: true, user: member }) })
-    const { result: plants } = renderHook(() => useAccess('plants'), { wrapper: wrapper({ enabled: true, user: member }) })
-    expect(machinery.current.canEdit).toBe(true)
-    expect(plants.current.canEdit).toBe(false)
+  it('reads the role of the signed-in user in each module', () => {
+    expect(access('machinery', member)).toMatchObject({ canView: true, canEdit: true, role: 'EDITOR' })
+    expect(access('plants', member)).toMatchObject({ canView: true, canEdit: false, role: 'VIEWER' })
+    expect(access('sitesecurity', member)).toMatchObject({ canView: false, canEdit: false, role: null })
+    expect(access('plants', member).hasRole('VIEWER')).toBe(true)
+    expect(access('plants', member).hasRole('EDITOR')).toBe(false)
   })
 
   it('lets a platform admin do everything', () => {
-    const admin = { globalRole: 'PLATFORM_ADMIN', moduleRoles: {} }
-    const { result } = renderHook(() => useAccess('plants'), { wrapper: wrapper({ enabled: true, user: admin }) })
-    expect(result.current.canEdit).toBe(true)
-    expect(result.current.isPlatformAdmin).toBe(true)
+    const admin = { globalRole: 'PLATFORM_ADMIN', moduleAccess: {} }
+    expect(access('plants', admin)).toMatchObject({ canView: true, canEdit: true, isPlatformAdmin: true })
   })
 })

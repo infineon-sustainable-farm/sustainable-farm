@@ -1,3 +1,4 @@
+import AdminPage from './admin/AdminPage'
 import ChangePasswordPage from './ChangePasswordPage'
 import LoginPage from './LoginPage'
 import SetPasswordPage from './SetPasswordPage'
@@ -12,5 +13,9 @@ export const authRoutes = {
     { path: 'accept-invitation', element: <SetPasswordPage mode="invitation" /> },
     { path: 'reset-password', element: <SetPasswordPage mode="reset" /> },
   ],
-  signedIn: [{ path: 'change-password', element: <ChangePasswordPage /> }],
+  /** @param {object[]} navs the `nav` exports of the modules, for the Administration screen */
+  signedIn: (navs) => [
+    { path: 'change-password', element: <ChangePasswordPage /> },
+    { path: 'admin', element: <AdminPage navs={navs} /> },
+  ],
 }

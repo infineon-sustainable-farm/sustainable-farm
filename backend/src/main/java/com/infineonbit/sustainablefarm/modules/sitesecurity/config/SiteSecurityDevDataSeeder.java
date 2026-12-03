@@ -1,5 +1,8 @@
 package com.infineonbit.sustainablefarm.modules.sitesecurity.config;
 
+import com.infineonbit.sustainablefarm.modules.sitesecurity.repository.SiteSecurityOperatorRepository;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.SiteSecurityOperatorEntity;
+import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.Permission;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.AccessAction;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.AccessMethod;
 import com.infineonbit.sustainablefarm.modules.sitesecurity.entity.AccessOutcome;
@@ -32,9 +35,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
- * Site Security demo data (gates, credentials, access log), {@code dev} profile only. The zones
+ * Site Security demo data (gates, credentials, access log, the operator assignment of the demo
+ * USER), {@code dev} profile only. The zones
  * are reference data ({@link SiteSecurityReferenceDataSeeder}).
  *
  * <p>Credentials and log entries reference people of the shared directory: the first active
@@ -64,6 +70,10 @@ public class SiteSecurityDevDataSeeder {
     private final SiteSecurityCredentialRepository credentialRepository;
     private final LogEntryRepository logRepository;
     private final PersonDirectory personDirectory;
+    private final SiteSecurityOperatorRepository operatorRepository;
+
+    /** The demo USER of Site Security (docs/SETUP.md): two screens, two zones. */
+    static final String DEMO_USER_EMAIL = "alix@sustainablefarm.example";
 
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
@@ -108,6 +118,16 @@ public class SiteSecurityDevDataSeeder {
                 credentials.add(credential);
             }
             credentialRepository.saveAll(credentials);
+        }
+        if (operatorRepository.count() == 0) {
+            personDirectory.findByEmail(DEMO_USER_EMAIL).ifPresent(person -> {
+                SiteSecurityOperatorEntity operator = new SiteSecurityOperatorEntity();
+                operator.setPersonId(person.id());
+                operator.setRole(SiteSecurityRole.USER);
+                operator.setPermissions(new HashSet<>(Set.of(Permission.VIEW_DASHBOARD, Permission.VIEW_ACCESS_LOG)));
+                operator.setZones(new HashSet<>(Set.of(zones.get("open"), zones.get("controlled"))));
+                operatorRepository.save(operator);
+            });
         }
         if (logRepository.count() == 0) {
             Map<String, GateEntity> gates = gateRepository.findAll().stream()
