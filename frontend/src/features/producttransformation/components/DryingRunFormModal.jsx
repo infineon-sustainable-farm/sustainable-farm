@@ -26,14 +26,13 @@ const toForm = (run) => ({
   startTime: run ? toDateTimeLocal(run.startTime) : '',
   endTime: run ? toDateTimeLocal(run.endTime) : '',
   equipmentId: run?.equipmentId || '',
-  operatorId: run?.operatorId || '',
 });
 
 /**
  * Create or edit a drying run. The run ID and the batch are set at creation and read-only
  * afterwards. `onSubmit(form)` returns a promise; it rejects with the server error.
  */
-export default function DryingRunFormModal({ open, editing, batches, equipment, operators, onClose, onSubmit }) {
+export default function DryingRunFormModal({ open, editing, batches, equipment, onClose, onSubmit }) {
   const { t } = useTranslation('producttransformation');
   const [form, setForm] = useState(() => toForm(editing));
   const [formError, setFormError] = useState('');
@@ -142,11 +141,8 @@ export default function DryingRunFormModal({ open, editing, batches, equipment, 
 
         <AssignmentFields
           equipmentId={form.equipmentId}
-          operatorId={form.operatorId}
           onEquipmentChange={(id) => setForm((current) => ({ ...current, equipmentId: id }))}
-          onOperatorChange={update('operatorId')}
           equipment={equipment}
-          operators={operators}
         />
 
         <FormActions onCancel={close} saving={saving} editing={Boolean(editing)} />

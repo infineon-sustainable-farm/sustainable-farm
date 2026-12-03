@@ -43,6 +43,9 @@ public interface OperatorRepository extends JpaRepository<Operator, Long> {
      */
     boolean existsByPersonId(Long personId);
 
+    /** The operator record of a person of the staff referential, if it holds one. */
+    Optional<Operator> findByPersonId(Long personId);
+
     /**
      * Find operators by certification
      */

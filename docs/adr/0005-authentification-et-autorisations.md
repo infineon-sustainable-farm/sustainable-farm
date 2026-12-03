@@ -91,7 +91,7 @@ Modèle des plateformes internes d'entreprise (Odoo, SAP Fiori, Microsoft 365) :
 | Niveau | Où | Contenu |
 |---|---|---|
 | Rôle global | `identity` | `PLATFORM_ADMIN` (comptes et rôles ; ouvre tous les modules avec tous les droits) ou `MEMBER` |
-| Rôle de module | Chaque module déclare un bean `ModuleRoleCatalog` dans son paquet `config` ; `identity` stocke qui le détient | **Un rôle au plus par personne et par module.** Les rôles d'un catalogue sont ordonnés et chacun dit s'il écrit (`writes`). Catalogue standard : `VIEWER` (lit), `EDITOR` (lit et écrit). sitesecurity : `USER` (lit selon ses permissions et ses zones), `ADMIN` |
+| Rôle de module | Chaque module déclare un bean `ModuleRoleCatalog` dans son paquet `config` ; `identity` stocke qui le détient | **Un rôle au plus par personne et par module.** Les rôles d'un catalogue sont ordonnés et chacun dit s'il écrit (`writes`). Catalogue standard : `VIEWER` (lit), `EDITOR` (lit et écrit). sitesecurity : `USER` (lit selon ses permissions et ses zones), `ADMIN`. producttransformation (#118) : `VIEWER`, `OPERATOR` (lavage, séchage, conditionnement), `QC_INSPECTOR` (contrôle qualité), `AUDITOR` (conformité), `SUPERVISOR` (tout, dont lots, réception et équipements) ; l’opérateur d’un enregistrement est la personne connectée |
 | Règles sur les données | Dans chaque module | Par exemple les permissions par écran et les zones de sitesecurity, gérées par sitesecurity |
 
 Règle par défaut, appliquée par `core.security.ModuleRoleInterceptor` à tout contrôleur d'un module qui a un catalogue (le module se lit dans le paquet `modules.<module>`) :

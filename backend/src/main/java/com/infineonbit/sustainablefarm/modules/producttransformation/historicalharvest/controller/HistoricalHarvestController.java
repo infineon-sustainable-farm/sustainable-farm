@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.historicalharvest.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.historicalharvest.dto.request.HistoricalHarvestCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.historicalharvest.dto.response.HistoricalHarvestResponse;
@@ -38,6 +40,8 @@ public class HistoricalHarvestController {
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Create historical harvest record", description = "Creates a new historical harvest record for forecasting")
     public ResponseEntity<HistoricalHarvestResponse> createHistoricalHarvest(@Valid @RequestBody HistoricalHarvestCreateRequest request) {
         HistoricalHarvest historical = dtoMapper.toEntity(request);
@@ -111,6 +115,8 @@ public class HistoricalHarvestController {
     }
 
     @DeleteMapping("/year/{year}/month/{month}/week/{week}/variety/{variety}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Delete historical harvest record", description = "Deletes a historical harvest record by composite key")
     public ResponseEntity<Void> deleteHistoricalHarvest(
             @Parameter(description = "Year") @PathVariable Integer year,

@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import RawIntakeList from './RawIntakeList';
 import { LocationProbe } from '../../../test/LocationProbe';
+import { AccessContext } from '../../../shared/auth/accessContext';
 import { rawIntakeApi } from '../api/rawIntakeApi';
 import { batchApi } from '../api/batchApi';
 import { siteApi } from '../api/siteApi';
@@ -375,5 +376,24 @@ describe('RawIntakeList', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByTestId('location').textContent).toBe('/product-transformation/raw-intake');
+  });
+
+  it('hides the write actions from a product transformation reader', async () => {
+    const reader = {
+      enabled: true,
+      user: { globalRole: 'MEMBER', moduleAccess: { producttransformation: { role: 'VIEWER', writes: false } } },
+    };
+    render(
+      <AccessContext.Provider value={reader}>
+        <MemoryRouter>
+          <RawIntakeList />
+        </MemoryRouter>
+      </AccessContext.Provider>,
+    );
+
+    await screen.findByText('RI-1');
+    expect(screen.queryByRole('button', { name: 'New Raw Intake' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 });

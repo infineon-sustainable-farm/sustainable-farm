@@ -25,6 +25,7 @@ import PackagingFormModal from './PackagingFormModal';
 import PackagingSummary from './PackagingSummary';
 import PackagingTable from './PackagingTable';
 import { PACKAGE_TYPES } from './packagingOptions';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const EMPTY_FILTERS = {
   batchId: 'all',
@@ -35,6 +36,7 @@ const EMPTY_FILTERS = {
 
 const PackagingRecordList = ({ onOpenCompliance }) => {
   const { t } = useTranslation('producttransformation');
+  const { canRecord } = useProductTransformationAccess();
   const [records, setRecords] = useState([]);
   const [batches, setBatches] = useState([]);
   const [equipment, setEquipment] = useState([]);
@@ -47,7 +49,7 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
   const [editing, setEditing] = useState(null);
   // "?create=1": another module sent the user here to pack a lot (app/ownerLinks.js).
   const [createRequested, clearCreateRequest] = useCreateParam();
-  const formOpen = showForm || createRequested;
+  const formOpen = canRecord && (showForm || createRequested);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -142,7 +144,6 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
       exportReady: Boolean(form.exportReady),
       packagingDate: form.packagingDate,
       equipmentId: form.equipmentId || null,
-      operatorId: form.operatorId || null,
     };
 
     if (editing) {
@@ -210,8 +211,8 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
         {filteredRecords.length === 0 ? (
           <EmptyState
             message={records.length === 0 ? t('packaging.empty') : t('packaging.noMatch')}
-            actionLabel={records.length === 0 ? t('packaging.new') : undefined}
-            onAction={records.length === 0 ? openCreate : undefined}
+            actionLabel={canRecord && records.length === 0 ? t('packaging.new') : undefined}
+            onAction={canRecord && records.length === 0 ? openCreate : undefined}
           />
         ) : (
           <PackagingTable
@@ -219,9 +220,9 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
             equipmentName={equipmentName}
             operatorName={operatorName}
             onOpenCompliance={onOpenCompliance}
-            onMarkExportReady={handleMarkExportReady}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onMarkExportReady={canRecord ? handleMarkExportReady : undefined}
+            onEdit={canRecord ? openEdit : undefined}
+            onDelete={canRecord ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -235,9 +236,11 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
         title={t('packaging.title')}
         subtitle={t('packaging.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('packaging.new')}
-          </Button>
+          canRecord && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('packaging.new')}
+            </Button>
+          )
         }
       />
 
@@ -250,7 +253,6 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
           editing={editing}
           batches={batches}
           equipment={equipment}
-          operators={operators}
           onClose={closeForm}
           onSubmit={handleSubmit}
         />

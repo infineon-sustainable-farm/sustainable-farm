@@ -13,6 +13,11 @@
  *  - /charts/equipment-utilization : [{ equipment, utilization }]
  *  - /charts/quality-trend      : [{ date, passRate }]
  *
+ * Three more charts are derived on the client from records the line already writes
+ * (utils/dashboardMetrics.js): the grade split of the receptions (raw intakes), the batches per
+ * stage (batches) and the processing performance per batch (wash and sort records, drying runs).
+ * No figure is invented: an empty list shows the empty state of its chart.
+ *
  * Harvest KPIs are fed by the Plants harvest events mirrored in Product Transformation.
  *
  * @author Abdoul Ben Fatao SANON
@@ -23,6 +28,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Card, ErrorState, PageHeader, Skeleton } from '../../../shared/ui';
 import { dashboardApi } from '../api/dashboardApi';
+import { rawIntakeApi } from '../api/rawIntakeApi';
+import { batchApi } from '../api/batchApi';
+import { washSortApi } from '../api/washSortApi';
+import { dryingApi } from '../api/dryingApi';
+import {
+  aggregateBatchStatus,
+  aggregateGradeDistribution,
+  aggregateProcessingPerformance,
+  totalBatches,
+} from '../utils/dashboardMetrics';
 import DashboardCharts from './DashboardCharts';
 import DashboardKpis from './DashboardKpis';
 
@@ -36,6 +51,10 @@ const loadDashboard = () =>
     dashboardApi.getEnergyBreakdownData(),
     dashboardApi.getEquipmentUtilizationData(),
     dashboardApi.getQualityTrendData(),
+    rawIntakeApi.getAllRawIntakes(),
+    batchApi.getAllBatches(),
+    washSortApi.getAllWashSortRecords(),
+    dryingApi.getAllDryingRuns(),
   ]);
 
 const Dashboard = () => {
@@ -47,13 +66,26 @@ const Dashboard = () => {
     energyBreakdown: [],
     equipmentUtilization: [],
     qualityTrend: [],
+    gradeDistribution: [],
+    batchStatus: [],
+    processingPerformance: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   const applyResults = useCallback((results) => {
-    const [kpiResult, harvestTrend, productionOutput, energyBreakdown, equipmentUtilization, qualityTrend] =
-      results;
+    const [
+      kpiResult,
+      harvestTrend,
+      productionOutput,
+      energyBreakdown,
+      equipmentUtilization,
+      qualityTrend,
+      rawIntakes,
+      batches,
+      washRecords,
+      dryingRuns,
+    ] = results;
 
     if (kpiResult.status === 'fulfilled') {
       setKpis(kpiResult.value);
@@ -70,6 +102,12 @@ const Dashboard = () => {
       energyBreakdown: valueOrEmpty(energyBreakdown),
       equipmentUtilization: valueOrEmpty(equipmentUtilization),
       qualityTrend: valueOrEmpty(qualityTrend),
+      gradeDistribution: aggregateGradeDistribution(valueOrEmpty(rawIntakes)),
+      // No batch at all: the empty state, rather than a line of zeros.
+      batchStatus: totalBatches(aggregateBatchStatus(valueOrEmpty(batches))) > 0
+        ? aggregateBatchStatus(valueOrEmpty(batches))
+        : [],
+      processingPerformance: aggregateProcessingPerformance(valueOrEmpty(washRecords), valueOrEmpty(dryingRuns)),
     });
 
     setLoading(false);

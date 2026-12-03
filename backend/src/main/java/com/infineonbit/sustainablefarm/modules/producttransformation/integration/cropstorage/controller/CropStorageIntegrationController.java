@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.integration.cropstorage.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.integration.cropstorage.dto.CropStorageEntryRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.integration.cropstorage.dto.CropStorageEntryResponse;
 import com.infineonbit.sustainablefarm.modules.producttransformation.integration.cropstorage.service.CropStorageIntegrationService;
@@ -31,6 +33,8 @@ public class CropStorageIntegrationController {
     }
 
     @PostMapping("/entries")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Create storage entry in Crop Storage", description = "Creates a storage entry for a completed batch")
     public ResponseEntity<CropStorageEntryResponse> createStorageEntry(
             @Valid @RequestBody CropStorageEntryRequest request) {
@@ -45,6 +49,8 @@ public class CropStorageIntegrationController {
     }
 
     @PostMapping("/entries/check-capacity")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Check storage capacity",
             description = "Checks whether Crop Storage has capacity for the entry (in the given zone, or in any "
                     + "zone when none is given). Never creates a storage entry.")

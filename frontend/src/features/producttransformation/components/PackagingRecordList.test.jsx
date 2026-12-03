@@ -181,9 +181,6 @@ describe('PackagingRecordList', () => {
     fireEvent.change(within(dialog).getByLabelText('Equipment'), {
       target: { value: 'EQ-1' },
     });
-    fireEvent.change(within(dialog).getByLabelText('Operator'), {
-      target: { value: 'OP-1' },
-    });
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
 
@@ -196,7 +193,6 @@ describe('PackagingRecordList', () => {
         exportReady: true,
         packagingDate: '2026-11-09',
         equipmentId: 'EQ-1',
-        operatorId: 'OP-1',
         lotCode: 'LOT-C',
       }),
     );

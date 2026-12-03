@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, StatusBadge, Table } from '../../../shared/ui';
 import { formatDate, formatWeight, getStatusTone } from '../utils/format';
@@ -9,7 +10,16 @@ export default function BatchTable({ batches = [], onAdvance, loading = false })
   const { t } = useTranslation('producttransformation');
 
   const columns = [
-    { key: 'batchId', header: t('batches.columns.batchId'), className: 'whitespace-nowrap' },
+    {
+      key: 'batchId',
+      header: t('batches.columns.batchId'),
+      className: 'whitespace-nowrap',
+      cell: (row) => (
+        <Link className="text-primary underline-offset-2 hover:underline" to={`/product-transformation/batches/${row.batchId}`}>
+          {row.batchId}
+        </Link>
+      ),
+    },
     {
       key: 'harvestDate',
       header: t('batches.columns.harvestDate'),
@@ -44,6 +54,7 @@ export default function BatchTable({ batches = [], onAdvance, loading = false })
       getRowKey={(row) => row.batchId}
       loading={loading}
       rowActions={(batch) =>
+        onAdvance &&
         canAdvance(batch) && (
           <Button variant="ghost" size="sm" onClick={() => onAdvance(batch.batchId)}>
             {t('batches.advance')}

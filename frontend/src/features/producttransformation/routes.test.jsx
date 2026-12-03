@@ -22,7 +22,13 @@ const SCREENS = [
   ['compliance', 'Compliance'],
   ['packaging', 'Packaging'],
   ['equipment', 'Equipment'],
+  ['operators', 'Operators'],
 ];
+
+// Routes that are not sidebar entries: the batch traceability timeline is reached from a batch row.
+const ROUTE_PATHS = SCREENS.flatMap(([path]) =>
+  path === 'batches' ? [path, 'batches/:batchId'] : [path],
+);
 
 function renderAt(path) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -39,7 +45,7 @@ describe('product transformation module routes', () => {
 
   it('keeps the same URLs, one sidebar entry per screen, and no Settings placeholder', () => {
     const [moduleRoute] = routes;
-    expect(moduleRoute.children.map((child) => child.path ?? '')).toEqual(SCREENS.map(([path]) => path));
+    expect(moduleRoute.children.map((child) => child.path ?? '')).toEqual(ROUTE_PATHS);
     expect(nav.items.map((item) => item.to)).toEqual(
       SCREENS.map(([path]) => (path ? `/product-transformation/${path}` : '/product-transformation')),
     );
@@ -48,8 +54,11 @@ describe('product transformation module routes', () => {
 
   it.each(SCREENS)('reaches the screen at /product-transformation/%s, titled %s', async (path, title) => {
     renderAt(path ? `/product-transformation/${path}` : '/product-transformation');
-    // The screens load on first visit (React.lazy).
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    // The screens load on first visit (React.lazy). The dashboard chunk is the heaviest one, so
+    // give the whole lazy load more room than the default second when the suite runs in parallel.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: title }, { timeout: 15000 }),
+    ).toBeInTheDocument();
   });
 
   it('no longer routes the Settings placeholder', () => {

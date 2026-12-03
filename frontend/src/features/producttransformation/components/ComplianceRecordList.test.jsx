@@ -150,9 +150,6 @@ describe('ComplianceRecordList', () => {
     fireEvent.change(within(dialog).getByLabelText('Next Audit Date'), {
       target: { value: '2027-05-09' },
     });
-    fireEvent.change(within(dialog).getByLabelText('Auditor'), {
-      target: { value: 'OP-2' },
-    });
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
 
@@ -164,7 +161,6 @@ describe('ComplianceRecordList', () => {
         requirement: 'Cold chain log',
         result: 'COMPLIANT',
         evidence: null,
-        auditorId: 'OP-2',
         auditDate: '2026-11-09',
         nextAuditDate: '2027-05-09',
       }),

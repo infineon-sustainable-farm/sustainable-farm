@@ -25,6 +25,7 @@ import ComplianceFilters from './ComplianceFilters';
 import ComplianceFormModal from './ComplianceFormModal';
 import ComplianceTable from './ComplianceTable';
 import { buildComplianceCsv, complianceNone, downloadCsv } from './complianceOptions';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const EMPTY_FILTERS = {
   batchId: 'all',
@@ -37,6 +38,7 @@ const EMPTY_FILTERS = {
 
 const ComplianceRecordList = ({ initialBatchId = '' }) => {
   const { t } = useTranslation('producttransformation');
+  const { canAudit } = useProductTransformationAccess();
   const [records, setRecords] = useState([]);
   const [batches, setBatches] = useState([]);
   const [auditors, setAuditors] = useState([]);
@@ -120,7 +122,6 @@ const ComplianceRecordList = ({ initialBatchId = '' }) => {
       requirement: form.requirement.trim(),
       result: form.result,
       evidence: form.evidence.trim() || null,
-      auditorId: form.auditorId || null,
       auditDate: form.auditDate,
       nextAuditDate: form.nextAuditDate || null,
     };
@@ -185,16 +186,16 @@ const ComplianceRecordList = ({ initialBatchId = '' }) => {
         {filteredRecords.length === 0 ? (
           <EmptyState
             message={records.length === 0 ? t('compliance.empty') : t('compliance.noMatch')}
-            actionLabel={records.length === 0 ? t('compliance.new') : undefined}
-            onAction={records.length === 0 ? openCreate : undefined}
+            actionLabel={canAudit && records.length === 0 ? t('compliance.new') : undefined}
+            onAction={canAudit && records.length === 0 ? openCreate : undefined}
           />
         ) : (
           <ComplianceTable
             records={filteredRecords}
             auditorName={auditorName}
             onView={setDetail}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canAudit ? openEdit : undefined}
+            onDelete={canAudit ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -217,9 +218,11 @@ const ComplianceRecordList = ({ initialBatchId = '' }) => {
             >
               {t('compliance.exportCsv')}
             </Button>
-            <Button icon={Plus} onClick={openCreate}>
-              {t('compliance.new')}
-            </Button>
+            {canAudit && (
+              <Button icon={Plus} onClick={openCreate}>
+                {t('compliance.new')}
+              </Button>
+            )}
           </>
         }
       />
@@ -234,7 +237,6 @@ const ComplianceRecordList = ({ initialBatchId = '' }) => {
           open
           editing={editing}
           batches={batches}
-          auditors={auditors}
           onClose={closeForm}
           onSubmit={handleSubmit}
         />

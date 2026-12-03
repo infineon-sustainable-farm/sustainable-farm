@@ -54,9 +54,16 @@ export default function QcCheckpointTable({ checkpoints = [], inspectorName, onE
       rows={checkpoints}
       getRowKey={(row) => row.checkpointId}
       loading={loading}
-      rowActions={(checkpoint) => (
-        <RowActions onEdit={() => onEdit(checkpoint)} onDelete={() => onDelete(checkpoint)} />
-      )}
+      rowActions={
+        onEdit || onDelete
+          ? (checkpoint) => (
+              <RowActions
+                onEdit={onEdit ? () => onEdit(checkpoint) : undefined}
+                onDelete={onDelete ? () => onDelete(checkpoint) : undefined}
+              />
+            )
+          : undefined
+      }
     />
   );
 }

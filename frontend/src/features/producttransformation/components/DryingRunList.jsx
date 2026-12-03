@@ -22,11 +22,13 @@ import ProcessFilters from './ProcessFilters';
 import DryingRunFormModal from './DryingRunFormModal';
 import DryingRunTable from './DryingRunTable';
 import { EMPTY_PROCESS_FILTERS, filterByProcess, fromDateTimeLocal } from './processRun';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const DRYER_TYPES = ['DRYING', 'SOLAR_DRYER', 'TUNNEL_DRYER', 'TESTA_DRYER'];
 
 const DryingRunList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canRecord } = useProductTransformationAccess();
   const [runs, setRuns] = useState([]);
   const [batches, setBatches] = useState([]);
   const [equipment, setEquipment] = useState([]);
@@ -73,13 +75,6 @@ const DryingRunList = () => {
     [equipment],
   );
 
-  // Every operator is used to resolve names on existing runs; only DRYERs
-  // can be assigned to a new run (the backend enforces that rule).
-  const dryerOperators = useMemo(
-    () => operators.filter((operator) => operator.role === 'DRYER'),
-    [operators],
-  );
-
   const filteredRuns = useMemo(() => filterByProcess(runs, filters), [runs, filters]);
 
   const updateFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
@@ -110,7 +105,6 @@ const DryingRunList = () => {
       startTime: fromDateTimeLocal(form.startTime),
       endTime: fromDateTimeLocal(form.endTime),
       equipmentId: form.equipmentId || null,
-      operatorId: form.operatorId || null,
     };
 
     if (editing) {
@@ -171,16 +165,16 @@ const DryingRunList = () => {
         {filteredRuns.length === 0 ? (
           <EmptyState
             message={runs.length === 0 ? t('drying.empty') : t('drying.noMatch')}
-            actionLabel={runs.length === 0 ? t('drying.new') : undefined}
-            onAction={runs.length === 0 ? openCreate : undefined}
+            actionLabel={canRecord && runs.length === 0 ? t('drying.new') : undefined}
+            onAction={canRecord && runs.length === 0 ? openCreate : undefined}
           />
         ) : (
           <DryingRunTable
             runs={filteredRuns}
             equipment={equipment}
             operators={operators}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canRecord ? openEdit : undefined}
+            onDelete={canRecord ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -194,9 +188,11 @@ const DryingRunList = () => {
         title={t('drying.title')}
         subtitle={t('drying.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('drying.new')}
-          </Button>
+          canRecord && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('drying.new')}
+            </Button>
+          )
         }
       />
 
@@ -209,7 +205,6 @@ const DryingRunList = () => {
           editing={editing}
           batches={batches}
           equipment={dryers}
-          operators={dryerOperators}
           onClose={closeForm}
           onSubmit={handleSubmit}
         />

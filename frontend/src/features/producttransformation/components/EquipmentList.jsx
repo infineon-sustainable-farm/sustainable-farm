@@ -19,6 +19,7 @@ import { equipmentApi } from '../api/equipmentApi';
 import EquipmentFilters from './EquipmentFilters';
 import EquipmentFormModal from './EquipmentFormModal';
 import EquipmentTable from './EquipmentTable';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const EMPTY_FILTERS = {
   type: 'all',
@@ -28,6 +29,7 @@ const EMPTY_FILTERS = {
 
 const EquipmentList = () => {
   const { t } = useTranslation('producttransformation');
+  const { isSupervisor } = useProductTransformationAccess();
   const [equipment, setEquipment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -106,7 +108,7 @@ const EquipmentList = () => {
         {filteredEquipment.length === 0 ? (
           <EmptyState message={equipment.length === 0 ? t('equipment.empty') : t('equipment.noMatch')} />
         ) : (
-          <EquipmentTable equipment={filteredEquipment} onEdit={setEditing} />
+          <EquipmentTable equipment={filteredEquipment} onEdit={isSupervisor ? setEditing : undefined} />
         )}
         <OwnerHint
           owner={OWNER_LINKS.equipment}

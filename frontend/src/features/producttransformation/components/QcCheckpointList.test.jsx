@@ -121,7 +121,6 @@ describe('QcCheckpointList', () => {
     fireEvent.change(within(dialog).getByLabelText('Stage'), { target: { value: 'COOLING' } });
     fireEvent.change(within(dialog).getByLabelText('Result'), { target: { value: 'PASS' } });
     fireEvent.change(within(dialog).getByLabelText('Defects Count'), { target: { value: '1' } });
-    fireEvent.change(within(dialog).getByLabelText('Inspector'), { target: { value: 'OP-1' } });
     fireEvent.change(within(dialog).getByLabelText('Checkpoint Time'), {
       target: { value: '2026-11-09T12:15' },
     });
@@ -136,7 +135,6 @@ describe('QcCheckpointList', () => {
         result: 'PASS',
         defects: null,
         defectsCount: 1,
-        inspectorId: 'OP-1',
         checkpointTime: '2026-11-09T12:15',
         notes: null,
       }),

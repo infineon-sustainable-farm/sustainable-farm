@@ -8,6 +8,7 @@ import {
   Package,
   PackageCheck,
   Truck,
+  Users,
   Waves,
 } from 'lucide-react';
 import { lazyScreen } from '../../shared/utils/lazyScreen';
@@ -22,6 +23,8 @@ const QcCheckpointList = lazyScreen(() => import('./components/QcCheckpointList'
 const ComplianceScreen = lazyScreen(() => import('./components/ComplianceScreen'));
 const PackagingScreen = lazyScreen(() => import('./components/PackagingScreen'));
 const EquipmentList = lazyScreen(() => import('./components/EquipmentList'));
+const BatchDetail = lazyScreen(() => import('./components/BatchDetail'));
+const OperatorList = lazyScreen(() => import('./components/OperatorList'));
 
 /**
  * Product Transformation routes. The screens render inside the application shell
@@ -37,12 +40,14 @@ export default [
       { index: true, element: <Dashboard /> },
       { path: 'raw-intake', element: <RawIntakeList /> },
       { path: 'batches', element: <BatchList /> },
+      { path: 'batches/:batchId', element: <BatchDetail /> },
       { path: 'washing-sorting', element: <WashSortRecordList /> },
       { path: 'drying', element: <DryingRunList /> },
       { path: 'quality-control', element: <QcCheckpointList /> },
       { path: 'compliance', element: <ComplianceScreen /> },
       { path: 'packaging', element: <PackagingScreen /> },
       { path: 'equipment', element: <EquipmentList /> },
+      { path: 'operators', element: <OperatorList /> },
     ],
   },
 ];
@@ -67,5 +72,6 @@ export const nav = {
     { to: '/product-transformation/compliance', labelKey: 'producttransformation:nav.compliance', icon: FileText },
     { to: '/product-transformation/packaging', labelKey: 'producttransformation:nav.packaging', icon: PackageCheck },
     { to: '/product-transformation/equipment', labelKey: 'producttransformation:nav.equipment', icon: Cog },
+    { to: '/product-transformation/operators', labelKey: 'producttransformation:nav.operators', icon: Users },
   ],
 };

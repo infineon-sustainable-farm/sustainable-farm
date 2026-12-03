@@ -1,6 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.qccheckpoint.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
+import com.infineonbit.sustainablefarm.modules.producttransformation.operator.service.SignedInOperator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.qccheckpoint.dto.request.QcCheckpointCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.qccheckpoint.dto.request.QcCheckpointUpdateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.qccheckpoint.dto.response.QcCheckpointResponse;
@@ -8,7 +11,6 @@ import com.infineonbit.sustainablefarm.modules.producttransformation.batch.model
 import com.infineonbit.sustainablefarm.modules.producttransformation.operator.model.Operator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.qccheckpoint.model.QcCheckpoint;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.repository.BatchRepository;
-import com.infineonbit.sustainablefarm.modules.producttransformation.operator.repository.OperatorRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.qccheckpoint.service.QcCheckpointService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,32 +39,30 @@ public class QcCheckpointController {
 
     private final QcCheckpointService qcCheckpointService;
     private final BatchRepository batchRepository;
-    private final OperatorRepository operatorRepository;
+    private final SignedInOperator signedInOperator;
     private final DtoMapper dtoMapper;
 
     @Autowired
     public QcCheckpointController(QcCheckpointService qcCheckpointService,
                                  BatchRepository batchRepository,
-                                 OperatorRepository operatorRepository,
+                                 SignedInOperator signedInOperator,
                                  DtoMapper dtoMapper) {
         this.qcCheckpointService = qcCheckpointService;
         this.batchRepository = batchRepository;
-        this.operatorRepository = operatorRepository;
+        this.signedInOperator = signedInOperator;
         this.dtoMapper = dtoMapper;
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.QC_INSPECTOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Create a new QC checkpoint", description = "Creates a new quality control checkpoint")
     public ResponseEntity<QcCheckpointResponse> createQcCheckpoint(@Valid @RequestBody QcCheckpointCreateRequest request) {
         Batch batch = batchRepository.findByBatchId(request.getBatchId())
                 .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + request.getBatchId()));
         
-        Operator inspector = null;
-        if (request.getInspectorId() != null) {
-            inspector = operatorRepository.findByOperatorId(request.getInspectorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getInspectorId()));
-        }
-        
+        Operator inspector = signedInOperator.forNewRecord(request.getInspectorId());
+
         QcCheckpoint checkpoint = dtoMapper.toEntity(request, batch, inspector);
         QcCheckpoint createdCheckpoint = qcCheckpointService.createQcCheckpoint(checkpoint);
         QcCheckpointResponse response = dtoMapper.toResponse(createdCheckpoint);
@@ -103,6 +103,8 @@ public class QcCheckpointController {
     }
 
     @PutMapping("/{checkpointId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.QC_INSPECTOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Update QC checkpoint", description = "Updates an existing QC checkpoint")
     public ResponseEntity<QcCheckpointResponse> updateQcCheckpoint(
             @Parameter(description = "Checkpoint ID") @PathVariable String checkpointId,
@@ -121,11 +123,8 @@ public class QcCheckpointController {
         if (request.getDefectsCount() != null) {
             existingCheckpoint.setDefectsCount(request.getDefectsCount());
         }
-        if (request.getInspectorId() != null) {
-            Operator inspector = operatorRepository.findByOperatorId(request.getInspectorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getInspectorId()));
-            existingCheckpoint.setInspector(inspector);
-        }
+        // The inspector of a checkpoint is the person who recorded it: it is set on creation and
+        // never reassigned by an edit (audit trail).
         if (request.getCheckpointTime() != null) {
             existingCheckpoint.setCheckpointTime(request.getCheckpointTime());
         }
@@ -139,6 +138,8 @@ public class QcCheckpointController {
     }
 
     @DeleteMapping("/{checkpointId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.QC_INSPECTOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Delete QC checkpoint", description = "Deletes a QC checkpoint by its ID")
     public ResponseEntity<Void> deleteQcCheckpoint(
             @Parameter(description = "Checkpoint ID") @PathVariable String checkpointId) {
