@@ -245,8 +245,10 @@ function VisitorPreviewPanel() {
     if (error) return <ErrorState message={error.message || t('visitors.preview.loadError')} />
     if (!summary) return null
     return (
-      <div className="flex flex-col gap-4 text-sm">
-        <div className="grid gap-4 sm:grid-cols-3">
+      // The three figures sit side by side only when the panel itself is wide enough (container query):
+      // the panel is a narrow column next to the briefing on laptops.
+      <div className="@container flex flex-col gap-4 text-sm">
+        <div className="grid gap-4 @lg:grid-cols-3">
           <Stat
             label={level ? t('visitors.preview.level', { name: level.name }) : t('visitors.preview.selectTank')}
             value={level && level.levelPercentage != null ? format.percent(level.levelPercentage) : t('common.none')}
