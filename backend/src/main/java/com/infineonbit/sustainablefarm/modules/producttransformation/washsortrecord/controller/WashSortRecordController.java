@@ -1,6 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.washsortrecord.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
+import com.infineonbit.sustainablefarm.modules.producttransformation.operator.service.SignedInOperator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.washsortrecord.dto.request.WashSortRecordCompleteRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.washsortrecord.dto.request.WashSortRecordCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.washsortrecord.dto.request.WashSortRecordUpdateRequest;
@@ -11,7 +14,6 @@ import com.infineonbit.sustainablefarm.modules.producttransformation.operator.mo
 import com.infineonbit.sustainablefarm.modules.producttransformation.washsortrecord.model.WashSortRecord;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.repository.BatchRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.equipment.service.EquipmentService;
-import com.infineonbit.sustainablefarm.modules.producttransformation.operator.repository.OperatorRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.washsortrecord.service.WashSortRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,23 +43,25 @@ public class WashSortRecordController {
     private final WashSortRecordService washSortRecordService;
     private final BatchRepository batchRepository;
     private final EquipmentService equipmentService;
-    private final OperatorRepository operatorRepository;
+    private final SignedInOperator signedInOperator;
     private final DtoMapper dtoMapper;
 
     @Autowired
     public WashSortRecordController(WashSortRecordService washSortRecordService,
                                    BatchRepository batchRepository,
                                    EquipmentService equipmentService,
-                                   OperatorRepository operatorRepository,
+                                   SignedInOperator signedInOperator,
                                    DtoMapper dtoMapper) {
         this.washSortRecordService = washSortRecordService;
         this.batchRepository = batchRepository;
         this.equipmentService = equipmentService;
-        this.operatorRepository = operatorRepository;
+        this.signedInOperator = signedInOperator;
         this.dtoMapper = dtoMapper;
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Create a new wash sort record", description = "Creates a new washing and sorting record")
     public ResponseEntity<WashSortRecordResponse> createWashSortRecord(@Valid @RequestBody WashSortRecordCreateRequest request) {
         Batch batch = batchRepository.findByBatchId(request.getBatchId())
@@ -69,12 +73,8 @@ public class WashSortRecordController {
                     .orElseThrow(() -> new IllegalArgumentException("Equipment not found with ID: " + request.getEquipmentId()));
         }
         
-        Operator operator = null;
-        if (request.getOperatorId() != null) {
-            operator = operatorRepository.findByOperatorId(request.getOperatorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getOperatorId()));
-        }
-        
+        Operator operator = signedInOperator.forNewRecord(request.getOperatorId());
+
         WashSortRecord record = dtoMapper.toEntity(request, batch, equipment, operator);
         WashSortRecord createdRecord = washSortRecordService.createWashSortRecord(record);
         WashSortRecordResponse response = dtoMapper.toResponse(createdRecord);
@@ -115,6 +115,8 @@ public class WashSortRecordController {
     }
 
     @PutMapping("/{recordId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Update wash sort record", description = "Updates an existing wash sort record")
     public ResponseEntity<WashSortRecordResponse> updateWashSortRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId,
@@ -144,18 +146,16 @@ public class WashSortRecordController {
                     .orElseThrow(() -> new IllegalArgumentException("Equipment not found with ID: " + request.getEquipmentId()));
             existingRecord.setEquipmentId(equipment.getId());
         }
-        if (request.getOperatorId() != null) {
-            Operator operator = operatorRepository.findByOperatorId(request.getOperatorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getOperatorId()));
-            existingRecord.setOperator(operator);
-        }
-        
+        // The operator of a record is the person who recorded it: it is set on creation and never
+        // reassigned by an edit (audit trail).
         WashSortRecord updatedRecord = washSortRecordService.updateWashSortRecord(recordId, existingRecord);
         WashSortRecordResponse response = dtoMapper.toResponse(updatedRecord);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{recordId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Delete wash sort record", description = "Deletes a wash sort record by its ID")
     public ResponseEntity<Void> deleteWashSortRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId) {
@@ -164,6 +164,8 @@ public class WashSortRecordController {
     }
 
     @PostMapping("/{recordId}/complete")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Complete wash sort record", description = "Completes a wash sort record with final quantities")
     public ResponseEntity<WashSortRecordResponse> completeWashSortRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId,

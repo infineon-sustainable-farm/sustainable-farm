@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.dto.request.HarvestEventCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.harvestevent.dto.response.HarvestEventResponse;
@@ -38,6 +40,8 @@ public class HarvestEventController {
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Create a new harvest event", description = "Creates a new harvest event (from Plants workstream)")
     public ResponseEntity<HarvestEventResponse> createHarvestEvent(@Valid @RequestBody HarvestEventCreateRequest request) {
         HarvestEvent event = dtoMapper.toEntity(request);
@@ -73,6 +77,8 @@ public class HarvestEventController {
     }
 
     @DeleteMapping("/{harvestId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Delete harvest event", description = "Deletes a harvest event by its ID")
     public ResponseEntity<Void> deleteHarvestEvent(
             @Parameter(description = "Harvest ID") @PathVariable String harvestId) {

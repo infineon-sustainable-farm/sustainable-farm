@@ -78,7 +78,12 @@ export default function WashSortTable({ records = [], equipment = [], operators 
       rows={records}
       getRowKey={(row) => row.recordId}
       loading={loading}
-      rowActions={(record) => <RowActions onEdit={() => onEdit(record)} onDelete={() => onDelete(record)} />}
+      rowActions={(record) => (
+        <RowActions
+          onEdit={onEdit ? () => onEdit(record) : undefined}
+          onDelete={onDelete ? () => onDelete(record) : undefined}
+        />
+      )}
     />
   );
 }

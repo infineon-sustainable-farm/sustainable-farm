@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.operator.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.operator.dto.request.OperatorCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.operator.dto.request.OperatorUpdateRequest;
@@ -39,6 +41,8 @@ public class OperatorController {
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Create new operator", description = "Creates a new operator record")
     public ResponseEntity<OperatorResponse> createOperator(@Valid @RequestBody OperatorCreateRequest request) {
         Operator operator = dtoMapper.toEntity(request);
@@ -67,6 +71,8 @@ public class OperatorController {
     }
 
     @PutMapping("/{operatorId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Update operator", description = "Updates an existing operator record")
     public ResponseEntity<OperatorResponse> updateOperator(
             @Parameter(description = "Operator ID") @PathVariable String operatorId,
@@ -92,6 +98,8 @@ public class OperatorController {
     }
 
     @DeleteMapping("/{operatorId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Delete operator", description = "Deletes an operator record by their ID")
     public ResponseEntity<Void> deleteOperator(
             @Parameter(description = "Operator ID") @PathVariable String operatorId) {

@@ -15,9 +15,11 @@ import BatchTable from './BatchTable';
 import FilterBar from './FilterBar';
 import FormAlert from './FormAlert';
 import { BATCH_STATUSES, batchStatusLabel } from './batchOptions';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const BatchList = () => {
   const { t } = useTranslation('producttransformation');
+  const { isSupervisor } = useProductTransformationAccess();
   const [filter, setFilter] = useState('all');
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -87,7 +89,7 @@ const BatchList = () => {
         {filteredBatches.length === 0 ? (
           <EmptyState icon={Package} message={t('batches.empty')} />
         ) : (
-          <BatchTable batches={filteredBatches} onAdvance={handleAdvanceStatus} />
+          <BatchTable batches={filteredBatches} onAdvance={isSupervisor ? handleAdvanceStatus : undefined} />
         )}
       </>
     );

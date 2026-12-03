@@ -1,6 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.packagingrecord.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
+import com.infineonbit.sustainablefarm.modules.producttransformation.operator.service.SignedInOperator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.packagingrecord.dto.request.PackagingRecordCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.packagingrecord.dto.request.PackagingRecordExportReadyRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.packagingrecord.dto.request.PackagingRecordUpdateRequest;
@@ -11,7 +14,6 @@ import com.infineonbit.sustainablefarm.modules.producttransformation.operator.mo
 import com.infineonbit.sustainablefarm.modules.producttransformation.packagingrecord.model.PackagingRecord;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.repository.BatchRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.equipment.service.EquipmentService;
-import com.infineonbit.sustainablefarm.modules.producttransformation.operator.repository.OperatorRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.packagingrecord.service.PackagingRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,23 +42,25 @@ public class PackagingRecordController {
     private final PackagingRecordService packagingRecordService;
     private final BatchRepository batchRepository;
     private final EquipmentService equipmentService;
-    private final OperatorRepository operatorRepository;
+    private final SignedInOperator signedInOperator;
     private final DtoMapper dtoMapper;
 
     @Autowired
     public PackagingRecordController(PackagingRecordService packagingRecordService,
                                     BatchRepository batchRepository,
                                     EquipmentService equipmentService,
-                                    OperatorRepository operatorRepository,
+                                    SignedInOperator signedInOperator,
                                     DtoMapper dtoMapper) {
         this.packagingRecordService = packagingRecordService;
         this.batchRepository = batchRepository;
         this.equipmentService = equipmentService;
-        this.operatorRepository = operatorRepository;
+        this.signedInOperator = signedInOperator;
         this.dtoMapper = dtoMapper;
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Create a new packaging record", description = "Creates a new packaging record")
     public ResponseEntity<PackagingRecordResponse> createPackagingRecord(@Valid @RequestBody PackagingRecordCreateRequest request) {
         Batch batch = batchRepository.findByBatchId(request.getBatchId())
@@ -68,12 +72,8 @@ public class PackagingRecordController {
                     .orElseThrow(() -> new IllegalArgumentException("Equipment not found with ID: " + request.getEquipmentId()));
         }
         
-        Operator operator = null;
-        if (request.getOperatorId() != null) {
-            operator = operatorRepository.findByOperatorId(request.getOperatorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getOperatorId()));
-        }
-        
+        Operator operator = signedInOperator.forNewRecord(request.getOperatorId());
+
         PackagingRecord record = dtoMapper.toEntity(request, batch, equipment, operator);
         PackagingRecord createdRecord = packagingRecordService.createPackagingRecord(record);
         PackagingRecordResponse response = dtoMapper.toResponse(createdRecord);
@@ -114,6 +114,8 @@ public class PackagingRecordController {
     }
 
     @PutMapping("/{recordId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Update packaging record", description = "Updates an existing packaging record")
     public ResponseEntity<PackagingRecordResponse> updatePackagingRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId,
@@ -137,18 +139,16 @@ public class PackagingRecordController {
                     .orElseThrow(() -> new IllegalArgumentException("Equipment not found with ID: " + request.getEquipmentId()));
             existingRecord.setEquipmentId(equipment.getId());
         }
-        if (request.getOperatorId() != null) {
-            Operator operator = operatorRepository.findByOperatorId(request.getOperatorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getOperatorId()));
-            existingRecord.setOperator(operator);
-        }
-        
+        // The operator of a record is the person who recorded it: it is set on creation and never
+        // reassigned by an edit (audit trail).
         PackagingRecord updatedRecord = packagingRecordService.updatePackagingRecord(recordId, existingRecord);
         PackagingRecordResponse response = dtoMapper.toResponse(updatedRecord);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{recordId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Delete packaging record", description = "Deletes a packaging record by its ID")
     public ResponseEntity<Void> deletePackagingRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId) {
@@ -157,6 +157,8 @@ public class PackagingRecordController {
     }
 
     @PostMapping("/{recordId}/mark-export-ready")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Mark packaging record as export ready", description = "Marks a packaging record as ready for export")
     public ResponseEntity<PackagingRecordResponse> markExportReady(
             @Parameter(description = "Record ID") @PathVariable String recordId,

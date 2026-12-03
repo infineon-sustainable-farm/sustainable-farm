@@ -1,6 +1,8 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.batch.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
 import com.infineonbit.sustainablefarm.core.security.SharedRead;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.dto.request.BatchCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.dto.request.BatchStatusAdvanceRequest;
@@ -43,6 +45,8 @@ public class BatchController {
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Create a new batch", description = "Creates a new batch with the provided details")
     public ResponseEntity<BatchResponse> createBatch(@Valid @RequestBody BatchCreateRequest request) {
         Batch batch = dtoMapper.toEntity(request);
@@ -72,6 +76,8 @@ public class BatchController {
     }
 
     @PutMapping("/{batchId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Update batch", description = "Updates an existing batch")
     public ResponseEntity<BatchResponse> updateBatch(
             @Parameter(description = "Batch ID") @PathVariable String batchId,
@@ -89,6 +95,8 @@ public class BatchController {
     }
 
     @DeleteMapping("/{batchId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Delete batch", description = "Deletes a batch by its ID")
     public ResponseEntity<Void> deleteBatch(
             @Parameter(description = "Batch ID") @PathVariable String batchId) {
@@ -97,6 +105,8 @@ public class BatchController {
     }
 
     @PostMapping("/{batchId}/advance-status")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Advance batch status", description = "Advances batch status to next stage following business rules")
     public ResponseEntity<BatchResponse> advanceBatchStatus(
             @Parameter(description = "Batch ID") @PathVariable String batchId,
@@ -107,6 +117,8 @@ public class BatchController {
     }
 
     @PutMapping("/{batchId}/status")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Set batch status", description = "Manually sets batch status (for operations like REJECTED)")
     public ResponseEntity<BatchResponse> setBatchStatus(
             @Parameter(description = "Batch ID") @PathVariable String batchId,

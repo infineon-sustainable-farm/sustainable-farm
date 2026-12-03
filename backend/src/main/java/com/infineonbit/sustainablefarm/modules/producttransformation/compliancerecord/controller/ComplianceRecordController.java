@@ -1,6 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.compliancerecord.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
+import com.infineonbit.sustainablefarm.modules.producttransformation.operator.service.SignedInOperator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.compliancerecord.dto.request.ComplianceRecordCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.compliancerecord.dto.request.ComplianceRecordUpdateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.compliancerecord.dto.response.ComplianceRecordResponse;
@@ -8,7 +11,6 @@ import com.infineonbit.sustainablefarm.modules.producttransformation.batch.model
 import com.infineonbit.sustainablefarm.modules.producttransformation.compliancerecord.model.ComplianceRecord;
 import com.infineonbit.sustainablefarm.modules.producttransformation.operator.model.Operator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.repository.BatchRepository;
-import com.infineonbit.sustainablefarm.modules.producttransformation.operator.repository.OperatorRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.compliancerecord.service.ComplianceRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,32 +39,30 @@ public class ComplianceRecordController {
 
     private final ComplianceRecordService complianceRecordService;
     private final BatchRepository batchRepository;
-    private final OperatorRepository operatorRepository;
+    private final SignedInOperator signedInOperator;
     private final DtoMapper dtoMapper;
 
     @Autowired
     public ComplianceRecordController(ComplianceRecordService complianceRecordService,
                                     BatchRepository batchRepository,
-                                    OperatorRepository operatorRepository,
+                                    SignedInOperator signedInOperator,
                                     DtoMapper dtoMapper) {
         this.complianceRecordService = complianceRecordService;
         this.batchRepository = batchRepository;
-        this.operatorRepository = operatorRepository;
+        this.signedInOperator = signedInOperator;
         this.dtoMapper = dtoMapper;
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.AUDITOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Create a new compliance record", description = "Creates a new HACCP compliance record")
     public ResponseEntity<ComplianceRecordResponse> createComplianceRecord(@Valid @RequestBody ComplianceRecordCreateRequest request) {
         Batch batch = batchRepository.findByBatchId(request.getBatchId())
                 .orElseThrow(() -> new IllegalArgumentException("Batch not found with ID: " + request.getBatchId()));
         
-        Operator auditor = null;
-        if (request.getAuditorId() != null) {
-            auditor = operatorRepository.findByOperatorId(request.getAuditorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getAuditorId()));
-        }
-        
+        Operator auditor = signedInOperator.forNewRecord(request.getAuditorId());
+
         ComplianceRecord record = dtoMapper.toEntity(request, batch, auditor);
         ComplianceRecord createdRecord = complianceRecordService.createComplianceRecord(record);
         ComplianceRecordResponse response = dtoMapper.toResponse(createdRecord);
@@ -103,6 +103,8 @@ public class ComplianceRecordController {
     }
 
     @PutMapping("/{recordId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.AUDITOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Update compliance record", description = "Updates an existing compliance record")
     public ResponseEntity<ComplianceRecordResponse> updateComplianceRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId,
@@ -121,11 +123,8 @@ public class ComplianceRecordController {
         if (request.getEvidence() != null) {
             existingRecord.setEvidence(request.getEvidence());
         }
-        if (request.getAuditorId() != null) {
-            Operator auditor = operatorRepository.findByOperatorId(request.getAuditorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getAuditorId()));
-            existingRecord.setAuditor(auditor);
-        }
+        // The auditor of a record is the person who recorded it: it is set on creation and never
+        // reassigned by an edit (audit trail).
         if (request.getAuditDate() != null) {
             existingRecord.setAuditDate(request.getAuditDate());
         }
@@ -139,6 +138,8 @@ public class ComplianceRecordController {
     }
 
     @DeleteMapping("/{recordId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.AUDITOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Delete compliance record", description = "Deletes a compliance record by its ID")
     public ResponseEntity<Void> deleteComplianceRecord(
             @Parameter(description = "Record ID") @PathVariable String recordId) {

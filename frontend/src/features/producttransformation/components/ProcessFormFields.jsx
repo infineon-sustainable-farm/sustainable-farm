@@ -44,39 +44,28 @@ export function PeriodFields({ startTime, endTime, onStartChange, onEndChange })
 
 /**
  * The machine is picked among the machines of Machinery, which owns them (`onEquipmentChange`
- * receives the equipment ID); a missing one is added there, through the owner link.
+ * receives the equipment ID); a missing one is added there, through the owner link. The operator
+ * of the record is the signed-in person (issue #118), so there is nothing to pick here.
  */
-export function AssignmentFields({ equipmentId, operatorId, onEquipmentChange, onOperatorChange, equipment, operators }) {
+export function AssignmentFields({ equipmentId, onEquipmentChange, equipment }) {
   const { t } = useTranslation('producttransformation');
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <OwnedResourceSelect
-        label={t('washSort.equipment')}
-        value={equipmentId}
-        onChange={onEquipmentChange}
-        options={equipment}
-        getOptionValue={(item) => item.equipmentId}
-        getOptionLabel={(item) =>
-          t('washSort.equipmentOption', {
-            name: item.equipmentName,
-            status: equipmentStatusLabel(item.maintenanceStatus),
-          })
-        }
-        placeholder={t('washSort.noEquipment')}
-        owner={OWNER_LINKS.equipment}
-        showOwnerLinkAlways
-      />
-      <Field label={t('washSort.operator')}>
-        <Select value={operatorId} onChange={onOperatorChange}>
-          <option value="">{t('washSort.noOperator')}</option>
-          {operators.map((operator) => (
-            <option key={operator.operatorId} value={operator.operatorId}>
-              {operator.operatorName}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    </div>
+    <OwnedResourceSelect
+      label={t('washSort.equipment')}
+      value={equipmentId}
+      onChange={onEquipmentChange}
+      options={equipment}
+      getOptionValue={(item) => item.equipmentId}
+      getOptionLabel={(item) =>
+        t('washSort.equipmentOption', {
+          name: item.equipmentName,
+          status: equipmentStatusLabel(item.maintenanceStatus),
+        })
+      }
+      placeholder={t('washSort.noEquipment')}
+      owner={OWNER_LINKS.equipment}
+      showOwnerLinkAlways
+    />
   );
 }
 

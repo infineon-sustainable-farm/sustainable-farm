@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BatchList from './BatchList';
+import { AccessContext } from '../../../shared/auth/accessContext';
 import { batchApi } from '../api/batchApi';
 
 vi.mock('../api/batchApi', () => ({
@@ -42,6 +43,23 @@ beforeEach(() => {
   batchApi.getAllBatches.mockResolvedValue(BATCHES.map((batch) => ({ ...batch })));
   batchApi.advanceBatchStatus.mockResolvedValue({});
 });
+
+const renderAs = (role) =>
+  render(
+    <AccessContext.Provider
+      value={{
+        enabled: true,
+        user: {
+          globalRole: 'MEMBER',
+          moduleAccess: { producttransformation: { role, writes: true } },
+        },
+      }}
+    >
+      <MemoryRouter>
+        <BatchList />
+      </MemoryRouter>
+    </AccessContext.Provider>,
+  );
 
 describe('BatchList', () => {
   it('loads and renders batches with quantity, status and origin', async () => {
@@ -134,5 +152,21 @@ describe('BatchList', () => {
 
     expect(await screen.findByText('Unauthorized')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Try again/i })).toBeTruthy();
+  });
+
+  it('hides Advance from a role that cannot manage batches', async () => {
+    renderAs('OPERATOR');
+    await screen.findByText('B-001');
+
+    const row = screen.getByText('B-001').closest('tr');
+    expect(within(row).queryByRole('button', { name: /Advance/i })).toBeNull();
+  });
+
+  it('shows Advance to a supervisor', async () => {
+    renderAs('SUPERVISOR');
+    await screen.findByText('B-001');
+
+    const row = screen.getByText('B-001').closest('tr');
+    expect(within(row).getByRole('button', { name: /Advance/i })).toBeTruthy();
   });
 });
