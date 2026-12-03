@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CircleAlert, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, Input } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useEurXofRate } from "../hooks/useEurXofRate";
 import { useSaveEurXofRate } from "../hooks/useSaveEurXofRate";
 import { formatTimestamp } from "../utils/format";
@@ -30,6 +31,7 @@ function formatRate(rate, language) {
  */
 export default function ExchangeRateSection() {
     const { t, i18n } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     const query = useEurXofRate();
     const { data: rate, isPending, isError } = query;
     const saveRate = useSaveEurXofRate();
@@ -129,19 +131,21 @@ export default function ExchangeRateSection() {
                                     <p className="mt-0.5 text-xs text-text-muted">{t("fertilizer.rate.noneHint")}</p>
                                 </div>
                             )}
-                            <Button
-                                ref={editButtonRef}
-                                variant="secondary"
-                                icon={Pencil}
-                                onClick={openForm}
-                                aria-label={t("fertilizer.rate.editLabel")}
-                            >
-                                {t("fertilizer.rate.edit")}
-                            </Button>
+                            {canEdit && (
+                                <Button
+                                    ref={editButtonRef}
+                                    variant="secondary"
+                                    icon={Pencil}
+                                    onClick={openForm}
+                                    aria-label={t("fertilizer.rate.editLabel")}
+                                >
+                                    {t("fertilizer.rate.edit")}
+                                </Button>
+                            )}
                         </div>
                     )}
 
-                    {isEditing && (
+                    {canEdit && isEditing && (
                         <form noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="flex flex-col gap-3">
                             {formError && <FormAlert>{formError}</FormAlert>}
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-3">

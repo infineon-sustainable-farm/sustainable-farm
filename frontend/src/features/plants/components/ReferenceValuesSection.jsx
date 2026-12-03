@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, EmptyState } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useCreateParam } from "../../../shared/hooks/useCreateParam";
 import { useGrowthPhaseShares } from "../hooks/useGrowthPhaseShares";
 import { useSaveGrowthPhaseShare } from "../hooks/useSaveGrowthPhaseShare";
@@ -26,6 +27,7 @@ const SUBTITLE_CLASS = "text-sm font-semibold text-text";
  */
 export default function ReferenceValuesSection() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     const references = useVarietyReferences();
     const shares = useGrowthPhaseShares();
     const saveReference = useSaveVarietyReference();
@@ -34,7 +36,7 @@ export default function ReferenceValuesSection() {
     const [dialogReference, setDialogReference] = useState(undefined);
     // "?create=variety": another module sent the user here to add a variety (app/ownerLinks.js).
     const [createRequested, clearCreateRequest] = useCreateParam("variety");
-    const shownReference = dialogReference === undefined && createRequested ? null : dialogReference;
+    const shownReference = canEdit && dialogReference === undefined && createRequested ? null : dialogReference;
     const [editingShareCode, setEditingShareCode] = useState(null);
 
     function openReferenceForm(reference) {
@@ -76,9 +78,11 @@ export default function ReferenceValuesSection() {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className={SUBTITLE_CLASS}>{t("harvest.references.varieties")}</h3>
-                <Button variant="secondary" icon={Plus} onClick={() => openReferenceForm(null)}>
-                    {t("harvest.references.add")}
-                </Button>
+                {canEdit && (
+                    <Button variant="secondary" icon={Plus} onClick={() => openReferenceForm(null)}>
+                        {t("harvest.references.add")}
+                    </Button>
+                )}
             </div>
 
             {references.isPending && <SectionLoading label={t("harvest.references.loading")} />}
@@ -92,7 +96,7 @@ export default function ReferenceValuesSection() {
             )}
 
             {!references.isPending && !references.isError && references.data.length > 0 && (
-                <VarietyReferencesTable references={references.data} onEdit={openReferenceForm} />
+                <VarietyReferencesTable references={references.data} canEdit={canEdit} onEdit={openReferenceForm} />
             )}
 
             <h3 className={SUBTITLE_CLASS}>{t("harvest.references.sharesTitle")}</h3>
@@ -109,6 +113,7 @@ export default function ReferenceValuesSection() {
                                 key={share.code}
                                 share={share}
                                 isEditing={editingShareCode === share.code}
+                                canEdit={canEdit}
                                 saveShare={saveShare}
                                 onEdit={editShare}
                                 onClose={closeShareForm}
@@ -118,7 +123,7 @@ export default function ReferenceValuesSection() {
                 </Card>
             )}
 
-            {shownReference !== undefined && (
+            {canEdit && shownReference !== undefined && (
                 <VarietyReferenceModal
                     reference={shownReference}
                     isSubmitting={saveReference.isPending}

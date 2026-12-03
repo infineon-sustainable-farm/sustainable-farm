@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { Button, Card, EmptyState, PageHeader } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useSaveScenario } from "../hooks/useSaveScenario";
 import { useScenarioAnalysis } from "../hooks/useScenarioAnalysis";
 import { useScenarios } from "../hooks/useScenarios";
@@ -30,6 +31,7 @@ import YieldIncreaseSimulator from "./YieldIncreaseSimulator";
  */
 export default function ScenarioAnalysisPage() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     const [searchParams, setSearchParams] = useSearchParams();
     const scenarios = useScenarios();
     const saveScenario = useSaveScenario();
@@ -108,7 +110,7 @@ export default function ScenarioAnalysisPage() {
                 />
             )}
 
-            {scenarios.isSuccess && list.length === 0 && (
+            {canEdit && scenarios.isSuccess && list.length === 0 && (
                 <Card>
                     <EmptyState
                         title={t("scenarios.emptyTitle")}
@@ -126,7 +128,7 @@ export default function ScenarioAnalysisPage() {
                 <ErrorBox
                     title={t("scenarios.unknownTitle")}
                     message={unknown.isError ? unknown.error.message : t("scenarios.unknownLooking")}
-                    action={list.length > 0 && (
+                    action={canEdit && list.length > 0 && (
                         <Button onClick={() => changeView({ scenarioId: null })}>
                             {t("scenarios.showScenario", { name: list[0].name })}
                         </Button>
@@ -143,6 +145,7 @@ export default function ScenarioAnalysisPage() {
                         onSelect={(id) => changeView({ scenarioId: id })}
                         onEdit={() => openForm(scenario, "edit")}
                         onAdd={() => openForm(null, "add")}
+                        canEdit={canEdit}
                         editButtonRef={editButtonRef}
                         addButtonRef={addButtonRef}
                     />
@@ -178,7 +181,7 @@ export default function ScenarioAnalysisPage() {
                 </>
             )}
 
-            {formScenario !== undefined && (
+            {canEdit && formScenario !== undefined && (
                 <ScenarioFormModal
                     scenario={formScenario}
                     isSubmitting={saveScenario.isPending}

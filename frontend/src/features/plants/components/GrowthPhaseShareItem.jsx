@@ -13,7 +13,7 @@ const SHARE_PATTERN = /^\d(\.\d{1,3})?$/;
  * corrects, if any. Edit opens a small form in place, as for the exchange
  * rate; only one phase is edited at a time.
  */
-export default function GrowthPhaseShareItem({ share, isEditing, saveShare, onEdit, onClose }) {
+export default function GrowthPhaseShareItem({ share, isEditing, canEdit, saveShare, onEdit, onClose }) {
     const { t, i18n } = useTranslation("plants");
     const phase = formatEnum("growthPhase", share.code);
     // German nouns keep their capital inside a sentence.
@@ -119,20 +119,22 @@ export default function GrowthPhaseShareItem({ share, isEditing, saveShare, onEd
                                 : t("harvest.references.sourceDefault", { source: formatText(share.source) })}
                         </p>
                     </div>
-                    <Button
-                        ref={editButtonRef}
-                        variant="secondary"
-                        size="sm"
-                        icon={Pencil}
-                        onClick={openForm}
-                        aria-label={t("harvest.references.editShare", { phase: phaseInSentence })}
-                    >
-                        {t("common:actions.edit")}
-                    </Button>
+                    {canEdit && (
+                        <Button
+                            ref={editButtonRef}
+                            variant="secondary"
+                            size="sm"
+                            icon={Pencil}
+                            onClick={openForm}
+                            aria-label={t("harvest.references.editShare", { phase: phaseInSentence })}
+                        >
+                            {t("common:actions.edit")}
+                        </Button>
+                    )}
                 </div>
             )}
 
-            {isEditing && (
+            {canEdit && isEditing && (
                 <form noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="flex flex-col gap-3">
                     {heading}
                     {formError && <FormAlert>{formError}</FormAlert>}

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { AccessContext } from "../../../shared/auth/accessContext";
 import HarvestMaturityPage from "./HarvestMaturityPage";
 import { LocationProbe } from "../../../test/LocationProbe";
 
@@ -21,14 +22,16 @@ vi.mock("../api/plantsApi", async (importOriginal) => ({
     fetchGrowthPhaseShares: vi.fn().mockResolvedValue([]),
 }));
 
-function renderAt(url) {
+function renderAt(url, access = { enabled: false, user: null }) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
         <QueryClientProvider client={client}>
-            <MemoryRouter initialEntries={[url]}>
-                <HarvestMaturityPage />
-                <LocationProbe />
-            </MemoryRouter>
+            <AccessContext.Provider value={access}>
+                <MemoryRouter initialEntries={[url]}>
+                    <HarvestMaturityPage />
+                    <LocationProbe />
+                </MemoryRouter>
+            </AccessContext.Provider>
         </QueryClientProvider>,
     );
 }
@@ -59,5 +62,15 @@ describe("Harvest & maturity create links", () => {
         renderAt("/plants/harvest-maturity");
         expect(await screen.findByRole("heading", { name: "Reference values" })).toBeInTheDocument();
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("does not open a linked write form or show the record action to a plants reader", async () => {
+        renderAt("/plants/harvest-maturity?create=1", {
+            enabled: true,
+            user: { globalRole: "MEMBER", moduleAccess: { plants: { role: "VIEWER", writes: false } } },
+        });
+        expect(await screen.findByRole("heading", { name: "Harvest & Maturity" })).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Record a harvest" })).not.toBeInTheDocument();
     });
 });

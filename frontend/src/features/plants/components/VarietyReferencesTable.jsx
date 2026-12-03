@@ -4,7 +4,7 @@ import { Button, Card, Table } from "../../../shared/ui";
 import { formatKilograms, formatSeason, formatText } from "../utils/format";
 
 /** The reference of each variety, in the order of the API, each with an Edit button. */
-export default function VarietyReferencesTable({ references, onEdit }) {
+export default function VarietyReferencesTable({ references, canEdit = true, onEdit }) {
     const { t } = useTranslation("plants");
     const columns = [
         {
@@ -46,7 +46,7 @@ export default function VarietyReferencesTable({ references, onEdit }) {
                 rows={references}
                 caption={t("harvest.references.varieties")}
                 className="text-sm"
-                rowActions={(reference) => (
+                rowActions={(reference) => canEdit && (
                     <Button
                         variant="secondary"
                         size="sm"

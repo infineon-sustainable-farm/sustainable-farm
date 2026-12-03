@@ -118,6 +118,7 @@ export default function ScenarioBaselineSection({
     onSelect,
     onEdit,
     onAdd,
+    canEdit,
     editButtonRef,
     addButtonRef,
 }) {
@@ -151,19 +152,23 @@ export default function ScenarioBaselineSection({
                             </div>
                         </div>
                     )}
-                    <Button
-                        ref={editButtonRef}
-                        variant="secondary"
-                        size="sm"
-                        icon={Pencil}
-                        onClick={onEdit}
-                        aria-label={t("scenarios.editName", { name: scenario.name })}
-                    >
-                        {t("scenarios.baseline.edit")}
-                    </Button>
-                    <Button ref={addButtonRef} variant="secondary" size="sm" icon={Plus} onClick={onAdd}>
-                        {t("scenarios.baseline.add")}
-                    </Button>
+                    {canEdit && (
+                        <>
+                            <Button
+                                ref={editButtonRef}
+                                variant="secondary"
+                                size="sm"
+                                icon={Pencil}
+                                onClick={onEdit}
+                                aria-label={t("scenarios.editName", { name: scenario.name })}
+                            >
+                                {t("scenarios.baseline.edit")}
+                            </Button>
+                            <Button ref={addButtonRef} variant="secondary" size="sm" icon={Plus} onClick={onAdd}>
+                                {t("scenarios.baseline.add")}
+                            </Button>
+                        </>
+                    )}
                 </div>
             </div>
 

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../../../shared/api/client";
+import { AccessContext } from "../../../shared/auth/accessContext";
 import FertilizerPlansSection from "./FertilizerPlansSection";
 
 const PLANNED = {
@@ -47,13 +48,15 @@ vi.mock("../../../shared/api/client", () => ({
     },
 }));
 
-function renderSection() {
+function renderSection(access = { enabled: false, user: null }) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
         <QueryClientProvider client={client}>
-            <MemoryRouter>
-                <FertilizerPlansSection />
-            </MemoryRouter>
+            <AccessContext.Provider value={access}>
+                <MemoryRouter>
+                    <FertilizerPlansSection />
+                </MemoryRouter>
+            </AccessContext.Provider>
         </QueryClientProvider>
     );
 }
@@ -84,6 +87,30 @@ describe("the planned applications of Fertilizer Inventory", () => {
         expect(within(comparison).getByText("-20 kg")).toBeInTheDocument();
         expect(within(comparison).getByText("-33.3%")).toBeInTheDocument();
         expect(screen.getByText("1 Jan 2026 – 31 Dec 2026 · costs at last purchase price")).toBeInTheDocument();
+    });
+
+    it("hides plan and row write actions from a plants reader", async () => {
+        renderSection({
+            enabled: true,
+            user: { globalRole: "MEMBER", moduleAccess: { plants: { role: "VIEWER", writes: false } } },
+        });
+        const table = await screen.findByRole("table", { name: "Planned applications" });
+
+        expect(screen.queryByRole("button", { name: "Plan an application" })).not.toBeInTheDocument();
+        expect(within(table).queryByRole("button", { name: /Mark done:/ })).not.toBeInTheDocument();
+        expect(within(table).queryByRole("button", { name: /Cancel:/ })).not.toBeInTheDocument();
+    });
+
+    it("keeps plan and row write actions for a plants editor", async () => {
+        renderSection({
+            enabled: true,
+            user: { globalRole: "MEMBER", moduleAccess: { plants: { role: "EDITOR", writes: true } } },
+        });
+        const table = await screen.findByRole("table", { name: "Planned applications" });
+
+        expect(await screen.findByRole("button", { name: "Plan an application" })).toBeInTheDocument();
+        expect(within(table).getAllByRole("button", { name: /Mark done:/ })).toHaveLength(2);
+        expect(within(table).getAllByRole("button", { name: /Cancel:/ })).toHaveLength(2);
     });
 
     it("plans an application on a block picked from the farm referential", async () => {

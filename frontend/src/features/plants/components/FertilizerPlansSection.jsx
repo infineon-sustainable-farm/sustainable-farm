@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, EmptyState, Input, Select } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import {
     useCancelFertilizerPlan,
     useCompleteFertilizerPlan,
@@ -61,6 +62,7 @@ function periodLabel(comparison, t) {
  */
 export default function FertilizerPlansSection() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     // Raw values as the API takes them; an empty string means "no filter".
     const [status, setStatus] = useState("");
     const [from, setFrom] = useState("");
@@ -109,7 +111,7 @@ export default function FertilizerPlansSection() {
         setPlanToCancel(null);
     }
 
-    const planButton = (
+    const planButton = canEdit && (
         <Button variant="secondary" icon={Plus} onClick={openPlanForm}>
             {t("fertilizer.plans.planAction")}
         </Button>
@@ -179,7 +181,12 @@ export default function FertilizerPlansSection() {
             )}
 
             {plans.isSuccess && plans.data.length > 0 && (
-                <FertilizerPlansTable plans={plans.data} onComplete={openCompletion} onCancel={openCancellation} />
+                <FertilizerPlansTable
+                    plans={plans.data}
+                    canEdit={canEdit}
+                    onComplete={openCompletion}
+                    onCancel={openCancellation}
+                />
             )}
 
             <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -235,7 +242,7 @@ export default function FertilizerPlansSection() {
                 <FertilizerPlanComparisonTable rows={comparison.data.rows} />
             )}
 
-            {isPlanning && (
+            {canEdit && isPlanning && (
                 <PlanApplicationModal
                     today={today}
                     isSubmitting={planApplication.isPending}
@@ -245,7 +252,7 @@ export default function FertilizerPlansSection() {
                 />
             )}
 
-            {planToComplete && (
+            {canEdit && planToComplete && (
                 <CompletePlanModal
                     plan={planToComplete}
                     today={today}
@@ -256,7 +263,7 @@ export default function FertilizerPlansSection() {
                 />
             )}
 
-            {planToCancel && (
+            {canEdit && planToCancel && (
                 <CancelPlanModal
                     plan={planToCancel}
                     isSubmitting={cancelPlan.isPending}
