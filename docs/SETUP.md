@@ -72,7 +72,7 @@ In the `dev` profile every person of the demo directory gets an account at the f
 
 The demo people carry the first names of the project contributors, each one on the module they own.
 
-| Email (`@farm.test`) | Roles | What it shows |
+| Email (`@farm.demo`) | Roles | What it shows |
 |---|---|---|
 | `wilfried` | Platform admin | Lands on the Administration screen: accounts, invitations, roles; opens every module |
 | `rayane` | Editor of machinery | One module only: the sign-in goes straight into machinery |
