@@ -10,7 +10,10 @@ import { useSlotRegistrations } from "../hooks/useScheduling";
  */
 const HIDDEN_STATUSES = new Set(["CANCELLED"]);
 
-const CELL = "border-b border-border-subtle p-3 align-top";
+// Grid lines in the light teal of the theme; the header and the time column in dark green
+// (primary-pressed), white text (ALIX6S's reference rendering, mapped onto the brand tokens).
+const CELL = "border-b border-r border-primary-tint p-3 align-top";
+const HEAD_CELL = "sticky top-0 border-r border-on-primary/15 bg-primary-pressed px-3 py-2.5 text-on-primary";
 
 function isSlotFull(slot) {
     return slot.status === "FULL" || slot.booked >= slot.maxCapacity;
@@ -21,8 +24,10 @@ function BookedPill({ slot }) {
     const isFull = isSlotFull(slot);
     return (
         <span
-            className={`inline-block rounded-pill px-2 py-0.5 text-xs font-semibold ${
-                isFull ? "bg-error-bg text-error-fg" : "bg-primary-tint text-primary"
+            className={`inline-block rounded-pill border px-2 py-0.5 text-xs font-semibold ${
+                isFull
+                    ? "border-error-fg/30 bg-error-bg text-error-fg"
+                    : "border-primary/30 bg-primary-tint text-primary-pressed"
             }`}
         >
             {isFull
@@ -107,11 +112,11 @@ export default function SchedulingGrid({ rows, days, slotsByCell, onEdit, onCanc
 
     return (
         <div className="overflow-x-auto rounded-card border border-border-subtle bg-surface-raised shadow-raised">
-            <table className="w-full border-separate border-spacing-0 text-sm">
+            <table className="w-full border-separate border-spacing-0 text-xs">
                 <caption className="sr-only">{t("scheduling.title")}</caption>
                 <thead>
                     <tr>
-                        <th scope="col" className="w-20 border-b border-border-divider px-3 py-2 text-left">
+                        <th scope="col" className={`${HEAD_CELL} w-20 text-left`}>
                             <span className="sr-only">{t("scheduling.timeSlot")}</span>
                         </th>
                         {days.map((day) => {
@@ -121,14 +126,14 @@ export default function SchedulingGrid({ rows, days, slotsByCell, onEdit, onCanc
                                 <th
                                     key={iso}
                                     scope="col"
-                                    className="border-b border-border-divider px-3 py-2 text-center font-normal text-text-muted"
+                                    className={`${HEAD_CELL} text-center font-normal`}
                                 >
                                     <span className="block text-xs font-semibold uppercase">
                                         {format.weekdayShort(day)}
                                     </span>
                                     <span
                                         className={`mt-0.5 inline-block rounded-pill px-2 py-0.5 text-xs font-semibold ${
-                                            isToday ? "bg-primary text-on-primary" : "bg-neutral-bg text-neutral-fg"
+                                            isToday ? "bg-primary text-on-primary" : "bg-on-primary/15 text-on-primary/80"
                                         }`}
                                     >
                                         {day.getDate()}
@@ -140,10 +145,10 @@ export default function SchedulingGrid({ rows, days, slotsByCell, onEdit, onCanc
                 </thead>
                 <tbody>
                     {rows.map((row) => (
-                        <tr key={row.key} className="hover:bg-surface-muted">
+                        <tr key={row.key} className="hover:bg-primary-tint/50">
                             <th
                                 scope="row"
-                                className="border-b border-border-subtle px-3 py-3 text-center text-xs font-semibold whitespace-nowrap text-text"
+                                className="border-r border-b border-primary-tint bg-primary-pressed/95 px-3 py-3 text-center text-xs font-semibold whitespace-nowrap text-on-primary uppercase"
                             >
                                 {format.timeRange(row.startTime, row.endTime)}
                             </th>
