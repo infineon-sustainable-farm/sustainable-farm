@@ -12,11 +12,15 @@ import {
  */
 const VISITORS_KEY = ["visitormanagement", "visitors"];
 
-/** Every visitor, used by the directory and the visitor selectors. */
-export function useVisitors() {
+/**
+ * Every visitor, used by the directory and the visitor selectors. `enabled: false` for a role that
+ * may not read the directory (a guide), so the screen does not ask for what the API refuses.
+ */
+export function useVisitors(enabled = true) {
     return useQuery({
         queryKey: VISITORS_KEY,
         queryFn: fetchVisitors,
+        enabled,
     });
 }
 

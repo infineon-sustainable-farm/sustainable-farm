@@ -3,6 +3,8 @@ package com.infineonbit.sustainablefarm.modules.visitormanagement.repository;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.BriefingStatus;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.Registration;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.RegistrationStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface RegistrationRepository extends JpaRepository<Registration, Long> {
 
@@ -30,6 +33,13 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
             @Param("eventId") Long eventId, @Param("statuses") Collection<RegistrationStatus> statuses);
 
     List<Registration> findByStatus(RegistrationStatus status);
+
+    /** The registrations of the slots a guide leads, one page. */
+    Page<Registration> findByTimeSlot_Guide_Id(Long guideId, Pageable pageable);
+
+    /** The staff id of the guide of the slot of a registration, empty without slot or guide. */
+    @Query("SELECT g.id FROM Registration r JOIN r.timeSlot t JOIN t.guide g WHERE r.id = :id")
+    Optional<Long> findGuideIdById(@Param("id") Long id);
 
     boolean existsByVisitorId(Long visitorId);
 

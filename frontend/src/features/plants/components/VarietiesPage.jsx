@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { Button, Card, EmptyState, ErrorState, PageHeader, Skeleton } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useVarieties, useVarietyBlocks } from "../hooks/useVarieties";
 import { useRecordPlanting } from "../hooks/useRecordPlanting";
 import BlockFilter from "./BlockFilter";
@@ -21,6 +22,7 @@ function RecordPlantingButton({ onClick }) {
 
 export default function VarietiesPage() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     // Raw stored block value ("A"); an empty string means "no filter".
     const [selectedBlock, setSelectedBlock] = useState("");
     const [selectedVariety, setSelectedVariety] = useState(null);
@@ -56,7 +58,7 @@ export default function VarietiesPage() {
             <PageHeader
                 title={t("varieties.title")}
                 subtitle={t("varieties.subtitle")}
-                actions={<RecordPlantingButton onClick={openPlantingForm} />}
+                actions={canEdit && <RecordPlantingButton onClick={openPlantingForm} />}
             />
 
             <BlockFilter
@@ -106,7 +108,7 @@ export default function VarietiesPage() {
                         <EmptyState
                             title={t("varieties.empty")}
                             message=""
-                            action={<RecordPlantingButton onClick={openPlantingForm} />}
+                            action={canEdit && <RecordPlantingButton onClick={openPlantingForm} />}
                         />
                     )}
                 </Card>
@@ -122,7 +124,7 @@ export default function VarietiesPage() {
                 <VarietyDetailModal variety={selectedVariety} onClose={() => setSelectedVariety(null)} />
             )}
 
-            {isRecordingPlanting && (
+            {canEdit && isRecordingPlanting && (
                 <RecordPlantingModal
                     isSubmitting={recordPlanting.isPending}
                     error={recordPlanting.error}

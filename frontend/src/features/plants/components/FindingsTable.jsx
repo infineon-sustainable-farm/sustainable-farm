@@ -73,26 +73,30 @@ export default function FindingsTable({ findings, onTreat, onResolve }) {
             columns={columns}
             rows={findings}
             rowActions={(finding) =>
-                finding.resolvedOn === null && (
+                finding.resolvedOn === null && (onTreat || onResolve) && (
                     <>
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            icon={SprayCan}
-                            onClick={() => onTreat(finding)}
-                            aria-label={t("health.findings.treatLabel", { finding: describeFinding(finding) })}
-                        >
-                            {t("health.findings.treat")}
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            icon={CircleCheckBig}
-                            onClick={() => onResolve(finding)}
-                            aria-label={t("health.findings.resolveLabel", { finding: describeFinding(finding) })}
-                        >
-                            {t("health.findings.resolve")}
-                        </Button>
+                        {onTreat && (
+                            <Button
+                                size="sm"
+                                variant="secondary"
+                                icon={SprayCan}
+                                onClick={() => onTreat(finding)}
+                                aria-label={t("health.findings.treatLabel", { finding: describeFinding(finding) })}
+                            >
+                                {t("health.findings.treat")}
+                            </Button>
+                        )}
+                        {onResolve && (
+                            <Button
+                                size="sm"
+                                variant="secondary"
+                                icon={CircleCheckBig}
+                                onClick={() => onResolve(finding)}
+                                aria-label={t("health.findings.resolveLabel", { finding: describeFinding(finding) })}
+                            >
+                                {t("health.findings.resolve")}
+                            </Button>
+                        )}
                     </>
                 )
             }

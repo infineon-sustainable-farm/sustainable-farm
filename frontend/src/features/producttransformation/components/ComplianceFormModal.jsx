@@ -18,7 +18,6 @@ const emptyForm = () => ({
   result: 'PENDING',
   requirement: '',
   evidence: '',
-  auditorId: '',
   auditDate: todayIsoDate(),
   nextAuditDate: '',
 });
@@ -32,7 +31,6 @@ const toForm = (record) =>
         result: record.result || 'PENDING',
         requirement: record.requirement || '',
         evidence: record.evidence || '',
-        auditorId: record.auditorId || '',
         auditDate: record.auditDate ? String(record.auditDate).slice(0, 10) : todayIsoDate(),
         nextAuditDate: record.nextAuditDate ? String(record.nextAuditDate).slice(0, 10) : '',
       }
@@ -42,7 +40,7 @@ const toForm = (record) =>
  * Create or edit a compliance record. The record ID and the batch are set at creation and
  * read-only afterwards. `onSubmit(form)` returns a promise; it rejects with the server error.
  */
-export default function ComplianceFormModal({ open, editing, batches, auditors, onClose, onSubmit }) {
+export default function ComplianceFormModal({ open, editing, batches, onClose, onSubmit }) {
   const { t } = useTranslation('producttransformation');
   const [form, setForm] = useState(() => toForm(editing));
   const [formError, setFormError] = useState('');
@@ -146,17 +144,6 @@ export default function ComplianceFormModal({ open, editing, batches, auditors, 
             <Input type="date" value={form.nextAuditDate} onChange={update('nextAuditDate')} />
           </Field>
         </div>
-
-        <Field label={t('compliance.auditor')}>
-          <Select value={form.auditorId} onChange={update('auditorId')}>
-            <option value="">{t('compliance.noAuditor')}</option>
-            {auditors.map((operator) => (
-              <option key={operator.operatorId} value={operator.operatorId}>
-                {operator.operatorName}
-              </option>
-            ))}
-          </Select>
-        </Field>
 
         <FormActions onCancel={close} saving={saving} editing={Boolean(editing)} />
       </form>

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ChevronRight, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, EmptyState } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useHarvestStatus } from "../hooks/useHarvestStatus";
 import { useRecordMaturityObservation } from "../hooks/useRecordMaturityObservation";
 import { useVarietyBlocks } from "../hooks/useVarieties";
@@ -52,6 +53,7 @@ function EstimationRules({ today, withinDays }) {
  */
 export default function HarvestStatusSection({ blockCode }) {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     const query = useHarvestStatus({ blockCode });
     const { data, isPending, isError } = query;
     const { data: blocks } = useVarietyBlocks();
@@ -83,9 +85,11 @@ export default function HarvestStatusSection({ blockCode }) {
                     </h2>
                     <p className="text-sm text-text-muted">{t("harvest.status.subtitle")}</p>
                 </div>
-                <Button ref={recordButtonRef} variant="secondary" icon={Plus} onClick={openObservationForm}>
-                    {t("harvest.status.record")}
-                </Button>
+                {canEdit && (
+                    <Button ref={recordButtonRef} variant="secondary" icon={Plus} onClick={openObservationForm}>
+                        {t("harvest.status.record")}
+                    </Button>
+                )}
             </div>
 
             {isPending && <SectionLoading label={t("harvest.status.loading")} />}
@@ -112,7 +116,7 @@ export default function HarvestStatusSection({ blockCode }) {
                 </>
             )}
 
-            {isRecordingObservation && (
+            {canEdit && isRecordingObservation && (
                 <RecordMaturityObservationModal
                     blocks={blocks ?? []}
                     isSubmitting={recordObservation.isPending}

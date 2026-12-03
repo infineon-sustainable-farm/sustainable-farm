@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.equipment.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.equipment.dto.request.EquipmentUpdateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.equipment.dto.response.EquipmentResponse;
@@ -65,6 +67,8 @@ public class EquipmentController {
     }
 
     @PutMapping("/{equipmentId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Update the product transformation attributes of a machine",
             description = "Updates type, capacity, energy consumption, location and last maintenance date; "
                     + "the machine itself (name, status) is changed in machinery")

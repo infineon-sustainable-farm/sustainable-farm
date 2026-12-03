@@ -1,6 +1,9 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.dryingrun.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
+import com.infineonbit.sustainablefarm.modules.producttransformation.operator.service.SignedInOperator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dryingrun.dto.request.DryingRunCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dryingrun.dto.request.DryingRunUpdateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dryingrun.dto.response.DryingRunResponse;
@@ -10,7 +13,6 @@ import com.infineonbit.sustainablefarm.modules.producttransformation.equipment.m
 import com.infineonbit.sustainablefarm.modules.producttransformation.operator.model.Operator;
 import com.infineonbit.sustainablefarm.modules.producttransformation.batch.repository.BatchRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.equipment.service.EquipmentService;
-import com.infineonbit.sustainablefarm.modules.producttransformation.operator.repository.OperatorRepository;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dryingrun.service.DryingRunService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,23 +42,25 @@ public class DryingRunController {
     private final DryingRunService dryingRunService;
     private final BatchRepository batchRepository;
     private final EquipmentService equipmentService;
-    private final OperatorRepository operatorRepository;
+    private final SignedInOperator signedInOperator;
     private final DtoMapper dtoMapper;
 
     @Autowired
     public DryingRunController(DryingRunService dryingRunService,
                              BatchRepository batchRepository,
                              EquipmentService equipmentService,
-                             OperatorRepository operatorRepository,
+                             SignedInOperator signedInOperator,
                              DtoMapper dtoMapper) {
         this.dryingRunService = dryingRunService;
         this.batchRepository = batchRepository;
         this.equipmentService = equipmentService;
-        this.operatorRepository = operatorRepository;
+        this.signedInOperator = signedInOperator;
         this.dtoMapper = dtoMapper;
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Create a new drying run", description = "Creates a new drying process record")
     public ResponseEntity<DryingRunResponse> createDryingRun(@Valid @RequestBody DryingRunCreateRequest request) {
         Batch batch = batchRepository.findByBatchId(request.getBatchId())
@@ -68,12 +72,8 @@ public class DryingRunController {
                     .orElseThrow(() -> new IllegalArgumentException("Equipment not found with ID: " + request.getEquipmentId()));
         }
         
-        Operator operator = null;
-        if (request.getOperatorId() != null) {
-            operator = operatorRepository.findByOperatorId(request.getOperatorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getOperatorId()));
-        }
-        
+        Operator operator = signedInOperator.forNewRecord(request.getOperatorId());
+
         DryingRun run = dtoMapper.toEntity(request, batch, equipment, operator);
         DryingRun createdRun = dryingRunService.createDryingRun(run);
         DryingRunResponse response = dtoMapper.toResponse(createdRun);
@@ -114,6 +114,8 @@ public class DryingRunController {
     }
 
     @PutMapping("/{runId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Update drying run", description = "Updates an existing drying run")
     public ResponseEntity<DryingRunResponse> updateDryingRun(
             @Parameter(description = "Run ID") @PathVariable String runId,
@@ -149,18 +151,16 @@ public class DryingRunController {
                     .orElseThrow(() -> new IllegalArgumentException("Equipment not found with ID: " + request.getEquipmentId()));
             existingRun.setEquipmentId(equipment.getId());
         }
-        if (request.getOperatorId() != null) {
-            Operator operator = operatorRepository.findByOperatorId(request.getOperatorId())
-                    .orElseThrow(() -> new IllegalArgumentException("Operator not found with ID: " + request.getOperatorId()));
-            existingRun.setOperator(operator);
-        }
-        
+        // The operator of a record is the person who recorded it: it is set on creation and never
+        // reassigned by an edit (audit trail).
         DryingRun updatedRun = dryingRunService.updateDryingRun(runId, existingRun);
         DryingRunResponse response = dtoMapper.toResponse(updatedRun);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{runId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = {ProductTransformationRoleCatalog.OPERATOR, ProductTransformationRoleCatalog.SUPERVISOR})
     @Operation(summary = "Delete drying run", description = "Deletes a drying run by its ID")
     public ResponseEntity<Void> deleteDryingRun(
             @Parameter(description = "Run ID") @PathVariable String runId) {

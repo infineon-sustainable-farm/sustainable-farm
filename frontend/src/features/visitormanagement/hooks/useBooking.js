@@ -37,10 +37,11 @@ export function useBookings(filters = {}) {
 }
 
 /** Every activity, used by the booking form and the occupancy section. */
-export function useActivities() {
+export function useActivities(enabled = true) {
     return useQuery({
         queryKey: ACTIVITIES_KEY,
         queryFn: fetchActivities,
+        enabled,
     });
 }
 

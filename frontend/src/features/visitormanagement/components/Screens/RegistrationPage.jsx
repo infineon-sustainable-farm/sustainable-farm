@@ -13,6 +13,7 @@ import { useRegisterEventVisitor, useEvents } from "../../hooks/useEvents";
 import { useActivities, useCreateBooking } from "../../hooks/useBooking";
 import { useTimeSlots } from "../../hooks/useScheduling";
 import { Button, Modal, PageHeader } from "../../../../shared/ui";
+import { useVisitorManagementAccess } from "../../hooks/useVisitorManagementAccess";
 import { toIsoDate } from "../../utils/format";
 import { LoadError, LoadingBlock } from "../LoadState";
 import RegistrationForm from "../Forms/RegistrationForm";
@@ -45,10 +46,13 @@ export default function RegistrationPage() {
         refetch,
         isFetching,
     } = useRegistrations();
-    const { data: visitors, isError: visitorsError } = useVisitors();
+    // A guide reads the registrations of its own slots, without the visitor directory or the
+    // activities; RECEPTION and MANAGER run them.
+    const { canOperate } = useVisitorManagementAccess();
+    const { data: visitors, isError: visitorsError } = useVisitors(canOperate);
     const { data: timeSlots } = useTimeSlots();
     const { data: events } = useEvents();
-    const { data: activities } = useActivities();
+    const { data: activities } = useActivities(canOperate);
     const {
         data: availability,
         isPending: availabilityLoading,
@@ -184,9 +188,11 @@ export default function RegistrationPage() {
                             />
                             {t("registration.showCancelled")}
                         </label>
-                        <Button icon={Plus} onClick={openCreate}>
-                            {t("registration.new")}
-                        </Button>
+                        {canOperate && (
+                            <Button icon={Plus} onClick={openCreate}>
+                                {t("registration.new")}
+                            </Button>
+                        )}
                     </>
                 }
             />
@@ -210,17 +216,17 @@ export default function RegistrationPage() {
                         eventsById={eventsById}
                         pendingAction={pendingAction}
                         actionError={actionError}
-                        onAction={handleAction}
-                        onEdit={startEdit}
+                        onAction={canOperate ? handleAction : undefined}
+                        onEdit={canOperate ? startEdit : undefined}
                     />
                     <p className="mt-6 text-xs text-text-muted">{t("registration.footnote")}</p>
                 </>
             )}
 
-            <ProspectsSection />
+            {canOperate && <ProspectsSection />}
 
             <Modal
-                open={formOpen}
+                open={canOperate && formOpen}
                 onClose={resetForm}
                 size="xl"
                 dismissible={!formMutation.isPending}

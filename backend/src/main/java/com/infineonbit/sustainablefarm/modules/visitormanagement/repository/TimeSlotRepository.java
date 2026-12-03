@@ -3,6 +3,8 @@ package com.infineonbit.sustainablefarm.modules.visitormanagement.repository;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.TimeSlot;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.TimeSlotStatus;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +19,17 @@ import java.util.Optional;
 public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
     List<TimeSlot> findByDate(LocalDate date);
+
+    /** The slots a guide leads, one page. */
+    Page<TimeSlot> findByGuide_Id(Long guideId, Pageable pageable);
+
+    /** The ids of the slots a guide leads. */
+    @Query("SELECT t.id FROM TimeSlot t WHERE t.guide.id = :guideId")
+    List<Long> findIdsByGuideId(@Param("guideId") Long guideId);
+
+    /** The staff id of the guide of a slot, empty when the slot has none. */
+    @Query("SELECT g.id FROM TimeSlot t JOIN t.guide g WHERE t.id = :id")
+    Optional<Long> findGuideIdById(@Param("id") Long id);
 
     List<TimeSlot> findByDateAndStatusNot(LocalDate date, TimeSlotStatus excluded);
 

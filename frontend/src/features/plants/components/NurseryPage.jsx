@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, PageHeader } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useAddNurseryBatch } from "../hooks/useAddNurseryBatch";
 import { useNurseryPlannedBlocks } from "../hooks/useNurseryBatches";
 import { useRecordNurseryEvent } from "../hooks/useRecordNurseryEvent";
@@ -41,6 +42,7 @@ function RecordEventButton({ onClick }) {
  */
 export default function NurseryPage() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     // Raw stored block value ("E"); an empty string means "no filter".
     const [selectedBlock, setSelectedBlock] = useState("");
     const [isAddingBatch, setIsAddingBatch] = useState(false);
@@ -87,12 +89,12 @@ export default function NurseryPage() {
             <PageHeader
                 title={t("nursery.title")}
                 subtitle={t("nursery.subtitle")}
-                actions={
+                actions={canEdit && (
                     <>
                         <AddBatchButton onClick={openBatchForm} />
                         <RecordEventButton onClick={openEventForm} />
                     </>
-                }
+                )}
             />
 
             <NurseryAlertsSection />
@@ -107,12 +109,12 @@ export default function NurseryPage() {
 
             <NurseryBatchesSection
                 blockCode={selectedBlock || null}
-                addAction={<AddBatchButton onClick={openBatchForm} />}
+                addAction={canEdit && <AddBatchButton onClick={openBatchForm} />}
             />
 
             <NurseryHistorySection />
 
-            {isAddingBatch && (
+            {canEdit && isAddingBatch && (
                 <AddNurseryBatchModal
                     isSubmitting={addBatch.isPending}
                     error={addBatch.error}
@@ -122,7 +124,7 @@ export default function NurseryPage() {
                 />
             )}
 
-            {isRecordingEvent && (
+            {canEdit && isRecordingEvent && (
                 <RecordNurseryEventModal
                     isSubmitting={recordEvent.isPending}
                     error={recordEvent.error}

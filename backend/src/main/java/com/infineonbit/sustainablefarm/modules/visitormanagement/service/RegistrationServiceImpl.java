@@ -161,6 +161,14 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .map(RegistrationResponse::from);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Page<RegistrationResponse> listRegistrationsOfGuide(Long guideId, int page, int size) {
+        return registrationRepository.findByTimeSlot_Guide_Id(guideId,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")))
+                .map(RegistrationResponse::from);
+    }
+
     // ---------------- Registrations ----------------
 
     @Override

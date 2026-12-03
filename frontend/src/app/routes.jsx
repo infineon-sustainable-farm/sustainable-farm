@@ -10,7 +10,7 @@ import RequireModuleAccess from './RequireModuleAccess'
 /**
  * Route tree of the application, built from the modules (see modules.js):
  *
- * - the sign-in pages (app/auth, ADR 0005), open;
+ * - the sign-in pages (app/auth, ADR 0005) and the public routes of the modules, open;
  * - behind RequireAuth (open without the identity module):
  * - `/`: the launcher, full screen, one tile per integrated module;
  * - modules that opted into the shell: under AppLayout (the module's own sidebar);
@@ -32,6 +32,7 @@ export function buildAppRoutes(modules) {
       errorElement: <RouteError fullScreen />,
       children: [
         ...authRoutes.open,
+        ...modules.flatMap((module) => module.publicRoutes ?? []),
         {
           element: <RequireAuth />,
           children: [

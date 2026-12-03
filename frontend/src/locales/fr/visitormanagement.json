@@ -779,5 +779,12 @@
       },
       "footnote": "Les prospects annulés et refusés sont masqués ici ; la fiche complète reste dans la liste des inscriptions ci-dessus."
     }
+  },
+  "publicSurvey": {
+    "title": "Votre visite",
+    "subtitle": "Dites-nous comment s’est passée votre visite. Pas besoin de compte : votre réponse va directement à l’équipe de la ferme.",
+    "thanksTitle": "Merci !",
+    "thanksMessage": "Votre réponse est enregistrée. Bonne fin de journée à la ferme.",
+    "nextVisitor": "Visiteur suivant"
   }
 }

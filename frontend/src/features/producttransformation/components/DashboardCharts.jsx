@@ -1,4 +1,5 @@
 import {
+  ComposedChart,
   AreaChart,
   Area,
   BarChart,
@@ -17,7 +18,7 @@ import {
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../../../shared/ui';
-import { formatNumber } from '../utils/format';
+import { formatEnum, formatNumber } from '../utils/format';
 
 // Colours and sizes from the tokens of src/index.css, as the machinery charts. The axis ticks are
 // SVG attributes: their font size is the text-xs value as a number.
@@ -51,7 +52,7 @@ function ChartCard({ title, subtitle, rows, emptyMessage, children }) {
   );
 }
 
-/** The five charts of the Product Transformation dashboard, each with its empty state. */
+/** The eight charts of the Product Transformation dashboard, each with its empty state. */
 export default function DashboardCharts({ charts }) {
   const { t } = useTranslation('producttransformation');
 
@@ -174,6 +175,84 @@ export default function DashboardCharts({ charts }) {
           <Legend wrapperStyle={LEGEND_STYLE} />
         </PieChart>
       </ChartCard>
+
+      <ChartCard
+        title={t('dashboard.charts.gradeDistribution')}
+        subtitle={t('dashboard.charts.gradeDistributionSubtitle')}
+        rows={charts.gradeDistribution}
+        emptyMessage={t('dashboard.charts.gradeDistributionEmpty')}
+      >
+        <BarChart data={charts.gradeDistribution} margin={MARGIN}>
+          <CartesianGrid {...GRID} />
+          <XAxis dataKey="grade" tick={AXIS_TICK} />
+          <YAxis tick={AXIS_TICK} />
+          <Tooltip contentStyle={TOOLTIP_STYLE} />
+          <Legend wrapperStyle={LEGEND_STYLE} />
+          <Bar
+            dataKey="quantityKg"
+            name={t('dashboard.charts.gradeSeries')}
+            fill="var(--color-chart-1)"
+            isAnimationActive={false}
+          />
+        </BarChart>
+      </ChartCard>
+
+      <ChartCard
+        title={t('dashboard.charts.batchProcessing')}
+        subtitle={t('dashboard.charts.batchProcessingSubtitle')}
+        rows={charts.batchStatus}
+        emptyMessage={t('dashboard.charts.batchProcessingEmpty')}
+      >
+        <BarChart data={charts.batchStatus.map((row) => ({ ...row, label: formatEnum('batchStatus', row.status) }))} margin={MARGIN}>
+          <CartesianGrid {...GRID} />
+          <XAxis dataKey="label" tick={AXIS_TICK} interval={0} />
+          <YAxis allowDecimals={false} tick={AXIS_TICK} />
+          <Tooltip contentStyle={TOOLTIP_STYLE} />
+          <Legend wrapperStyle={LEGEND_STYLE} />
+          <Bar
+            dataKey="count"
+            name={t('dashboard.charts.batchSeries')}
+            fill="var(--color-chart-2)"
+            isAnimationActive={false}
+          />
+        </BarChart>
+      </ChartCard>
+
+      <div className="lg:col-span-2">
+        <ChartCard
+          title={t('dashboard.charts.processingPerformance')}
+          subtitle={t('dashboard.charts.processingPerformanceSubtitle')}
+          rows={charts.processingPerformance}
+          emptyMessage={t('dashboard.charts.processingPerformanceEmpty')}
+        >
+          <ComposedChart data={charts.processingPerformance} margin={MARGIN}>
+            <CartesianGrid {...GRID} />
+            <XAxis dataKey="batchId" tick={AXIS_TICK} />
+            <YAxis yAxisId="yield" domain={[0, 100]} tick={AXIS_TICK} />
+            <YAxis yAxisId="throughput" orientation="right" tick={AXIS_TICK} />
+            <Tooltip contentStyle={TOOLTIP_STYLE} />
+            <Legend wrapperStyle={LEGEND_STYLE} />
+            <Bar
+              yAxisId="yield"
+              dataKey="yieldPct"
+              name={t('dashboard.charts.yieldSeries')}
+              fill="var(--color-chart-1)"
+              isAnimationActive={false}
+            />
+            <Line
+              yAxisId="throughput"
+              type="monotone"
+              dataKey="throughputKgPerHour"
+              name={t('dashboard.charts.throughputSeries')}
+              stroke="var(--color-chart-2)"
+              strokeWidth={2}
+              dot={{ r: 3, strokeWidth: 0, fill: 'var(--color-chart-2)' }}
+              connectNulls
+              isAnimationActive={false}
+            />
+          </ComposedChart>
+        </ChartCard>
+      </div>
     </div>
   );
 }

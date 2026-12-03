@@ -11,6 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
+import com.infineonbit.sustainablefarm.modules.visitormanagement.service.StaffService;
+import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.RegistrationRepository;
+import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.TimeSlotRepository;
+import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.StaffRepository;
+import com.infineonbit.sustainablefarm.modules.visitormanagement.service.GuideScope;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,11 +29,24 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TimeSlotController.class)
-@Import(CoreExceptionHandler.class)
+@Import({CoreExceptionHandler.class, GuideScope.class})
 class TimeSlotControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    // GuideScope is real: without the identity module it restricts nothing (open access).
+    @MockitoBean
+    private StaffRepository staffRepository;
+
+    @MockitoBean
+    private TimeSlotRepository timeSlotRepository;
+
+    @MockitoBean
+    private RegistrationRepository registrationRepository;
+
+    @MockitoBean
+    private StaffService staffService;
 
     @MockitoBean
     private SchedulingService schedulingService;

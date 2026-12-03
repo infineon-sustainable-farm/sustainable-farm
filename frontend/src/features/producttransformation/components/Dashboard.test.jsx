@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Dashboard from './Dashboard';
 import { dashboardApi } from '../api/dashboardApi';
+import { rawIntakeApi } from '../api/rawIntakeApi';
+import { batchApi } from '../api/batchApi';
+import { washSortApi } from '../api/washSortApi';
+import { dryingApi } from '../api/dryingApi';
 
 vi.mock('../api/dashboardApi', () => ({
   dashboardApi: {
@@ -16,6 +20,10 @@ vi.mock('../api/dashboardApi', () => ({
     getQualityTrendData: vi.fn(),
   },
 }));
+vi.mock('../api/rawIntakeApi', () => ({ rawIntakeApi: { getAllRawIntakes: vi.fn() } }));
+vi.mock('../api/batchApi', () => ({ batchApi: { getAllBatches: vi.fn() } }));
+vi.mock('../api/washSortApi', () => ({ washSortApi: { getAllWashSortRecords: vi.fn() } }));
+vi.mock('../api/dryingApi', () => ({ dryingApi: { getAllDryingRuns: vi.fn() } }));
 
 // Recharts needs a real layout engine; the dashboard assertions only need to prove
 // which chart or empty state is mounted, so the chart primitives are stubbed.
@@ -26,6 +34,7 @@ vi.mock('recharts', () => {
     AreaChart: Container,
     Area: Empty,
     BarChart: Container,
+    ComposedChart: Container,
     Bar: Empty,
     LineChart: Container,
     Line: Empty,
@@ -65,6 +74,10 @@ const CHARTS = {
   energy: [{ name: 'Grid', value: 60 }],
   equipment: [{ equipment: 'Solar dryer 1', utilization: 67 }],
   quality: [{ date: '2026-11-03', passRate: 92.5 }],
+  intakes: [{ batchId: 'B-1', receivedGrade: 'A', receivedQuantityKg: 120 }],
+  batches: [{ batchId: 'B-1', currentStatus: 'DRYING' }],
+  wash: [{ batchId: 'B-1', inputQuantityKg: 120, outputQuantityKg: 110, yieldPercentage: 91.7 }],
+  drying: [{ batchId: 'B-1', durationHours: 10, energyUsageKwh: 40 }],
 };
 
 const mockCharts = () => {
@@ -73,6 +86,10 @@ const mockCharts = () => {
   dashboardApi.getEnergyBreakdownData.mockResolvedValue(CHARTS.energy);
   dashboardApi.getEquipmentUtilizationData.mockResolvedValue(CHARTS.equipment);
   dashboardApi.getQualityTrendData.mockResolvedValue(CHARTS.quality);
+  rawIntakeApi.getAllRawIntakes.mockResolvedValue(CHARTS.intakes);
+  batchApi.getAllBatches.mockResolvedValue(CHARTS.batches);
+  washSortApi.getAllWashSortRecords.mockResolvedValue(CHARTS.wash);
+  dryingApi.getAllDryingRuns.mockResolvedValue(CHARTS.drying);
 };
 
 beforeEach(() => {
@@ -107,6 +124,12 @@ describe('Dashboard', () => {
     expect(screen.getByText('Quality Pass Rate Trend')).toBeTruthy();
     expect(screen.getAllByText('Equipment Utilization').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Energy Consumption Breakdown')).toBeTruthy();
+    expect(screen.getByText('Grade distribution')).toBeTruthy();
+    expect(screen.getByText('Batches per stage')).toBeTruthy();
+    expect(screen.getByText('Processing performance')).toBeTruthy();
+    expect(screen.queryByText('No grade distribution data for this period.')).toBeNull();
+    expect(screen.queryByText('No batch status data for this period.')).toBeNull();
+    expect(screen.queryByText('No processing performance data for this period.')).toBeNull();
     expect(screen.queryByText('No harvest trend data for this period.')).toBeNull();
     expect(screen.queryByText('No production output data for this period.')).toBeNull();
     expect(screen.queryByText('No quality trend data for this period.')).toBeNull();
@@ -121,6 +144,10 @@ describe('Dashboard', () => {
     dashboardApi.getEnergyBreakdownData.mockRejectedValueOnce(new Error('chart down'));
     dashboardApi.getEquipmentUtilizationData.mockResolvedValue([]);
     dashboardApi.getQualityTrendData.mockResolvedValue([]);
+    rawIntakeApi.getAllRawIntakes.mockResolvedValue([]);
+    batchApi.getAllBatches.mockRejectedValueOnce(new Error('batches down'));
+    washSortApi.getAllWashSortRecords.mockResolvedValue([]);
+    dryingApi.getAllDryingRuns.mockResolvedValue([]);
 
     render(<Dashboard />);
 
@@ -129,6 +156,9 @@ describe('Dashboard', () => {
     expect(screen.getByText('No quality trend data for this period.')).toBeTruthy();
     expect(screen.getByText('No equipment data available.')).toBeTruthy();
     expect(screen.getByText('No energy breakdown data available.')).toBeTruthy();
+    expect(screen.getByText('No grade distribution data for this period.')).toBeTruthy();
+    expect(screen.getByText('No batch status data for this period.')).toBeTruthy();
+    expect(screen.getByText('No processing performance data for this period.')).toBeTruthy();
     // A failed chart does not blank the page or trigger the KPI error state.
     expect(screen.queryByText('Retry')).toBeNull();
     expect(screen.getByText('0')).toBeTruthy();

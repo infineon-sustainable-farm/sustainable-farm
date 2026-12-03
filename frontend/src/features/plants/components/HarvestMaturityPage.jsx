@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CircleCheck, Plus } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Button, PageHeader } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useCreateParam } from "../../../shared/hooks/useCreateParam";
 import { useVarietyBlocks } from "../hooks/useVarieties";
 import { useRecordHarvest } from "../hooks/useRecordHarvest";
@@ -56,6 +57,7 @@ function RecordedHarvestMessage({ harvest }) {
  */
 export default function HarvestMaturityPage() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     // Raw stored block value ("A"); an empty string means "no filter".
     const [selectedBlock, setSelectedBlock] = useState("");
     const [isRecordingHarvest, setIsRecordingHarvest] = useState(false);
@@ -63,7 +65,7 @@ export default function HarvestMaturityPage() {
     const [recordedHarvest, setRecordedHarvest] = useState(null);
     // "?create=1": another module sent the user here to record a harvest (app/ownerLinks.js).
     const [createRequested, clearCreateRequest] = useCreateParam();
-    const harvestFormOpen = isRecordingHarvest || createRequested;
+    const harvestFormOpen = canEdit && (isRecordingHarvest || createRequested);
 
     const documentTitle = t("harvest.page.documentTitle");
     useEffect(() => {
@@ -100,7 +102,7 @@ export default function HarvestMaturityPage() {
                 <PageHeader
                     title={t("harvest.page.title")}
                     subtitle={t("harvest.page.subtitle")}
-                    actions={<RecordHarvestButton onClick={openHarvestForm} />}
+                    actions={canEdit && <RecordHarvestButton onClick={openHarvestForm} />}
                 />
                 {/* Always in the page, empty until a harvest is recorded, so the message is announced. */}
                 <div role="status">{recordedHarvest && <RecordedHarvestMessage harvest={recordedHarvest} />}</div>
@@ -118,7 +120,7 @@ export default function HarvestMaturityPage() {
 
             <HarvestsSection
                 blockCode={selectedBlock || null}
-                recordAction={<RecordHarvestButton onClick={openHarvestForm} />}
+                recordAction={canEdit && <RecordHarvestButton onClick={openHarvestForm} />}
             />
 
             {harvestFormOpen && (

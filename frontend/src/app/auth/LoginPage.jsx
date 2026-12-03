@@ -8,6 +8,7 @@ import FormAlert from './FormAlert'
 import PasswordInput from './PasswordInput'
 import { focusOnSurface } from '../styles'
 import { nextPath } from './authPaths'
+import { consumeSessionExpired } from './sessionExpiry'
 import { useAuth } from './useAuth'
 
 /**
@@ -22,9 +23,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  // Read once: the notice stays while the page is open, and is gone at the next visit.
+  const [expired] = useState(consumeSessionExpired)
 
   if (loading) return null
-  if (!enabled || user) return <Navigate to={nextPath(location.search, user)} replace />
+  if (!enabled || user) return <Navigate to={nextPath(location.search)} replace />
 
   async function submit(event) {
     event.preventDefault()
@@ -42,6 +45,7 @@ export default function LoginPage() {
   return (
     <AuthLayout icon={LogIn} title={t('auth.login.title')} subtitle={t('auth.login.subtitle')} footer={<NoAccount />}>
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        {expired && !error && <FormAlert tone="warning">{t('auth.login.sessionExpired')}</FormAlert>}
         <Field label={t('auth.fields.email')} required>
           <Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
         </Field>

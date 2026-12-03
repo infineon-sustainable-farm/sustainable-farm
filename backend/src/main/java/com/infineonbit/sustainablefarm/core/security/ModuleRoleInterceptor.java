@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
  * declares a {@link ModuleRoleCatalog} (its package {@code modules.<module>}):
  *
  * <ul>
+ *   <li>{@link PublicEndpoint} on the method: anyone, even without an account;</li>
  *   <li>{@link RequiresModuleRole} on the method or the controller: one of the roles named;</li>
  *   <li>a read (GET, HEAD) marked {@link SharedRead}, or of a shared referential: any signed-in user;</li>
  *   <li>any other read: a role of the module;</li>
@@ -53,7 +54,7 @@ public class ModuleRoleInterceptor implements HandlerInterceptor {
             return true;
         }
         CurrentUserProvider provider = currentUserProvider.getIfAvailable();
-        if (provider == null) {
+        if (provider == null || method.hasMethodAnnotation(PublicEndpoint.class)) {
             return true;
         }
         RequiresModuleRole required = method.getMethodAnnotation(RequiresModuleRole.class);

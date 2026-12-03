@@ -59,37 +59,41 @@ export default function ActivitiesTable({ activities, pendingDeactivateId, deact
                 columns={columns}
                 rows={activities}
                 emptyMessage={t("booking.activities.table.empty")}
-                rowActions={(activity) => {
-                    const isPending = pendingDeactivateId === activity.id;
-                    const failed = deactivateError?.id === activity.id;
-                    return (
-                        <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-1">
-                                <IconButton
-                                    icon={Pencil}
-                                    label={t("booking.activities.actions.edit")}
-                                    disabled={isPending}
-                                    onClick={() => onEdit(activity)}
-                                />
-                                {activity.active && (
-                                    <IconButton
-                                        icon={X}
-                                        tone="danger"
-                                        label={
-                                            isPending
-                                                ? t("booking.activities.actions.deactivating")
-                                                : t("booking.activities.actions.deactivate")
-                                        }
-                                        aria-busy={isPending || undefined}
-                                        disabled={isPending}
-                                        onClick={() => setConfirming(activity)}
-                                    />
-                                )}
-                            </div>
-                            {failed && <p className="max-w-xs text-xs text-error-fg">{deactivateError.message}</p>}
-                        </div>
-                    );
-                }}
+                rowActions={
+                    onEdit || onDeactivate
+                        ? (activity) => {
+                            const isPending = pendingDeactivateId === activity.id;
+                            const failed = deactivateError?.id === activity.id;
+                            return (
+                                <div className="flex flex-col gap-1">
+                                    <div className="flex items-center gap-1">
+                                        <IconButton
+                                            icon={Pencil}
+                                            label={t("booking.activities.actions.edit")}
+                                            disabled={isPending}
+                                            onClick={() => onEdit(activity)}
+                                        />
+                                        {activity.active && (
+                                            <IconButton
+                                                icon={X}
+                                                tone="danger"
+                                                label={
+                                                    isPending
+                                                        ? t("booking.activities.actions.deactivating")
+                                                        : t("booking.activities.actions.deactivate")
+                                                }
+                                                aria-busy={isPending || undefined}
+                                                disabled={isPending}
+                                                onClick={() => setConfirming(activity)}
+                                            />
+                                        )}
+                                    </div>
+                                    {failed && <p className="max-w-xs text-xs text-error-fg">{deactivateError.message}</p>}
+                                </div>
+                            );
+                        }
+                        : undefined
+                }
             />
             <ConfirmDialog
                 open={Boolean(confirming)}

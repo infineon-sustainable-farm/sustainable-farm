@@ -17,6 +17,7 @@ import TourStopsTimeline from "../TourStopsTimeline";
 import TourStopForm from "../Forms/TourStopForm";
 import WorkshopForm from "../Forms/WorkshopForm";
 import WorkshopsTable from "../WorkshopsTable";
+import { useVisitorManagementAccess } from "../../hooks/useVisitorManagementAccess";
 
 /** "Show inactive" switch of a section header. */
 function ShowInactiveToggle({ checked, onChange }) {
@@ -36,6 +37,8 @@ function ShowInactiveToggle({ checked, onChange }) {
 
 export default function EducationPage() {
     const { t } = useTranslation("visitormanagement");
+    // The programme is read by every role and written by the MANAGER.
+    const { canManage } = useVisitorManagementAccess();
     const [formState, setFormState] = useState({ open: false, workshop: null });
     const [formKey, setFormKey] = useState(0);
     const [stopFormState, setStopFormState] = useState({ open: false, stop: null });
@@ -181,9 +184,11 @@ export default function EducationPage() {
                                 checked={showInactiveStops}
                                 onChange={setShowInactiveStops}
                             />
-                            <Button icon={Plus} onClick={openCreateStop}>
-                                {t("education.stops.add")}
-                            </Button>
+                            {canManage && (
+                                <Button icon={Plus} onClick={openCreateStop}>
+                                    {t("education.stops.add")}
+                                </Button>
+                            )}
                         </>
                     }
                 >
@@ -191,8 +196,8 @@ export default function EducationPage() {
                         stops={showInactiveStops ? (stops ?? []) : activeStops}
                         pendingDeactivateId={pendingStopDeactivateId}
                         deactivateError={stopDeactivateError}
-                        onEdit={openEditStop}
-                        onDeactivate={(stop) => deactivateStopMutation.mutate(stop.id)}
+                        onEdit={canManage ? openEditStop : undefined}
+                        onDeactivate={canManage ? (stop) => deactivateStopMutation.mutate(stop.id) : undefined}
                     />
 
                     {!showInactiveStops && inactiveStopCount > 0 && (
@@ -213,9 +218,11 @@ export default function EducationPage() {
                             checked={showInactiveWorkshops}
                             onChange={setShowInactiveWorkshops}
                         />
-                        <Button icon={Plus} onClick={openCreate}>
-                            {t("education.workshops.add")}
-                        </Button>
+                        {canManage && (
+                            <Button icon={Plus} onClick={openCreate}>
+                                {t("education.workshops.add")}
+                            </Button>
+                        )}
                     </>
                 }
             >
@@ -234,10 +241,10 @@ export default function EducationPage() {
                         workshops={visibleWorkshops}
                         pendingAction={pendingAction}
                         actionError={actionError}
-                        onAction={(workshop, action) =>
-                            statusMutation.mutate({ id: workshop.id, action })
+                        onAction={
+                            canManage ? (workshop, action) => statusMutation.mutate({ id: workshop.id, action }) : undefined
                         }
-                        onEdit={openEdit}
+                        onEdit={canManage ? openEdit : undefined}
                     />
                 )}
             </Card>

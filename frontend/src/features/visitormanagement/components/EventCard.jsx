@@ -45,22 +45,26 @@ export default function EventCard({ event, pendingAction, actionError, onAction,
             </div>
 
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
-                {cardActions(event.status).map((action) => (
-                    <Button
-                        key={action}
-                        size="sm"
-                        variant="secondary"
-                        icon={ACTION_ICONS[action]}
-                        disabled={isPending}
-                        onClick={() => {
-                            if (action === "edit") onEdit(event);
-                            else if (action === "participants") onParticipants(event);
-                            else onAction(event, action);
-                        }}
-                    >
-                        {t(`events.card.actions.${action}`)}
-                    </Button>
-                ))}
+                {cardActions(event.status)
+                    // Without onEdit / onAction (a role that does not manage events), only the
+                    // participants stay.
+                    .filter((action) => action === "participants" || (action === "edit" ? onEdit : onAction))
+                    .map((action) => (
+                        <Button
+                            key={action}
+                            size="sm"
+                            variant="secondary"
+                            icon={ACTION_ICONS[action]}
+                            disabled={isPending}
+                            onClick={() => {
+                                if (action === "edit") onEdit(event);
+                                else if (action === "participants") onParticipants(event);
+                                else onAction(event, action);
+                            }}
+                        >
+                            {t(`events.card.actions.${action}`)}
+                        </Button>
+                    ))}
                 {failed && (
                     <p role="alert" className="w-full text-xs text-error-fg">
                         {actionError.message}

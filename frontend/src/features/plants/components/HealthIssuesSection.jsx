@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, EmptyState, Table } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useAddHealthIssue } from "../hooks/useAddHealthIssue";
 import { useHealthIssues } from "../hooks/useHealthIssues";
 import { formatEnum, formatText, NO_VALUE } from "../utils/format";
@@ -59,6 +60,7 @@ function HealthIssuesTable({ issues }) {
  */
 export default function HealthIssuesSection() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     const issues = useHealthIssues();
     const addIssue = useAddHealthIssue();
     const [isAdding, setIsAdding] = useState(false);
@@ -82,11 +84,11 @@ export default function HealthIssuesSection() {
             aria-labelledby="health-issues-title"
             title={<span id="health-issues-title">{t("health.issues.title")}</span>}
             subtitle={t("health.issues.subtitle")}
-            actions={
+            actions={canEdit && (
                 <Button variant="secondary" icon={Plus} onClick={openForm}>
                     {t("health.issues.add")}
                 </Button>
-            }
+            )}
         >
             {issues.isPending && <HealthSectionLoading>{t("health.issues.loading")}</HealthSectionLoading>}
 
@@ -110,7 +112,7 @@ export default function HealthIssuesSection() {
                 <HealthIssuesTable issues={issues.data} />
             )}
 
-            {isAdding && (
+            {canEdit && isAdding && (
                 <AddHealthIssueModal
                     isSubmitting={addIssue.isPending}
                     error={addIssue.error}

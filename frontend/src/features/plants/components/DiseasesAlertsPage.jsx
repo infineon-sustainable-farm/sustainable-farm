@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, PageHeader } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useInspectedBlocks } from "../hooks/useBlockHealth";
 import { useRecordInspection } from "../hooks/useRecordInspection";
 import { useRecordTreatment } from "../hooks/useRecordTreatment";
@@ -53,6 +54,7 @@ function RecordPreventiveTreatmentButton({ onClick }) {
  */
 export default function DiseasesAlertsPage() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     // Raw stored block value ("A"); an empty string means "no filter".
     const [selectedBlock, setSelectedBlock] = useState("");
     const [isRecordingInspection, setIsRecordingInspection] = useState(false);
@@ -123,12 +125,12 @@ export default function DiseasesAlertsPage() {
             <PageHeader
                 title={t("health.title")}
                 subtitle={t("health.subtitle")}
-                actions={
+                actions={canEdit && (
                     <>
                         <RecordPreventiveTreatmentButton onClick={() => openTreatmentForm(null)} />
                         <RecordInspectionButton onClick={openInspectionForm} />
                     </>
-                }
+                )}
             />
 
             <HealthAlertsSection />
@@ -137,24 +139,24 @@ export default function DiseasesAlertsPage() {
 
             <BlockHealthSection
                 blockCode={selectedBlock || null}
-                recordAction={<RecordInspectionButton onClick={openInspectionForm} />}
+                recordAction={canEdit && <RecordInspectionButton onClick={openInspectionForm} />}
             />
 
             <FindingsSection
                 blockCode={selectedBlock || null}
-                recordAction={<RecordInspectionButton onClick={openInspectionForm} />}
-                onTreat={openTreatmentForm}
-                onResolve={openResolutionForm}
+                recordAction={canEdit && <RecordInspectionButton onClick={openInspectionForm} />}
+                onTreat={canEdit ? openTreatmentForm : undefined}
+                onResolve={canEdit ? openResolutionForm : undefined}
             />
 
             <TreatmentsSection
                 blockCode={selectedBlock || null}
-                recordAction={<RecordPreventiveTreatmentButton onClick={() => openTreatmentForm(null)} />}
+                recordAction={canEdit && <RecordPreventiveTreatmentButton onClick={() => openTreatmentForm(null)} />}
             />
 
             <HealthIssuesSection />
 
-            {isRecordingInspection && (
+            {canEdit && isRecordingInspection && (
                 <RecordInspectionModal
                     isSubmitting={recordInspection.isPending}
                     error={recordInspection.error}
@@ -164,7 +166,7 @@ export default function DiseasesAlertsPage() {
                 />
             )}
 
-            {treatedFinding !== undefined && (
+            {canEdit && treatedFinding !== undefined && (
                 <TreatmentModal
                     finding={treatedFinding}
                     isSubmitting={recordTreatment.isPending}
@@ -174,7 +176,7 @@ export default function DiseasesAlertsPage() {
                 />
             )}
 
-            {resolvedFinding !== null && (
+            {canEdit && resolvedFinding !== null && (
                 <ResolveFindingModal
                     finding={resolvedFinding}
                     isSubmitting={resolveFinding.isPending}

@@ -25,31 +25,31 @@
 -- ----------------------------------------------------------------------------
 
 INSERT INTO person (created_at, updated_at, full_name, email, phone, active) VALUES
-    (now(), now(), 'Wilfried',   'wilfried@sustainablefarm.example',   '+226 79 31 64 08', true),
-    (now(), now(), 'Esther',     'esther@sustainablefarm.example',     '+226 70 11 24 37', true),
-    (now(), now(), 'Alix',       'alix@sustainablefarm.example',       '+226 76 42 18 90', true),
-    (now(), now(), 'Aïda',       'aida@sustainablefarm.example',       '+226 71 63 05 28', true),
-    (now(), now(), 'Christelle', 'christelle@sustainablefarm.example', '+226 78 20 47 61', true),
-    (now(), now(), 'Tania',      'tania@sustainablefarm.example',      '+226 74 35 82 16', true),
-    (now(), now(), 'Phares',     'phares@sustainablefarm.example',     '+226 70 58 93 04', true),
-    (now(), now(), 'Ben',        'ben@sustainablefarm.example',        '+226 75 07 61 49', true),
-    (now(), now(), 'Marieta',    'marieta@sustainablefarm.example',    '+226 72 84 30 75', true),
-    (now(), now(), 'Rayane',     'rayane@sustainablefarm.example',     '+226 77 19 56 82', true);
+    (now(), now(), 'Admin',      'admin@farm.demo',      '+226 79 31 64 08', true),
+    (now(), now(), 'Esther',     'esther@farm.demo',     '+226 70 11 24 37', true),
+    (now(), now(), 'Alix',       'alix@farm.demo',       '+226 76 42 18 90', true),
+    (now(), now(), 'Aïda',       'aida@farm.demo',       '+226 71 63 05 28', true),
+    (now(), now(), 'Christelle', 'christelle@farm.demo', '+226 78 20 47 61', true),
+    (now(), now(), 'Tania',      'tania@farm.demo',      '+226 74 35 82 16', true),
+    (now(), now(), 'Phares',     'phares@farm.demo',     '+226 70 58 93 04', true),
+    (now(), now(), 'Ben',        'ben@farm.demo',        '+226 75 07 61 49', true),
+    (now(), now(), 'Marieta',    'marieta@farm.demo',    '+226 72 84 30 75', true),
+    (now(), now(), 'Rayane',     'rayane@farm.demo',     '+226 77 19 56 82', true);
 
 -- Visitor roles: manager, reception, two guides; the others have no visitor role.
 INSERT INTO staff (created_at, updated_at, person_id, role, is_active)
 SELECT now(), now(), p.id, s.role, true
 FROM (VALUES
-    ('wilfried@sustainablefarm.example',   NULL),
-    ('esther@sustainablefarm.example',     'MANAGER'),
-    ('alix@sustainablefarm.example',       'RECEPTION'),
-    ('aida@sustainablefarm.example',       'GUIDE'),
-    ('christelle@sustainablefarm.example', 'GUIDE'),
-    ('tania@sustainablefarm.example',      NULL),
-    ('phares@sustainablefarm.example',     NULL),
-    ('ben@sustainablefarm.example',        NULL),
-    ('marieta@sustainablefarm.example',    NULL),
-    ('rayane@sustainablefarm.example',     NULL)
+    ('admin@farm.demo',      NULL),
+    ('esther@farm.demo',     'MANAGER'),
+    ('alix@farm.demo',       'RECEPTION'),
+    ('aida@farm.demo',       'GUIDE'),
+    ('christelle@farm.demo', 'GUIDE'),
+    ('tania@farm.demo',      NULL),
+    ('phares@farm.demo',     NULL),
+    ('ben@farm.demo',        NULL),
+    ('marieta@farm.demo',    NULL),
+    ('rayane@farm.demo',     NULL)
 ) AS s (email, role)
 JOIN person p ON p.email = s.email;
 
@@ -101,10 +101,10 @@ INSERT INTO maintenance_schedule (created_at, updated_at, version, equipment_id,
                                   operator_person_id)
 SELECT now(), now(), 0, e.id, m.type, m.frequency, CURRENT_DATE - m.last_days, CURRENT_DATE + m.next_days, p.id
 FROM (VALUES
-    ('MCH-TRC-01', 'PREVENTIVE', 'Every 250 engine hours',  95,  -5, 'rayane@sustainablefarm.example'),
-    ('MCH-SPR-01', 'PREVENTIVE', 'Before each spray campaign', 40,   6, 'tania@sustainablefarm.example'),
-    ('PT-SDR-01',  'PREVENTIVE', 'Monthly',                 24,   6, 'rayane@sustainablefarm.example'),
-    ('MCH-MOW-01', 'CORRECTIVE', 'Blade replacement',        2,  12, 'rayane@sustainablefarm.example')
+    ('MCH-TRC-01', 'PREVENTIVE', 'Every 250 engine hours',  95,  -5, 'rayane@farm.demo'),
+    ('MCH-SPR-01', 'PREVENTIVE', 'Before each spray campaign', 40,   6, 'tania@farm.demo'),
+    ('PT-SDR-01',  'PREVENTIVE', 'Monthly',                 24,   6, 'rayane@farm.demo'),
+    ('MCH-MOW-01', 'CORRECTIVE', 'Blade replacement',        2,  12, 'rayane@farm.demo')
 ) AS m (code, type, frequency, last_days, next_days, email)
 JOIN equipment e ON e.code = m.code
 JOIN person p ON p.email = m.email;
@@ -112,11 +112,11 @@ JOIN person p ON p.email = m.email;
 INSERT INTO operator_assignment (created_at, updated_at, version, equipment_id, person_id, job_title, start_date, end_date)
 SELECT now(), now(), 0, e.id, p.id, a.job_title, CURRENT_DATE - a.since_days, NULL
 FROM (VALUES
-    ('MCH-TRC-01', 'tania@sustainablefarm.example',   'Tractor driver',        400),
-    ('MCH-SPR-01', 'tania@sustainablefarm.example',   'Sprayer operator',      400),
-    ('PT-SDR-01',  'phares@sustainablefarm.example', 'Dryer operator',        300),
-    ('PT-WSH-01',  'ben@sustainablefarm.example',        'Washing line operator', 250),
-    ('PT-PKG-01',  'marieta@sustainablefarm.example',      'Packaging operator',    250)
+    ('MCH-TRC-01', 'tania@farm.demo',   'Tractor driver',        400),
+    ('MCH-SPR-01', 'tania@farm.demo',   'Sprayer operator',      400),
+    ('PT-SDR-01',  'phares@farm.demo', 'Dryer operator',        300),
+    ('PT-WSH-01',  'ben@farm.demo',        'Washing line operator', 250),
+    ('PT-PKG-01',  'marieta@farm.demo',      'Packaging operator',    250)
 ) AS a (code, email, job_title, since_days)
 JOIN equipment e ON e.code = a.code
 JOIN person p ON p.email = a.email;
@@ -124,14 +124,14 @@ JOIN person p ON p.email = a.email;
 INSERT INTO usage_log (created_at, updated_at, version, equipment_id, operator_person_id, log_date, hours_used, notes)
 SELECT now(), now(), 0, e.id, p.id, CURRENT_DATE - u.days_ago, u.hours, u.notes
 FROM (VALUES
-    ('MCH-TRC-01', 'tania@sustainablefarm.example',   27, 5.5, 'Hauling harvest crates, block A'),
-    ('MCH-TRC-01', 'tania@sustainablefarm.example',   20, 3.0, 'Grass slashing between rows, block B'),
-    ('MCH-TRC-01', 'tania@sustainablefarm.example',   10, 4.5, 'Hauling harvest crates, block A'),
-    ('MCH-TRC-01', 'tania@sustainablefarm.example',    1, 4.0, 'Hauling harvest crates, block B'),
-    ('MCH-SPR-01', 'tania@sustainablefarm.example',   15, 3.5, 'Fruit fly bait spray, block A'),
-    ('PT-SDR-01',  'phares@sustainablefarm.example',  5, 9.0, 'Drying lot C-001'),
-    ('PT-TDR-01',  'phares@sustainablefarm.example', 23, 14.0, 'Drying lot B-001'),
-    ('PT-WSH-01',  'ben@sustainablefarm.example',         1, 6.0, 'Washing lot A-002')
+    ('MCH-TRC-01', 'tania@farm.demo',   27, 5.5, 'Hauling harvest crates, block A'),
+    ('MCH-TRC-01', 'tania@farm.demo',   20, 3.0, 'Grass slashing between rows, block B'),
+    ('MCH-TRC-01', 'tania@farm.demo',   10, 4.5, 'Hauling harvest crates, block A'),
+    ('MCH-TRC-01', 'tania@farm.demo',    1, 4.0, 'Hauling harvest crates, block B'),
+    ('MCH-SPR-01', 'tania@farm.demo',   15, 3.5, 'Fruit fly bait spray, block A'),
+    ('PT-SDR-01',  'phares@farm.demo',  5, 9.0, 'Drying lot C-001'),
+    ('PT-TDR-01',  'phares@farm.demo', 23, 14.0, 'Drying lot B-001'),
+    ('PT-WSH-01',  'ben@farm.demo',         1, 6.0, 'Washing lot A-002')
 ) AS u (code, email, days_ago, hours, notes)
 JOIN equipment e ON e.code = u.code
 JOIN person p ON p.email = u.email;
@@ -155,7 +155,7 @@ FROM (VALUES
     ('PT-WSH-01',  33, 'Leaking water pump seal on the washing tank, replaced',             6.0,  42500)
 ) AS r (code, days_ago, issue, downtime, cost)
 JOIN equipment e ON e.code = r.code
-JOIN person p ON p.email = 'rayane@sustainablefarm.example';
+JOIN person p ON p.email = 'rayane@farm.demo';
 
 INSERT INTO spare_part (created_at, updated_at, equipment_id, name, quantity, reorder_threshold, unit_cost_amount,
                         unit_cost_currency)
@@ -250,13 +250,13 @@ FROM (VALUES
 ) AS m (block_code, days_ago, method, value, status)
 JOIN block b ON b.code = m.block_code
 JOIN block_variety bv ON bv.block_id = b.id
-JOIN person p ON p.email = 'christelle@sustainablefarm.example';
+JOIN person p ON p.email = 'christelle@farm.demo';
 
 -- One inspection of block A, by fruit fly traps; the fruit flies are treated with the sprayer of machinery.
 INSERT INTO health_inspection (created_at, updated_at, block_id, inspected_on, health_score_pct, observer_person_id,
                                method, source, last_updated)
 SELECT now(), now(), b.id, CURRENT_DATE - 16, 82, p.id, 'TRAP', 'demo_data', now()
-FROM block b JOIN person p ON p.email = 'christelle@sustainablefarm.example'
+FROM block b JOIN person p ON p.email = 'christelle@farm.demo'
 WHERE b.code = 'A';
 
 -- Two findings: the fruit flies, treated and resolved, and an anthracnose spot still open.
@@ -280,7 +280,7 @@ JOIN health_inspection i ON i.id = f.inspection_id
 JOIN block f_block ON f_block.id = i.block_id
 JOIN health_issue_reference r ON r.id = f.issue_id AND r.code = 'FRUIT_FLY'
 JOIN equipment e ON e.code = 'MCH-SPR-01'
-JOIN person p ON p.email = 'tania@sustainablefarm.example';
+JOIN person p ON p.email = 'tania@farm.demo';
 
 INSERT INTO fertilizer_product (created_at, updated_at, name, fertilizer_type, composition, unit, reorder_threshold,
                                 source, last_updated) VALUES
@@ -300,7 +300,7 @@ FROM (VALUES
 ) AS m (product, type, days_ago, quantity, block_code, applicator, method, supplier, cost)
 JOIN fertilizer_product fp ON fp.name = m.product
 LEFT JOIN block b ON b.code = m.block_code
-LEFT JOIN person p ON p.email = m.applicator || '@sustainablefarm.example';
+LEFT JOIN person p ON p.email = m.applicator || '@farm.demo';
 
 -- Planned applications: the manure of field C was planned and done (the application above), two NPK
 -- applications are coming, one of them late, for more than the 150 kg left (stock check warning).
@@ -353,11 +353,11 @@ VALUES (now(), now(), 'Ferme de Banfora business plan', 'Keitt', 2280, 'demo_dat
 INSERT INTO operator (created_at, updated_at, code, person_id, role, certifications, hire_date, active_status)
 SELECT now(), now(), o.code, p.id, o.role, o.certifications, CURRENT_DATE - o.hired_days, 'ACTIVE'
 FROM (VALUES
-    ('OP-001', 'christelle@sustainablefarm.example',     'QC_INSPECTOR', 'HACCP level 2',          900),
-    ('OP-002', 'phares@sustainablefarm.example', 'DRYER',        'Solar drying training',  700),
-    ('OP-003', 'ben@sustainablefarm.example',        'WASHER',       NULL,                     500),
-    ('OP-004', 'marieta@sustainablefarm.example',      'PACKAGER',     'Food hygiene',           500),
-    ('OP-005', 'esther@sustainablefarm.example',  'SUPERVISOR',   'HACCP level 3, EU organic', 1500)
+    ('OP-001', 'christelle@farm.demo',     'QC_INSPECTOR', 'HACCP level 2',          900),
+    ('OP-002', 'phares@farm.demo', 'DRYER',        'Solar drying training',  700),
+    ('OP-003', 'ben@farm.demo',        'WASHER',       NULL,                     500),
+    ('OP-004', 'marieta@farm.demo',      'PACKAGER',     'Food hygiene',           500),
+    ('OP-005', 'esther@farm.demo',  'SUPERVISOR',   'HACCP level 3, EU organic', 1500)
 ) AS o (code, email, role, certifications, hired_days)
 JOIN person p ON p.email = o.email;
 
@@ -396,14 +396,14 @@ SELECT now(), now(), 'HE-' || substr(b.code, 5), b.code, h.id, b.block_id, b.var
        'TEAM-1', p.id, 'Dry, sunny, 33 C', 'Shaded reception area'
 FROM batch b
 JOIN harvest_record h ON h.lot_number = b.code
-JOIN person p ON p.email = 'esther@sustainablefarm.example';
+JOIN person p ON p.email = 'esther@farm.demo';
 
 INSERT INTO raw_intake (created_at, updated_at, code, batch_id, intake_date, intake_operator_id, source_block_id,
                         received_variety_key, received_quantity_kg, received_grade)
 SELECT now(), now(), 'RI-' || substr(b.code, 5), b.id, b.harvest_date, p.id, b.block_id, b.variety_key,
        b.harvest_quantity_kg, CASE WHEN b.code LIKE '%-C-%' THEN 'B' ELSE 'A' END
 FROM batch b
-JOIN person p ON p.email = 'ben@sustainablefarm.example';
+JOIN person p ON p.email = 'ben@farm.demo';
 
 -- Washing: about 7 % sorted out, 1.6 L of water per kg (the water consumption below).
 INSERT INTO wash_sort_record (created_at, updated_at, code, batch_id, equipment_id, operator_id, start_time, end_time,
@@ -589,7 +589,7 @@ SELECT now(), now(), z.id, (CURRENT_DATE - d) + time '06:00', 90, round((z.emitt
        'completed', CASE WHEN d % 4 = 0 THEN 'auto' ELSE 'manual' END, NULL, p.id
 FROM generate_series(0, 14, 2) AS d
 CROSS JOIN zone z
-JOIN person p ON p.email = 'esther@sustainablefarm.example'
+JOIN person p ON p.email = 'esther@farm.demo'
 WHERE z.irrigation_method = 'drip' AND z.name IN ('A1 north drip', 'B1 river drip', 'C2 east drip');
 
 INSERT INTO irrigation_schedules (created_at, updated_at, zone_id, start_time, duration_minutes, water_quantity_liters,
@@ -601,7 +601,7 @@ FROM (VALUES
     ('B2 sprinkler',  CURRENT_DATE - 1 + time '17:00', 45, 8100, 'postponed', '11 mm of rain in the afternoon')
 ) AS s (zone_name, start_at, minutes, liters, status, reason)
 JOIN zone z ON z.name = s.zone_name
-JOIN person p ON p.email = 'esther@sustainablefarm.example';
+JOIN person p ON p.email = 'esther@farm.demo';
 
 INSERT INTO irrigation_logs (created_at, updated_at, schedule_id, actual_start_time, actual_end_time, water_used_liters,
                              status)
@@ -668,7 +668,7 @@ FROM (VALUES
     ('B1 river drip',  2, 'filter_change', true,  true,  'low',     3, 'Disc filter replaced')
 ) AS m (zone_name, days_ago, type, filter, clogging, severity, replaced, notes)
 JOIN zone z ON z.name = m.zone_name
-JOIN person p ON p.email = 'rayane@sustainablefarm.example';
+JOIN person p ON p.email = 'rayane@farm.demo';
 
 INSERT INTO water_unavailability (created_at, updated_at, scope, scope_id, start_at, end_at, reason, status)
 SELECT now(), now(), 'zone', z.id, CURRENT_DATE + 3 + time '07:00', CURRENT_DATE + 3 + time '13:00',
@@ -699,7 +699,7 @@ FROM (VALUES
     ('warning', 'WARNING', 'Planned outage on zone B1', 'Main pipe repair in 3 days, 07:00 to 13:00.', false,
      '/watersupply/unavailability', INTERVAL '2 hours')
 ) AS a (type, severity, title, message, is_read, url, age)
-JOIN person p ON p.email = 'esther@sustainablefarm.example';
+JOIN person p ON p.email = 'esther@farm.demo';
 
 -- ----------------------------------------------------------------------------
 -- salesmarketing: products of the packaged lots, EU importers, orders and shipments
@@ -877,7 +877,7 @@ SELECT now(), now(), 'monthly', (date_trunc('month', CURRENT_DATE) - INTERVAL '1
        (date_trunc('month', CURRENT_DATE) - INTERVAL '1 day')::date, now() - INTERVAL '3 days', p.id, 'ready',
        'Demand on target for Keitt, Kent slightly under the forecast.', 1.08, 1.02, -5.56, true, 'monthly',
        date_trunc('month', CURRENT_DATE) + INTERVAL '1 month 1 day'
-FROM person p WHERE p.email = 'esther@sustainablefarm.example';
+FROM person p WHERE p.email = 'esther@farm.demo';
 
 INSERT INTO report_files (created_at, updated_at, report_id, format, file_url)
 SELECT now(), now(), r.id, 'pdf', NULL FROM demand_reports r;
@@ -907,8 +907,8 @@ SELECT now(), now(), d::date, s.start_at, s.end_at, 20, CASE WHEN d::date < CURR
        st.id
 FROM generate_series(date_trunc('week', CURRENT_DATE), date_trunc('week', CURRENT_DATE) + INTERVAL '12 days',
                      INTERVAL '1 day') AS d
-CROSS JOIN (VALUES (time '09:00', time '11:00', 'aida@sustainablefarm.example'),
-                   (time '15:00', time '17:00', 'christelle@sustainablefarm.example')) AS s (start_at, end_at, guide)
+CROSS JOIN (VALUES (time '09:00', time '11:00', 'aida@farm.demo'),
+                   (time '15:00', time '17:00', 'christelle@farm.demo')) AS s (start_at, end_at, guide)
 JOIN person p ON p.email = s.guide
 JOIN staff st ON st.person_id = p.id
 WHERE EXTRACT(ISODOW FROM d) <> 7;
@@ -966,7 +966,7 @@ INSERT INTO briefing (created_at, updated_at, registration_id, staff_member_pers
 SELECT now(), now(), r.id, p.id, 'DONE', ts.slot_date + time '09:05', 'J. Petersen'
 FROM registration r
 JOIN time_slot ts ON ts.id = r.time_slot_id
-JOIN person p ON p.email = 'aida@sustainablefarm.example'
+JOIN person p ON p.email = 'aida@farm.demo'
 WHERE r.status = 'CHECKED_IN';
 
 INSERT INTO tour_stop (created_at, updated_at, stop_position, name, description, duration_minutes, max_capacity, location,
@@ -983,11 +983,11 @@ INSERT INTO workshop (created_at, updated_at, name, description, duration_minute
 SELECT now(), now(), w.name, w.description, w.minutes, w.target, p.id, w.status
 FROM (VALUES
     ('From mango to dried slice', 'Hands-on drying workshop in the processing hall', 90, 'General public',
-     'phares@sustainablefarm.example', 'ACTIVE'),
+     'phares@farm.demo', 'ACTIVE'),
     ('Water and the orchard', 'Drip irrigation and water saving for school classes', 60, 'Schools',
-     'aida@sustainablefarm.example', 'ACTIVE'),
+     'aida@farm.demo', 'ACTIVE'),
     ('Solar energy on the farm', 'How the farm runs on the sun', 45, 'Professionals',
-     'rayane@sustainablefarm.example', 'DRAFT')
+     'rayane@farm.demo', 'DRAFT')
 ) AS w (name, description, minutes, target, email, status)
 JOIN person p ON p.email = w.email;
 
@@ -1026,28 +1026,25 @@ WHERE b.status = 'CONFIRMED';
 -- ----------------------------------------------------------------------------
 -- identity: module roles of the demo people (ADR 0005, one role per module). The demo accounts
 -- themselves are created at startup (identity, dev profile: password hashes are not kept in SQL);
--- Wilfried (app.identity.demo-admin-email) is the platform admin and enters every module. Each
--- contributor edits the module they own (docs/SETUP.md); some also read a neighbour module, Phares
--- edits the farm referential, Tania is the Site Security admin and Alix a Site Security USER
--- (screens and zones seeded by Site Security).
+-- Admin (app.identity.demo-admin-email) is the platform admin and enters every module. Each
+-- contributor holds the full role of the module they own and nothing else, so the sign-in goes
+-- straight into that module: EDITOR, or the top role of a module with its own catalog (Product
+-- Transformation SUPERVISOR, Visitor Management MANAGER, Site Security ADMIN). Phares also edits
+-- the farm referential, which has no screen of its own.
 -- ----------------------------------------------------------------------------
 
 INSERT INTO module_role_assignment (created_at, updated_at, person_id, module, role)
 SELECT now(), now(), p.id, r.module, r.role
 FROM (VALUES
-    ('rayane@sustainablefarm.example',     'machinery',             'EDITOR'),
-    ('ben@sustainablefarm.example',        'producttransformation', 'EDITOR'),
-    ('ben@sustainablefarm.example',        'plants',                'VIEWER'),
-    ('christelle@sustainablefarm.example', 'cropstorage',           'EDITOR'),
-    ('christelle@sustainablefarm.example', 'producttransformation', 'VIEWER'),
-    ('tania@sustainablefarm.example',      'sitesecurity',          'ADMIN'),
-    ('esther@sustainablefarm.example',     'plants',                'EDITOR'),
-    ('alix@sustainablefarm.example',       'visitormanagement',     'EDITOR'),
-    ('alix@sustainablefarm.example',       'sitesecurity',          'USER'),
-    ('phares@sustainablefarm.example',     'watersupply',           'EDITOR'),
-    ('phares@sustainablefarm.example',     'farm',                  'EDITOR'),
-    ('aida@sustainablefarm.example',       'energysupply',          'EDITOR'),
-    ('marieta@sustainablefarm.example',    'salesmarketing',        'EDITOR'),
-    ('marieta@sustainablefarm.example',    'producttransformation', 'VIEWER')
+    ('rayane@farm.demo',     'machinery',             'EDITOR'),
+    ('ben@farm.demo',        'producttransformation', 'SUPERVISOR'),
+    ('christelle@farm.demo', 'cropstorage',           'EDITOR'),
+    ('tania@farm.demo',      'sitesecurity',          'ADMIN'),
+    ('esther@farm.demo',     'plants',                'EDITOR'),
+    ('alix@farm.demo',       'visitormanagement',     'MANAGER'),
+    ('phares@farm.demo',     'watersupply',           'EDITOR'),
+    ('phares@farm.demo',     'farm',                  'EDITOR'),
+    ('aida@farm.demo',       'energysupply',          'EDITOR'),
+    ('marieta@farm.demo',    'salesmarketing',        'EDITOR')
 ) AS r(email, module, role)
 JOIN person p ON p.email = r.email;

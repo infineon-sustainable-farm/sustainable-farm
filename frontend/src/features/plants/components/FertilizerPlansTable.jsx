@@ -14,7 +14,7 @@ import PlanCost from "./PlanCost";
  * was really applied. The unit sits in each cell rather than in the header:
  * the plans can mix kilograms and litres.
  */
-export default function FertilizerPlansTable({ plans, onComplete, onCancel }) {
+export default function FertilizerPlansTable({ plans, canEdit = true, onComplete, onCancel }) {
     const { t } = useTranslation("plants");
     const header = (key) => t(`fertilizer.plans.columns.${key}`);
     const planLabel = (plan) => t("fertilizer.plans.planLabel", {
@@ -95,7 +95,7 @@ export default function FertilizerPlansTable({ plans, onComplete, onCancel }) {
                 rows={plans}
                 actionsHeader={header("actions")}
                 rowActions={(plan) =>
-                    plan.status === "PLANNED" && (
+                    canEdit && plan.status === "PLANNED" && (
                         <div className="flex gap-2">
                             <Button
                                 size="sm"

@@ -53,7 +53,7 @@ function SlotCell({ slot, onEdit, onCancel, cancelPendingId }) {
         <td className={CELL}>
             <div className="flex items-start justify-between gap-1">
                 <BookedPill slot={slot} />
-                {!isSlotFull(slot) && (
+                {(onEdit || onCancel) && !isSlotFull(slot) && (
                     <span className="flex">
                         <IconButton
                             icon={Pencil}

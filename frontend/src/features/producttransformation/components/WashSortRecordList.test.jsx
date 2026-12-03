@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import WashSortRecordList from './WashSortRecordList';
+import { AccessContext } from '../../../shared/auth/accessContext';
 import { washSortApi } from '../api/washSortApi';
 import { batchApi } from '../api/batchApi';
 import { equipmentApi } from '../api/equipmentApi';
@@ -95,6 +96,23 @@ beforeEach(() => {
   ]);
 });
 
+const renderAs = (role) =>
+  render(
+    <AccessContext.Provider
+      value={{
+        enabled: true,
+        user: {
+          globalRole: 'MEMBER',
+          moduleAccess: { producttransformation: { role, writes: true } },
+        },
+      }}
+    >
+      <MemoryRouter>
+        <WashSortRecordList />
+      </MemoryRouter>
+    </AccessContext.Provider>,
+  );
+
 describe('WashSortRecordList', () => {
   it('renders yields, waste, water and resolved equipment/operator', async () => {
     render(<WashSortRecordList />, { wrapper: MemoryRouter });
@@ -148,7 +166,6 @@ describe('WashSortRecordList', () => {
       target: { value: '2026-11-09T10:00' },
     });
     fireEvent.change(within(dialog).getByLabelText('Equipment'), { target: { value: 'EQ-1' } });
-    fireEvent.change(within(dialog).getByLabelText('Operator'), { target: { value: 'OP-1' } });
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
 
@@ -163,7 +180,6 @@ describe('WashSortRecordList', () => {
         startTime: '2026-11-09T08:00:00',
         endTime: '2026-11-09T10:00:00',
         equipmentId: 'EQ-1',
-        operatorId: 'OP-1',
       }),
     );
     await waitFor(() => expect(washSortApi.getAllWashSortRecords).toHaveBeenCalledTimes(2));
@@ -254,7 +270,7 @@ describe('WashSortRecordList', () => {
     expect(await screen.findByText('WS-1')).toBeTruthy();
   });
 
-  it('offers only washing equipment and washer operators in the form, with the equipment status', async () => {
+  it('offers only washing equipment in the form, with the equipment status, and no operator picker', async () => {
     render(<WashSortRecordList />, { wrapper: MemoryRouter });
     await screen.findByText('WS-1');
 
@@ -267,8 +283,8 @@ describe('WashSortRecordList', () => {
     expect(within(dialog).getByRole('link', { name: 'Add it in Machinery' }).getAttribute('href')).toBe(
       '/machinery/equipment-registry?create=1',
     );
-    const operatorOptions = within(within(dialog).getByLabelText('Operator')).getAllByRole('option');
-    expect(operatorOptions.map((option) => option.textContent)).toEqual(['No operator', 'Moussa']);
+    // The operator is the signed-in person (issue #118): nothing to pick in the form.
+    expect(within(dialog).queryByLabelText('Operator')).toBeNull();
   });
 
   it('closes the form on Cancel without calling the API', async () => {
@@ -307,5 +323,25 @@ describe('WashSortRecordList', () => {
 
     const row = screen.getByText('WS-1').closest('tr');
     expect(within(row).getAllByText('N/A')).toHaveLength(3);
+  });
+
+  it('hides the record actions from a role that cannot record them', async () => {
+    renderAs('QC_INSPECTOR');
+    await screen.findByText('WS-1');
+
+    expect(screen.queryByRole('button', { name: /New Wash Record/i })).toBeNull();
+    const row = screen.getByText('WS-1').closest('tr');
+    expect(within(row).queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(within(row).queryByRole('button', { name: 'Delete' })).toBeNull();
+  });
+
+  it('shows the record actions to an operator', async () => {
+    renderAs('OPERATOR');
+    await screen.findByText('WS-1');
+
+    expect(screen.getByRole('button', { name: /New Wash Record/i })).toBeTruthy();
+    const row = screen.getByText('WS-1').closest('tr');
+    expect(within(row).getByRole('button', { name: 'Edit' })).toBeTruthy();
+    expect(within(row).getByRole('button', { name: 'Delete' })).toBeTruthy();
   });
 });

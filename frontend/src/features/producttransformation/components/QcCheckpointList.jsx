@@ -21,6 +21,7 @@ import QcCheckpointFilters from './QcCheckpointFilters';
 import QcCheckpointFormModal from './QcCheckpointFormModal';
 import QcCheckpointTable from './QcCheckpointTable';
 import { matchesDate, qcNone } from './qcOptions';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const EMPTY_FILTERS = {
   batchId: 'all',
@@ -32,6 +33,7 @@ const EMPTY_FILTERS = {
 
 const QcCheckpointList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canInspect } = useProductTransformationAccess();
   const [checkpoints, setCheckpoints] = useState([]);
   const [batches, setBatches] = useState([]);
   const [inspectors, setInspectors] = useState([]);
@@ -112,7 +114,6 @@ const QcCheckpointList = () => {
       result: form.result,
       defects: form.defects.trim() || null,
       defectsCount: Number(form.defectsCount),
-      inspectorId: form.inspectorId || null,
       checkpointTime: form.checkpointTime,
       notes: form.notes.trim() || null,
     };
@@ -175,15 +176,15 @@ const QcCheckpointList = () => {
         {filteredCheckpoints.length === 0 ? (
           <EmptyState
             message={checkpoints.length === 0 ? t('qc.empty') : t('qc.noMatch')}
-            actionLabel={checkpoints.length === 0 ? t('qc.new') : undefined}
-            onAction={checkpoints.length === 0 ? openCreate : undefined}
+            actionLabel={canInspect && checkpoints.length === 0 ? t('qc.new') : undefined}
+            onAction={canInspect && checkpoints.length === 0 ? openCreate : undefined}
           />
         ) : (
           <QcCheckpointTable
             checkpoints={filteredCheckpoints}
             inspectorName={inspectorName}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canInspect ? openEdit : undefined}
+            onDelete={canInspect ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -197,9 +198,11 @@ const QcCheckpointList = () => {
         title={t('qc.title')}
         subtitle={t('qc.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('qc.new')}
-          </Button>
+          canInspect && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('qc.new')}
+            </Button>
+          )
         }
       />
 
@@ -211,7 +214,6 @@ const QcCheckpointList = () => {
           open
           editing={editing}
           batches={batches}
-          inspectors={inspectors}
           onClose={closeForm}
           onSubmit={handleSubmit}
         />

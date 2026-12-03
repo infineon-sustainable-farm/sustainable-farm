@@ -1,5 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.producttransformation.rawintake.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
+import com.infineonbit.sustainablefarm.modules.producttransformation.config.ProductTransformationRoleCatalog;
 import com.infineonbit.sustainablefarm.modules.producttransformation.dashboard.service.DtoMapper;
 import com.infineonbit.sustainablefarm.modules.producttransformation.rawintake.dto.request.RawIntakeCreateRequest;
 import com.infineonbit.sustainablefarm.modules.producttransformation.rawintake.dto.request.RawIntakeUpdateRequest;
@@ -47,6 +49,8 @@ public class RawIntakeController {
     }
 
     @PostMapping
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Create a new raw intake", description = "Creates a new raw intake record")
     public ResponseEntity<RawIntakeResponse> createRawIntake(@Valid @RequestBody RawIntakeCreateRequest request) {
         Batch batch = batchRepository.findByBatchId(request.getBatchId())
@@ -88,6 +92,8 @@ public class RawIntakeController {
     }
 
     @PutMapping("/{intakeId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Update raw intake", description = "Updates an existing raw intake")
     public ResponseEntity<RawIntakeResponse> updateRawIntake(
             @Parameter(description = "Intake ID") @PathVariable String intakeId,
@@ -110,6 +116,8 @@ public class RawIntakeController {
     }
 
     @DeleteMapping("/{intakeId}")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Delete raw intake", description = "Deletes a raw intake by its ID")
     public ResponseEntity<Void> deleteRawIntake(
             @Parameter(description = "Intake ID") @PathVariable String intakeId) {
@@ -118,6 +126,8 @@ public class RawIntakeController {
     }
 
     @PostMapping("/{intakeId}/initialize-batch")
+    @RequiresModuleRole(module = ProductTransformationRoleCatalog.MODULE,
+            value = ProductTransformationRoleCatalog.SUPERVISOR)
     @Operation(summary = "Initialize batch from intake", description = "Initializes batch status to INTAKE from raw intake")
     public ResponseEntity<RawIntakeResponse> initializeBatchFromIntake(
             @Parameter(description = "Intake ID") @PathVariable String intakeId) {

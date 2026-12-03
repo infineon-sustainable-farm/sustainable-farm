@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, PageHeader } from "../../../shared/ui";
+import { useAccess } from "../../../shared/auth/useAccess";
 import { useAddFertilizer } from "../hooks/useAddFertilizer";
 import { useRecordFertilizerMovement } from "../hooks/useRecordFertilizerMovement";
 import AddFertilizerModal from "./AddFertilizerModal";
@@ -43,6 +44,7 @@ function RecordMovementButton({ onClick }) {
  */
 export default function FertilizerInventoryPage() {
     const { t } = useTranslation("plants");
+    const { canEdit } = useAccess("plants");
     const [isAddingFertilizer, setIsAddingFertilizer] = useState(false);
     const [isRecordingMovement, setIsRecordingMovement] = useState(false);
     const pageTitle = t("fertilizer.pageTitle");
@@ -87,23 +89,23 @@ export default function FertilizerInventoryPage() {
             <PageHeader
                 title={t("fertilizer.title")}
                 subtitle={t("fertilizer.subtitle")}
-                actions={
+                actions={canEdit && (
                     <div className="flex flex-wrap gap-2">
                         <AddFertilizerButton onClick={openFertilizerForm} />
                         <RecordMovementButton onClick={openMovementForm} />
                     </div>
-                }
+                )}
             />
 
             <ExchangeRateSection />
 
-            <FertilizerStockSection addAction={<AddFertilizerButton onClick={openFertilizerForm} />} />
+            <FertilizerStockSection addAction={canEdit && <AddFertilizerButton onClick={openFertilizerForm} />} />
 
             <FertilizerPlansSection />
 
-            <FertilizerMovementsSection recordAction={<RecordMovementButton onClick={openMovementForm} />} />
+            <FertilizerMovementsSection recordAction={canEdit && <RecordMovementButton onClick={openMovementForm} />} />
 
-            {isAddingFertilizer && (
+            {canEdit && isAddingFertilizer && (
                 <AddFertilizerModal
                     isSubmitting={addFertilizer.isPending}
                     error={addFertilizer.error}
@@ -112,7 +114,7 @@ export default function FertilizerInventoryPage() {
                 />
             )}
 
-            {isRecordingMovement && (
+            {canEdit && isRecordingMovement && (
                 <RecordMovementModal
                     isSubmitting={recordMovement.isPending}
                     error={recordMovement.error}
