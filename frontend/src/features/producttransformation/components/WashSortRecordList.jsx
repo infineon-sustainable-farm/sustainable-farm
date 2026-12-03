@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { washSortApi } from '../api/washSortApi';
 import { batchApi } from '../api/batchApi';
@@ -27,6 +28,7 @@ const EQUIPMENT_TYPE = 'WASHING';
 
 const WashSortRecordList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [records, setRecords] = useState([]);
   const [batches, setBatches] = useState([]);
   const [equipment, setEquipment] = useState([]);
@@ -170,15 +172,15 @@ const WashSortRecordList = () => {
           <EmptyState
             message={records.length === 0 ? t('washSort.empty') : t('washSort.noMatch')}
             actionLabel={records.length === 0 ? t('washSort.new') : undefined}
-            onAction={records.length === 0 ? openCreate : undefined}
+            onAction={canEdit && records.length === 0 ? openCreate : undefined}
           />
         ) : (
           <WashSortTable
             records={filteredRecords}
             equipment={equipment}
             operators={operators}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canEdit ? openEdit : undefined}
+            onDelete={canEdit ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -192,9 +194,11 @@ const WashSortRecordList = () => {
         title={t('washSort.title')}
         subtitle={t('washSort.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('washSort.new')}
-          </Button>
+          canEdit && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('washSort.new')}
+            </Button>
+          )
         }
       />
 

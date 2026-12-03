@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { complianceApi } from '../api/complianceApi';
 import { batchApi } from '../api/batchApi';
@@ -37,6 +38,7 @@ const EMPTY_FILTERS = {
 
 const ComplianceRecordList = ({ initialBatchId = '' }) => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [records, setRecords] = useState([]);
   const [batches, setBatches] = useState([]);
   const [auditors, setAuditors] = useState([]);
@@ -186,15 +188,15 @@ const ComplianceRecordList = ({ initialBatchId = '' }) => {
           <EmptyState
             message={records.length === 0 ? t('compliance.empty') : t('compliance.noMatch')}
             actionLabel={records.length === 0 ? t('compliance.new') : undefined}
-            onAction={records.length === 0 ? openCreate : undefined}
+            onAction={canEdit && records.length === 0 ? openCreate : undefined}
           />
         ) : (
           <ComplianceTable
             records={filteredRecords}
             auditorName={auditorName}
             onView={setDetail}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canEdit ? openEdit : undefined}
+            onDelete={canEdit ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -217,9 +219,11 @@ const ComplianceRecordList = ({ initialBatchId = '' }) => {
             >
               {t('compliance.exportCsv')}
             </Button>
-            <Button icon={Plus} onClick={openCreate}>
-              {t('compliance.new')}
-            </Button>
+            {canEdit && (
+              <Button icon={Plus} onClick={openCreate}>
+                {t('compliance.new')}
+              </Button>
+            )}
           </>
         }
       />

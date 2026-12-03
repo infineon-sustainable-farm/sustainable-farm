@@ -64,9 +64,9 @@ export default function EquipmentTable({ equipment = [], onEdit, loading = false
       rows={equipment}
       getRowKey={(row) => row.equipmentId}
       loading={loading}
-      rowActions={(item) => (
-        <IconButton icon={Pencil} label={t('equipment.editSpecs')} onClick={() => onEdit(item)} />
-      )}
+      rowActions={
+        onEdit ? (item) => <IconButton icon={Pencil} label={t('equipment.editSpecs')} onClick={() => onEdit(item)} /> : undefined
+      }
     />
   );
 }

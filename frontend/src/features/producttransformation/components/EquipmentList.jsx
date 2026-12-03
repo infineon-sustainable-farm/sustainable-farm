@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { OWNER_LINKS } from '../../../app/ownerLinks';
 import { EmptyState, ErrorState, OwnerHint, PageHeader } from '../../../shared/ui';
 import { equipmentApi } from '../api/equipmentApi';
@@ -28,6 +29,7 @@ const EMPTY_FILTERS = {
 
 const EquipmentList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [equipment, setEquipment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -106,7 +108,7 @@ const EquipmentList = () => {
         {filteredEquipment.length === 0 ? (
           <EmptyState message={equipment.length === 0 ? t('equipment.empty') : t('equipment.noMatch')} />
         ) : (
-          <EquipmentTable equipment={filteredEquipment} onEdit={setEditing} />
+          <EquipmentTable equipment={filteredEquipment} onEdit={canEdit ? setEditing : undefined} />
         )}
         <OwnerHint
           owner={OWNER_LINKS.equipment}

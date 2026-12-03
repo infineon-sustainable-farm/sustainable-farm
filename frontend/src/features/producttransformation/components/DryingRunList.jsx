@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { dryingApi } from '../api/dryingApi';
 import { batchApi } from '../api/batchApi';
@@ -27,6 +28,7 @@ const DRYER_TYPES = ['DRYING', 'SOLAR_DRYER', 'TUNNEL_DRYER', 'TESTA_DRYER'];
 
 const DryingRunList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [runs, setRuns] = useState([]);
   const [batches, setBatches] = useState([]);
   const [equipment, setEquipment] = useState([]);
@@ -172,15 +174,15 @@ const DryingRunList = () => {
           <EmptyState
             message={runs.length === 0 ? t('drying.empty') : t('drying.noMatch')}
             actionLabel={runs.length === 0 ? t('drying.new') : undefined}
-            onAction={runs.length === 0 ? openCreate : undefined}
+            onAction={canEdit && runs.length === 0 ? openCreate : undefined}
           />
         ) : (
           <DryingRunTable
             runs={filteredRuns}
             equipment={equipment}
             operators={operators}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canEdit ? openEdit : undefined}
+            onDelete={canEdit ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -194,9 +196,11 @@ const DryingRunList = () => {
         title={t('drying.title')}
         subtitle={t('drying.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('drying.new')}
-          </Button>
+          canEdit && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('drying.new')}
+            </Button>
+          )
         }
       />
 

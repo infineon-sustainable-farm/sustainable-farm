@@ -94,8 +94,9 @@ export const totalBatches = (rows) =>
 export function aggregateProcessingPerformance(washRecords, dryingRuns) {
   const byBatch = new Map();
 
+  // A record without a batch cannot be placed on a per-batch axis: it is left out.
   const ensure = (batchId) => {
-    const key = batchId || 'Unassigned';
+    const key = batchId;
     if (!byBatch.has(key)) {
       byBatch.set(key, {
         batchId: key,
@@ -110,7 +111,8 @@ export function aggregateProcessingPerformance(washRecords, dryingRuns) {
   };
 
   for (const record of asArray(washRecords)) {
-    const row = ensure(record?.batchId);
+    if (!record?.batchId) continue;
+    const row = ensure(record.batchId);
     const inputKg = toNumber(record?.inputQuantityKg);
     const outputKg = toNumber(record?.outputQuantityKg);
     row.outputKg += outputKg;
@@ -126,7 +128,8 @@ export function aggregateProcessingPerformance(washRecords, dryingRuns) {
   }
 
   for (const run of asArray(dryingRuns)) {
-    const row = ensure(run?.batchId);
+    if (!run?.batchId) continue;
+    const row = ensure(run.batchId);
     row.durationHours += toNumber(run?.durationHours);
     row.energyKwh += toNumber(run?.energyUsageKwh);
   }

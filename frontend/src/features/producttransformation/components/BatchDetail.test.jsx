@@ -151,7 +151,7 @@ describe('BatchDetail', () => {
     const titles = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(titles).toEqual([
       'Reception',
-      'Washing & sorting',
+      'Washing and sorting',
       'Drying',
       'Quality control',
       'Packaging',
@@ -170,11 +170,11 @@ describe('BatchDetail', () => {
     expect(screen.getByText('1380.00 L')).toBeTruthy();
     expect(screen.getByText('80.00 % → 13.00 %')).toBeTruthy();
     expect(screen.getByText('54.80 °C (target 55.00 °C)')).toBeTruthy();
-    expect(screen.getByText('REWORK · 5 defect(s)')).toBeTruthy();
-    expect(screen.getByText('Two Kg Bag')).toBeTruthy();
+    expect(screen.getByText('Rework · 5 defects')).toBeTruthy();
+    expect(screen.getByText('2 kg bag')).toBeTruthy();
     expect(screen.getByText('LOT-DEMO-003-PKG')).toBeTruthy();
     expect(screen.getByText('Tracabilite amont/aval')).toBeTruthy();
-    expect(screen.getByText('step 5 of 7')).toBeTruthy();
+    expect(screen.getByText('Step 5 of 7')).toBeTruthy();
     // Summary in the header: six module records + the batch status itself.
     expect(screen.getByText('7 of 7 steps recorded')).toBeTruthy();
   });
@@ -239,7 +239,7 @@ describe('BatchDetail', () => {
 
     renderDetail();
 
-    expect(await screen.findByText('Database is down')).toBeTruthy();
+    expect(await screen.findByText('Could not load the batch LOT-DEMO-003.')).toBeTruthy();
     expect(screen.queryByText('Not recorded yet')).toBeNull();
   });
 
@@ -259,7 +259,7 @@ describe('BatchDetail', () => {
 
     renderDetail('LOT-INCONNU');
 
-    expect(await screen.findByText('Batch not found')).toBeTruthy();
+    expect(await screen.findByText('Could not load the batch LOT-INCONNU.')).toBeTruthy();
 
     batchApi.getBatchById.mockResolvedValue({ ...BATCH });
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));

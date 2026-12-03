@@ -582,22 +582,19 @@
       "energyBreakdown": "Répartition de la consommation d’énergie",
       "energyBreakdownSubtitle": "Réseau, solaire et groupe électrogène",
       "energyBreakdownEmpty": "Aucune donnée de répartition de l’énergie disponible.",
-      "batchProcessing": "Statut des lots",
+      "batchProcessing": "Lots par étape",
       "batchProcessingEmpty": "Aucune donnée de statut des lots pour cette période.",
       "processingPerformance": "Performance de transformation",
       "processingPerformanceEmpty": "Aucune donnée de performance pour cette période.",
       "gradeDistribution": "Répartition par catégorie",
-      "gradeDistributionEmpty": "Aucune donnée de répartition pour cette période."
-    },
-    "loading": "Chargement des derniers chiffres…",
-    "retry": "Réessayer",
-    "sourceDemo": "Source : jeu de démonstration (format Plants)",
-    "demoNotice": "Le mode démo est actif : les graphiques sans données réelles utilisent un jeu synthétique (LOT-DEMO). Les données réelles de l'API restent prioritaires. Le jeu synthétique se trouve dans frontend/src/features/producttransformation/data/dashboardDemoData.js.",
-    "export": {
-      "demoBadge": "Données de démo",
-      "unit": "Unité : {{unit}}",
-      "exportPng": "Exporter le graphique en image PNG",
-      "exportCsv": "Exporter les données du graphique en CSV"
+      "gradeDistributionEmpty": "Aucune donnée de répartition pour cette période.",
+      "gradeDistributionSubtitle": "Quantité reçue par catégorie (réceptions)",
+      "gradeSeries": "Reçu (kg)",
+      "batchProcessingSubtitle": "Où en sont les lots dans la ligne",
+      "batchSeries": "Lots",
+      "processingPerformanceSubtitle": "Rendement du lavage et tri et débit de séchage, par lot",
+      "yieldSeries": "Rendement (%)",
+      "throughputSeries": "Débit de séchage (kg/h)"
     }
   },
   "batchDetail": {
@@ -607,12 +604,66 @@
     "statusChain": "Chaîne de statuts",
     "dateNotSet": "Date non renseignée",
     "notRecordedYet": "Pas encore enregistré",
-    "noRecord": "Aucun enregistrement pour ce lot pour l'instant."
+    "noRecord": "Aucun enregistrement pour ce lot pour l'instant.",
+    "none": "N/D",
+    "loadError": "Impossible de charger le lot {{batchId}}.",
+    "steps": {
+      "intake": "Réception",
+      "washing": "Lavage et tri",
+      "drying": "Séchage",
+      "qc": "Contrôle qualité",
+      "packaging": "Conditionnement",
+      "compliance": "Conformité",
+      "status": "Statut du lot"
+    },
+    "fields": {
+      "received": "Reçu",
+      "grade": "Catégorie",
+      "variety": "Variété",
+      "origin": "Origine",
+      "operator": "Opérateur",
+      "receptions": "Réceptions",
+      "input": "Entrée",
+      "output": "Sortie",
+      "waste": "Déchets",
+      "water": "Eau",
+      "equipment": "Équipement",
+      "moisture": "Humidité",
+      "temperature": "Température",
+      "energy": "Énergie",
+      "duration": "Durée",
+      "quantity": "Quantité",
+      "type": "Type",
+      "lotCode": "Code du lot",
+      "exportReady": "Prêt à l’export",
+      "requirement": "Exigence",
+      "nextAudit": "Prochain audit",
+      "currentStatus": "Statut actuel",
+      "progress": "Avancement",
+      "harvest": "Récolte",
+      "location": "Emplacement"
+    },
+    "values": {
+      "records_one": "{{count}} enregistrement",
+      "records_other": "{{count}} enregistrements",
+      "outputWithYield": "{{output}} · rendement {{yield}} %",
+      "liters": "{{value}} L",
+      "moisture": "{{start}} % → {{end}} %",
+      "temperature": "{{actual}} °C (cible {{target}} °C)",
+      "kwh": "{{value}} kWh",
+      "hours": "{{value}} h",
+      "yes": "Oui",
+      "no": "Non",
+      "notScheduled": "Non planifié",
+      "resultWithDefects_one": "{{result}} · {{count}} défaut",
+      "resultWithDefects_other": "{{result}} · {{count}} défauts",
+      "step": "Étape {{step}} sur {{total}}",
+      "outsideChain": "Hors de la chaîne standard"
+    }
   },
   "operators": {
     "title": "Opérateurs",
     "subtitle": "Opérateurs référencés par le séchage, le contrôle qualité, la conformité et le conditionnement.",
-    "filters": "Filtres",
     "role": "Rôle",
     "filterByRole": "Filtrer par rôle",
     "allRoles": "Tous les rôles",
@@ -635,6 +686,7 @@
       "hireDate": "Date d'embauche"
     },
     "noOperator": "Aucun opérateur enregistré",
-    "noMatch": "Aucun opérateur ne correspond aux filtres"
+    "noMatch": "Aucun opérateur ne correspond aux filtres",
+    "loadError": "Impossible de charger les opérateurs."
   }
 }

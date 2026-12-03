@@ -52,7 +52,11 @@ export default function RawIntakeTable({ intakes = [], onEdit, onDelete, loading
       rows={intakes}
       getRowKey={(row) => row.intakeId}
       loading={loading}
-      rowActions={(intake) => <RowActions onEdit={() => onEdit(intake)} onDelete={() => onDelete(intake)} />}
+      rowActions={
+        onEdit || onDelete
+          ? (intake) => <RowActions onEdit={onEdit && (() => onEdit(intake))} onDelete={onDelete && (() => onDelete(intake))} />
+          : undefined
+      }
     />
   );
 }

@@ -1,17 +1,19 @@
 /**
  * Product Transformation - batch timeline model
  *
- * Pure mapping from the batch-scoped API payloads to the seven traceability
- * steps. Kept outside the component so Fast Refresh stays happy and so the
- * mapping can be reasoned about (and tested) without rendering anything.
+ * Pure mapping from the batch-scoped API payloads to the seven traceability steps. Kept outside
+ * the component so the mapping can be tested without rendering anything. Every text goes through
+ * `t` (namespace producttransformation, keys batchDetail.*); a badge carries a tone of the kit
+ * (StatusBadge), never a colour.
  *
  * @author Abdoul Ben Fatao SANON
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import { CheckCircle, FileText, Flag, Flame, PackageCheck, Truck, Waves } from 'lucide-react';
 import {
   formatDateTime,
+  formatEnum,
   formatIsoDate,
   formatNumber,
   formatWeight,
@@ -19,32 +21,12 @@ import {
   getQcResultTone,
   getStatusTone,
 } from './format';
-import { formatEnumLabel } from '../../../shared/utils/formatEnumLabel';
-
-/** Tailwind classes of the badge tones of shared/ui, for the timeline badges. */
-const TONE_CLASS = {
-  success: 'bg-green-100 text-green-800',
-  warning: 'bg-yellow-100 text-yellow-800',
-  error: 'bg-red-100 text-red-800',
-  info: 'bg-blue-100 text-blue-800',
-  neutral: 'bg-gray-100 text-gray-800',
-};
-const toneClass = (tone) => TONE_CLASS[tone] ?? TONE_CLASS.neutral;
 
 // The batch lifecycle, in order. REJECTED is deliberately outside the chain.
-export const STATUS_CHAIN = [
-  'CREATED',
-  'INTAKE',
-  'WASHING',
-  'DRYING',
-  'PACKAGING',
-  'COMPLETED',
-  'SHIPPED',
-];
+export const STATUS_CHAIN = ['CREATED', 'INTAKE', 'WASHING', 'DRYING', 'PACKAGING', 'COMPLETED', 'SHIPPED'];
 
-// `/api/raw-intakes/batch/{id}` returns a single record (legacy contract) while
-// the other five batch endpoints return arrays: normalise both shapes here so
-// the timeline does not have to care which module it is reading.
+// `/raw-intakes/batch/{id}` returns a single record while the other five batch endpoints return
+// arrays: normalise both shapes here so the timeline does not have to care which module it reads.
 const asArray = (value) => {
   if (Array.isArray(value)) return value;
   if (value && typeof value === 'object' && Object.keys(value).length > 0) return [value];
@@ -59,7 +41,16 @@ const latestBy = (list, key) =>
     return new Date(item[key] ?? 0) >= new Date(latest[key] ?? 0) ? item : latest;
   }, null);
 
+/**
+ * The seven steps of a batch, from reception to its status.
+ *
+ * @param {object} data
+ * @param {(key: string, options?: object) => string} data.t translation of the module namespace
+ * @returns {Array<{ key: string, title: string, icon: import('react').ComponentType, recorded: boolean,
+ *   date: string | null, details: Array<{ label: string, value: string, tone?: string }> }>}
+ */
 export const buildSteps = ({
+  t,
   batch,
   intakes,
   washRecords,
@@ -68,6 +59,8 @@ export const buildSteps = ({
   packagingRecords,
   complianceRecords,
 }) => {
+  const none = t('batchDetail.none');
+  const field = (key, value) => ({ label: t(`batchDetail.fields.${key}`), value: value ?? none });
   const intake = first(intakes);
   const wash = first(washRecords);
   const drying = first(dryingRuns);
@@ -79,108 +72,104 @@ export const buildSteps = ({
     .slice()
     .sort((a, b) => new Date(a.checkpointTime ?? 0) - new Date(b.checkpointTime ?? 0))
     .map((checkpoint) => ({
-      label: `${formatEnumLabel(checkpoint.stage || 'UNKNOWN')} · ${formatDateTime(
-        checkpoint.checkpointTime,
-      )}`,
-      value: `${checkpoint.result || 'UNKNOWN'}${
-        checkpoint.defectsCount ? ` · ${checkpoint.defectsCount} defect(s)` : ''
-      }`,
-      badgeClass: toneClass(getQcResultTone(checkpoint.result)),
+      label: `${formatEnum('qcStage', checkpoint.stage)} · ${formatDateTime(checkpoint.checkpointTime)}`,
+      value: checkpoint.defectsCount
+        ? t('batchDetail.values.resultWithDefects', {
+            result: formatEnum('qcResult', checkpoint.result),
+            count: checkpoint.defectsCount,
+          })
+        : formatEnum('qcResult', checkpoint.result),
+      tone: getQcResultTone(checkpoint.result),
     }));
 
   const complianceDetails = asArray(complianceRecords).flatMap((record) => [
     {
-      label: `${formatEnumLabel(record.complianceType || 'UNKNOWN')} · ${formatIsoDate(
-        record.auditDate,
-      )}`,
-      value: record.result || 'UNKNOWN',
-      badgeClass: toneClass(getComplianceTone(record.result)),
+      label: `${formatEnum('complianceType', record.complianceType)} · ${formatIsoDate(record.auditDate)}`,
+      value: formatEnum('complianceResult', record.result),
+      tone: getComplianceTone(record.result),
     },
-    { label: 'Requirement', value: record.requirement || 'N/A' },
-    {
-      label: 'Next audit',
-      value: record.nextAuditDate ? formatIsoDate(record.nextAuditDate) : 'Not scheduled',
-    },
+    field('requirement', record.requirement),
+    field('nextAudit', record.nextAuditDate ? formatIsoDate(record.nextAuditDate) : t('batchDetail.values.notScheduled')),
   ]);
 
   const statusIndex = STATUS_CHAIN.indexOf(batch?.currentStatus);
+  const join = (...parts) => parts.filter(Boolean).join(' / ') || none;
 
   return [
     {
       key: 'intake',
-      title: 'Reception',
+      title: t('batchDetail.steps.intake'),
       icon: Truck,
       recorded: Boolean(intake),
       date: intake ? formatIsoDate(intake.intakeDate) : null,
       details: intake
         ? [
-            { label: 'Received', value: formatWeight(intake.receivedQuantityKg) },
-            { label: 'Grade', value: intake.receivedGrade ? `Grade ${intake.receivedGrade}` : 'N/A' },
-            { label: 'Variety', value: intake.receivedVariety || 'N/A' },
-            {
-              label: 'Origin',
-              value:
-                [intake.sourceFarm, intake.sourceBlock].filter(Boolean).join(' / ') || 'N/A',
-            },
-            { label: 'Operator', value: intake.intakeOperator || 'N/A' },
+            field('received', formatWeight(intake.receivedQuantityKg)),
+            field('grade', intake.receivedGrade ? t('enums.grade', { grade: intake.receivedGrade }) : null),
+            field('variety', intake.receivedVariety),
+            field('origin', join(intake.sourceFarm, intake.sourceBlock)),
+            field('operator', intake.intakeOperator),
             ...(asArray(intakes).length > 1
-              ? [{ label: 'Receptions', value: `${asArray(intakes).length} records` }]
+              ? [field('receptions', t('batchDetail.values.records', { count: asArray(intakes).length }))]
               : []),
           ]
         : [],
     },
     {
       key: 'washing',
-      title: 'Washing & sorting',
+      title: t('batchDetail.steps.washing'),
       icon: Waves,
       recorded: Boolean(wash),
       date: wash ? formatDateTime(wash.startTime) : null,
       details: wash
         ? [
-            { label: 'Input', value: formatWeight(wash.inputQuantityKg) },
-            {
-              label: 'Output',
-              value: `${formatWeight(wash.outputQuantityKg)}${
-                wash.yieldPercentage != null
-                  ? ` · ${formatNumber(wash.yieldPercentage)} % yield`
-                  : ''
-              }`,
-            },
-            { label: 'Waste', value: formatWeight(wash.wasteQuantityKg) },
-            { label: 'Water', value: `${formatNumber(wash.waterUsageLiters)} L` },
-            { label: 'Equipment', value: wash.equipmentId || 'N/A' },
+            field('input', formatWeight(wash.inputQuantityKg)),
+            field(
+              'output',
+              wash.yieldPercentage != null
+                ? t('batchDetail.values.outputWithYield', {
+                    output: formatWeight(wash.outputQuantityKg),
+                    yield: formatNumber(wash.yieldPercentage),
+                  })
+                : formatWeight(wash.outputQuantityKg),
+            ),
+            field('waste', formatWeight(wash.wasteQuantityKg)),
+            field('water', t('batchDetail.values.liters', { value: formatNumber(wash.waterUsageLiters) })),
+            field('equipment', wash.equipmentId),
           ]
         : [],
     },
     {
       key: 'drying',
-      title: 'Drying',
+      title: t('batchDetail.steps.drying'),
       icon: Flame,
       recorded: Boolean(drying),
       date: drying ? formatDateTime(drying.startTime) : null,
       details: drying
         ? [
-            {
-              label: 'Moisture',
-              value: `${formatNumber(drying.startMoisturePct)} % → ${formatNumber(
-                drying.endMoisturePct,
-              )} %`,
-            },
-            {
-              label: 'Temperature',
-              value: `${formatNumber(drying.actualTemperatureC)} °C (target ${formatNumber(
-                drying.targetTemperatureC,
-              )} °C)`,
-            },
-            { label: 'Energy', value: `${formatNumber(drying.energyUsageKwh)} kWh` },
-            { label: 'Duration', value: `${formatNumber(drying.durationHours)} h` },
-            { label: 'Equipment', value: drying.equipmentId || 'N/A' },
+            field(
+              'moisture',
+              t('batchDetail.values.moisture', {
+                start: formatNumber(drying.startMoisturePct),
+                end: formatNumber(drying.endMoisturePct),
+              }),
+            ),
+            field(
+              'temperature',
+              t('batchDetail.values.temperature', {
+                actual: formatNumber(drying.actualTemperatureC),
+                target: formatNumber(drying.targetTemperatureC),
+              }),
+            ),
+            field('energy', t('batchDetail.values.kwh', { value: formatNumber(drying.energyUsageKwh) })),
+            field('duration', t('batchDetail.values.hours', { value: formatNumber(drying.durationHours) })),
+            field('equipment', drying.equipmentId),
           ]
         : [],
     },
     {
       key: 'qc',
-      title: 'Quality control',
+      title: t('batchDetail.steps.qc'),
       icon: CheckCircle,
       recorded: qcDetails.length > 0,
       date: latestQc ? formatDateTime(latestQc.checkpointTime) : null,
@@ -188,23 +177,23 @@ export const buildSteps = ({
     },
     {
       key: 'packaging',
-      title: 'Packaging',
+      title: t('batchDetail.steps.packaging'),
       icon: PackageCheck,
       recorded: Boolean(packaging),
       date: packaging ? formatIsoDate(packaging.packagingDate) : null,
       details: packaging
         ? [
-            { label: 'Quantity', value: formatWeight(packaging.packageQuantityKg) },
-            { label: 'Type', value: formatEnumLabel(packaging.packageType || 'UNKNOWN') },
-            { label: 'Lot code', value: packaging.lotCode || 'N/A' },
-            { label: 'Export ready', value: packaging.exportReady ? 'Yes' : 'No' },
-            { label: 'Equipment', value: packaging.equipmentId || 'N/A' },
+            field('quantity', formatWeight(packaging.packageQuantityKg)),
+            field('type', packaging.packageType ? formatEnum('packagingType', packaging.packageType) : null),
+            field('lotCode', packaging.lotCode),
+            field('exportReady', packaging.exportReady ? t('batchDetail.values.yes') : t('batchDetail.values.no')),
+            field('equipment', packaging.equipmentId),
           ]
         : [],
     },
     {
       key: 'compliance',
-      title: 'Compliance',
+      title: t('batchDetail.steps.compliance'),
       icon: FileText,
       recorded: complianceDetails.length > 0,
       date: latestCompliance ? formatIsoDate(latestCompliance.auditDate) : null,
@@ -212,34 +201,29 @@ export const buildSteps = ({
     },
     {
       key: 'status',
-      title: 'Batch status',
+      title: t('batchDetail.steps.status'),
       icon: Flag,
       recorded: Boolean(batch),
       date: batch ? formatDateTime(batch.updatedAt) : null,
       details: batch
         ? [
             {
-              label: 'Current status',
-              value: batch.currentStatus || 'UNKNOWN',
-              badgeClass: toneClass(getStatusTone(batch.currentStatus)),
+              ...field('currentStatus', formatEnum('batchStatus', batch.currentStatus)),
+              tone: getStatusTone(batch.currentStatus),
             },
-            {
-              label: 'Progress',
-              value:
-                statusIndex >= 0
-                  ? `step ${statusIndex + 1} of ${STATUS_CHAIN.length}`
-                  : 'outside the standard chain',
-            },
-            {
-              label: 'Harvest',
-              value: `${formatIsoDate(batch.harvestDate)} · ${formatWeight(
-                batch.harvestQuantityKg,
-              )} · ${batch.mangoVariety || 'N/A'}`,
-            },
-            {
-              label: 'Location',
-              value: [batch.farmId, batch.blockId].filter(Boolean).join(' / ') || 'N/A',
-            },
+            field(
+              'progress',
+              statusIndex >= 0
+                ? t('batchDetail.values.step', { step: statusIndex + 1, total: STATUS_CHAIN.length })
+                : t('batchDetail.values.outsideChain'),
+            ),
+            field(
+              'harvest',
+              [formatIsoDate(batch.harvestDate), formatWeight(batch.harvestQuantityKg), batch.mangoVariety]
+                .filter(Boolean)
+                .join(' · '),
+            ),
+            field('location', join(batch.farmId, batch.blockId)),
           ]
         : [],
     },

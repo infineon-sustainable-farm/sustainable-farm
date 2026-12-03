@@ -1,38 +1,65 @@
 /**
  * Product Transformation - Operators (read-only)
  *
- * The other PT screens already reference operators (drying, QC, compliance,
- * packaging select one), and the backend exposes /api/operators, but the module
- * had no screen to see them. This is a consultation view on purpose: operators
- * are master data owned by the backend seed for the demo, so there is no
- * create/edit/delete here.
+ * The drying, quality, compliance and packaging screens pick an operator, but the module had no
+ * screen to see them. This is a consultation view on purpose: an operator is a person of the
+ * Staff directory with a process role and certifications; people are created on the Staff screen
+ * of Visitor management, not here.
  *
  * @author Abdoul Ben Fatao SANON
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Search } from 'lucide-react';
 import { operatorApi } from '../api/operatorApi';
-import { Skeleton } from '../../../shared/ui';
-import { EmptyState, ErrorState } from '../../../shared/ui';
-import { formatIsoDate } from '../utils/format';
+import { EmptyState, ErrorState, Field, Input, PageHeader, Select, StatusBadge, Table } from '../../../shared/ui';
 import { formatEnumLabel } from '../../../shared/utils/formatEnumLabel';
-import { Filter, Search } from 'lucide-react';
+import { formatIsoDate, notAvailable } from '../utils/format';
+import FilterBar from './FilterBar';
 
-import PTListHeader from './PTListHeader';
-import { CARD_FRAME, FIELD_LABEL, FILTER_INPUT, SEARCH_INPUT, SECTION_CARD, TABLE_CARD, TABLE_HEAD } from '../styles/ptStyles';
+const EMPTY_FILTERS = { role: 'all', status: 'all', search: '' };
+const STATUS_TONES = { ACTIVE: 'success', INACTIVE: 'neutral' };
 
-const EMPTY_FILTERS = {
-  role: 'all',
-  status: 'all',
-  search: '',
-};
-
-const STATUS_BADGES = {
-  ACTIVE: 'bg-green-100 text-green-800',
-  INACTIVE: 'bg-gray-100 text-gray-700',
-};
+function OperatorFilters({ filters, roles, count, onChange }) {
+  const { t } = useTranslation('producttransformation');
+  const update = (key) => (event) => onChange(key, event.target.value);
+  return (
+    <FilterBar count={t('operators.count', { count })}>
+      <Field label={t('operators.role')}>
+        <Select aria-label={t('operators.filterByRole')} value={filters.role} onChange={update('role')}>
+          <option value="all">{t('operators.allRoles')}</option>
+          {roles.map((role) => (
+            <option key={role} value={role}>
+              {formatEnumLabel(role)}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label={t('operators.status')}>
+        <Select aria-label={t('operators.filterByStatus')} value={filters.status} onChange={update('status')}>
+          <option value="all">{t('operators.allStatuses')}</option>
+          <option value="ACTIVE">{t('operators.active')}</option>
+          <option value="INACTIVE">{t('operators.inactive')}</option>
+        </Select>
+      </Field>
+      <Field label={t('operators.search')}>
+        <div className="relative">
+          <Search size={16} aria-hidden="true" className="absolute top-1/2 left-3 -translate-y-1/2 text-text-muted" />
+          <Input
+            type="search"
+            className="pl-9"
+            aria-label={t('operators.searchOperators')}
+            placeholder={t('operators.searchPlaceholder')}
+            value={filters.search}
+            onChange={update('search')}
+          />
+        </div>
+      </Field>
+    </FilterBar>
+  );
+}
 
 const OperatorList = () => {
   const { t } = useTranslation('producttransformation');
@@ -59,7 +86,7 @@ const OperatorList = () => {
     return () => window.clearTimeout(timeoutId);
   }, [load]);
 
-  // Roles are read from the data so the filter never drifts from the backend enum.
+  // The roles come from the data, so the filter never drifts from the backend enum.
   const roles = useMemo(
     () => [...new Set(operators.map((operator) => operator.role).filter(Boolean))].sort(),
     [operators],
@@ -71,177 +98,64 @@ const OperatorList = () => {
       .filter((operator) => {
         if (filters.role !== 'all' && operator.role !== filters.role) return false;
         if (filters.status !== 'all' && operator.activeStatus !== filters.status) return false;
-        if (
-          search &&
-          !`${operator.operatorId} ${operator.operatorName} ${operator.certifications || ''}`
-            .toLowerCase()
-            .includes(search)
-        ) {
-          return false;
-        }
-        return true;
+        const text = `${operator.operatorId} ${operator.operatorName} ${operator.certifications || ''}`.toLowerCase();
+        return !search || text.includes(search);
       })
       .sort((a, b) => String(a.operatorId).localeCompare(String(b.operatorId)));
   }, [operators, filters]);
 
-  const updateFilter = (key) => (event) => {
-    setFilters((current) => ({ ...current, [key]: event.target.value }));
+  const columns = [
+    { key: 'operatorId', header: t('operators.columns.operator'), className: 'whitespace-nowrap' },
+    { key: 'operatorName', header: t('operators.columns.name'), className: 'whitespace-nowrap' },
+    { key: 'role', header: t('operators.columns.role'), cell: (row) => (row.role ? formatEnumLabel(row.role) : notAvailable()) },
+    { key: 'certifications', header: t('operators.columns.certifications'), cell: (row) => row.certifications || notAvailable() },
+    {
+      key: 'status',
+      header: t('operators.columns.status'),
+      cell: (row) => (
+        <StatusBadge
+          tone={STATUS_TONES[row.activeStatus] ?? 'neutral'}
+          label={row.activeStatus === 'ACTIVE' ? t('operators.active') : t('operators.inactive')}
+        />
+      ),
+    },
+    {
+      key: 'hireDate',
+      header: t('operators.columns.hireDate'),
+      className: 'whitespace-nowrap',
+      cell: (row) => formatIsoDate(row.hireDate),
+    },
+  ];
+
+  const renderContent = () => {
+    if (loading) return <Table caption={t('operators.title')} columns={columns} rows={[]} loading />;
+    if (error) return <ErrorState message={error?.message || t('operators.loadError')} onRetry={load} />;
+    return (
+      <>
+        <OperatorFilters
+          filters={filters}
+          roles={roles}
+          count={filteredOperators.length}
+          onChange={(key, value) => setFilters((current) => ({ ...current, [key]: value }))}
+        />
+        {filteredOperators.length === 0 ? (
+          <EmptyState message={operators.length === 0 ? t('operators.noOperator') : t('operators.noMatch')} />
+        ) : (
+          <Table
+            caption={t('operators.title')}
+            columns={columns}
+            rows={filteredOperators}
+            getRowKey={(row) => row.operatorId}
+          />
+        )}
+      </>
+    );
   };
-
-  const header = (
-    <PTListHeader
-      title={t('operators.title')}
-      subtitle={t('operators.subtitle')}
-    />
-  );
-
-  if (loading)
-    return (
-      <div className="p-6">
-        {header}
-        <Skeleton radius="card" className="h-64" />
-      </div>
-    );
-  if (error)
-    return (
-      <div className="p-6">
-        {header}
-        <ErrorState message={error?.message || 'Failed to load operators'} onRetry={load} />
-      </div>
-    );
 
   return (
     <div className="p-6">
-      {header}
-
-      {/* Filters */}
-      <div className={`${SECTION_CARD} mb-6`}>
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="flex items-center gap-2 text-gray-500">
-            <Filter className="w-5 h-5" />
-            <span className="text-sm font-medium">{t('operators.filters')}</span>
-          </div>
-
-          <label className={`flex flex-col gap-1 ${FIELD_LABEL}`}>
-            {t('operators.role')}
-            <select
-              aria-label={t('operators.filterByRole')}
-              value={filters.role}
-              onChange={updateFilter('role')}
-              className={FILTER_INPUT}
-            >
-              <option value="all">{t('operators.allRoles')}</option>
-              {roles.map((role) => (
-                <option key={role} value={role}>
-                  {formatEnumLabel(role)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className={`flex flex-col gap-1 ${FIELD_LABEL}`}>
-            {t('operators.status')}
-            <select
-              aria-label={t('operators.filterByStatus')}
-              value={filters.status}
-              onChange={updateFilter('status')}
-              className={FILTER_INPUT}
-            >
-              <option value="all">{t('operators.allStatuses')}</option>
-              <option value="ACTIVE">{t('operators.active')}</option>
-              <option value="INACTIVE">{t('operators.inactive')}</option>
-            </select>
-          </label>
-
-          <label className={`flex flex-col gap-1 ${FIELD_LABEL}`}>
-            {t('operators.search')}
-            <div className="relative">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="search"
-                aria-label={t('operators.searchOperators')}
-                placeholder={t('operators.searchPlaceholder')}
-                value={filters.search}
-                onChange={updateFilter('search')}
-                className={SEARCH_INPUT}
-              />
-            </div>
-          </label>
-
-          <span className="text-gray-600 text-sm ml-auto">
-            {t('operators.count', { count: filteredOperators.length })}
-          </span>
-        </div>
-      </div>
-
-      {/* Table */}
-      {filteredOperators.length === 0 ? (
-        <div className={CARD_FRAME}>
-          <EmptyState
-            message={
-              operators.length === 0
-                ? t('operators.noOperator')
-                : t('operators.noMatch')
-            }
-          />
-        </div>
-      ) : (
-        <div className={TABLE_CARD}>
-          <table className="w-full">
-            <thead>
-              <tr>
-                {[
-                  t('operators.columns.operator'),
-                  t('operators.columns.name'),
-                  t('operators.columns.role'),
-                  t('operators.columns.certifications'),
-                  t('operators.columns.status'),
-                  t('operators.columns.hireDate'),
-                ].map(
-                  (label) => (
-                    <th
-                      key={label}
-                      className={TABLE_HEAD}
-                    >
-                      {label}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filteredOperators.map((operator) => (
-                <tr key={operator.operatorId} className="hover:bg-gray-50">
-                  <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {operator.operatorId}
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {operator.operatorName}
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatEnumLabel(operator.role || 'UNKNOWN')}
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {operator.certifications || t('common.na')}
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    <span
-                      className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                        STATUS_BADGES[operator.activeStatus] || 'bg-gray-100 text-gray-700'
-                      }`}
-                    >
-                      {formatEnumLabel(operator.activeStatus || 'UNKNOWN')}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {formatIsoDate(operator.hireDate)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageHeader className="mb-6" title={t('operators.title')} subtitle={t('operators.subtitle')} />
+      {renderContent()}
     </div>
   );
 };

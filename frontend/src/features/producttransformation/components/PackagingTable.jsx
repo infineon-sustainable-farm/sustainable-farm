@@ -79,7 +79,7 @@ export default function PackagingTable({
       getRowKey={(row) => row.recordId}
       loading={loading}
       rowActions={(record) => (
-        <RowActions onEdit={() => onEdit(record)} onDelete={() => onDelete(record)}>
+        <RowActions onEdit={onEdit && (() => onEdit(record))} onDelete={onDelete && (() => onDelete(record))}>
           {onOpenCompliance && (
             <IconButton
               icon={Link2}
@@ -89,7 +89,7 @@ export default function PackagingTable({
               onClick={() => onOpenCompliance(record.batchId)}
             />
           )}
-          {!record.exportReady && (
+          {onMarkExportReady && !record.exportReady && (
             <IconButton
               icon={PackageCheck}
               label={t('packaging.markReady')}

@@ -61,7 +61,7 @@ export default function ComplianceTable({ records = [], auditorName, onView, onE
       getRowKey={(row) => row.recordId}
       loading={loading}
       rowActions={(record) => (
-        <RowActions onEdit={() => onEdit(record)} onDelete={() => onDelete(record)}>
+        <RowActions onEdit={onEdit && (() => onEdit(record))} onDelete={onDelete && (() => onDelete(record))}>
           <IconButton icon={Eye} label={t('compliance.view')} tone="neutral" onClick={() => onView(record)} />
         </RowActions>
       )}

@@ -582,22 +582,19 @@
       "energyBreakdown": "Aufteilung des Energieverbrauchs",
       "energyBreakdownSubtitle": "Netz, Solar und Generator",
       "energyBreakdownEmpty": "Keine Daten zur Energieaufteilung verfügbar.",
-      "batchProcessing": "Chargenstatus",
+      "batchProcessing": "Chargen je Stufe",
       "batchProcessingEmpty": "Keine Chargenstatus-Daten für diesen Zeitraum.",
       "processingPerformance": "Verarbeitungsleistung",
       "processingPerformanceEmpty": "Keine Leistungsdaten für diesen Zeitraum.",
       "gradeDistribution": "Klassenverteilung",
-      "gradeDistributionEmpty": "Keine Verteilungsdaten für diesen Zeitraum."
-    },
-    "loading": "Die neuesten Zahlen werden geladen…",
-    "retry": "Erneut versuchen",
-    "sourceDemo": "Quelle: DEMO-Datensatz (Plants-Format)",
-    "demoNotice": "Der Demo-Modus ist aktiv: Diagramme ohne Datensätze verwenden einen synthetischen Satz (LOT-DEMO). Echte API-Daten haben immer Vorrang. Der synthetische Satz liegt in frontend/src/features/producttransformation/data/dashboardDemoData.js.",
-    "export": {
-      "demoBadge": "Demo-Daten",
-      "unit": "Einheit: {{unit}}",
-      "exportPng": "Diagramm als PNG-Bild exportieren",
-      "exportCsv": "Diagrammdaten als CSV exportieren"
+      "gradeDistributionEmpty": "Keine Verteilungsdaten für diesen Zeitraum.",
+      "gradeDistributionSubtitle": "Angenommene Menge je Klasse (Wareneingang)",
+      "gradeSeries": "Angenommen (kg)",
+      "batchProcessingSubtitle": "Wo die Chargen in der Linie stehen",
+      "batchSeries": "Chargen",
+      "processingPerformanceSubtitle": "Ausbeute beim Waschen und Sortieren und Trocknungsdurchsatz je Charge",
+      "yieldSeries": "Ausbeute (%)",
+      "throughputSeries": "Trocknungsdurchsatz (kg/h)"
     }
   },
   "batchDetail": {
@@ -607,12 +604,66 @@
     "statusChain": "Statuskette",
     "dateNotSet": "Datum nicht gesetzt",
     "notRecordedYet": "Noch nicht erfasst",
-    "noRecord": "Noch kein Eintrag für diese Charge."
+    "noRecord": "Noch kein Eintrag für diese Charge.",
+    "none": "k. A.",
+    "loadError": "Die Charge {{batchId}} konnte nicht geladen werden.",
+    "steps": {
+      "intake": "Wareneingang",
+      "washing": "Waschen und Sortieren",
+      "drying": "Trocknung",
+      "qc": "Qualitätskontrolle",
+      "packaging": "Verpackung",
+      "compliance": "Konformität",
+      "status": "Chargenstatus"
+    },
+    "fields": {
+      "received": "Angenommen",
+      "grade": "Klasse",
+      "variety": "Sorte",
+      "origin": "Herkunft",
+      "operator": "Bediener",
+      "receptions": "Eingänge",
+      "input": "Eingang",
+      "output": "Ausgang",
+      "waste": "Abfall",
+      "water": "Wasser",
+      "equipment": "Anlage",
+      "moisture": "Feuchte",
+      "temperature": "Temperatur",
+      "energy": "Energie",
+      "duration": "Dauer",
+      "quantity": "Menge",
+      "type": "Typ",
+      "lotCode": "Losnummer",
+      "exportReady": "Exportbereit",
+      "requirement": "Anforderung",
+      "nextAudit": "Nächstes Audit",
+      "currentStatus": "Aktueller Status",
+      "progress": "Fortschritt",
+      "harvest": "Ernte",
+      "location": "Standort"
+    },
+    "values": {
+      "records_one": "{{count}} Eintrag",
+      "records_other": "{{count}} Einträge",
+      "outputWithYield": "{{output}} · Ausbeute {{yield}} %",
+      "liters": "{{value}} L",
+      "moisture": "{{start}} % → {{end}} %",
+      "temperature": "{{actual}} °C (Ziel {{target}} °C)",
+      "kwh": "{{value}} kWh",
+      "hours": "{{value}} h",
+      "yes": "Ja",
+      "no": "Nein",
+      "notScheduled": "Nicht geplant",
+      "resultWithDefects_one": "{{result}} · {{count}} Mangel",
+      "resultWithDefects_other": "{{result}} · {{count}} Mängel",
+      "step": "Schritt {{step}} von {{total}}",
+      "outsideChain": "Außerhalb der Standardkette"
+    }
   },
   "operators": {
     "title": "Bediener",
     "subtitle": "Bediener, auf die Trocknung, Qualitätskontrolle, Konformität und Verpackung verweisen.",
-    "filters": "Filter",
     "role": "Rolle",
     "filterByRole": "Nach Rolle filtern",
     "allRoles": "Alle Rollen",
@@ -635,6 +686,7 @@
       "hireDate": "Eintrittsdatum"
     },
     "noOperator": "Kein Bediener registriert",
-    "noMatch": "Kein Bediener entspricht den Filtern"
+    "noMatch": "Kein Bediener entspricht den Filtern",
+    "loadError": "Die Bediener konnten nicht geladen werden."
   }
 }

@@ -51,8 +51,8 @@ describe('OperatorList', () => {
   it('renders every operator with role, certifications and status', async () => {
     render(<OperatorList />);
 
-    const table = await screen.findByRole('table');
-    expect(within(table).getByText('OP-DEMO-01')).toBeTruthy();
+    await screen.findByText('OP-DEMO-01');
+    const table = screen.getByRole('table');
     expect(within(table).getByText('Awa DEMO (QC)')).toBeTruthy();
     expect(within(table).getByText('Qc Inspector')).toBeTruthy();
     expect(within(table).getByText('HACCP')).toBeTruthy();

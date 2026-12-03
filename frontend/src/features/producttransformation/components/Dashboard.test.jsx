@@ -3,7 +3,6 @@
 // extra Vitest configuration (same approach as the Water Supply view tests).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 import Dashboard from './Dashboard';
 import { dashboardApi } from '../api/dashboardApi';
 import { rawIntakeApi } from '../api/rawIntakeApi';
@@ -21,22 +20,10 @@ vi.mock('../api/dashboardApi', () => ({
     getQualityTrendData: vi.fn(),
   },
 }));
-
-vi.mock('../api/rawIntakeApi', () => ({
-  rawIntakeApi: { getAllRawIntakes: vi.fn() },
-}));
-
-vi.mock('../api/batchApi', () => ({
-  batchApi: { getAllBatches: vi.fn() },
-}));
-
-vi.mock('../api/washSortApi', () => ({
-  washSortApi: { getAllWashSortRecords: vi.fn() },
-}));
-
-vi.mock('../api/dryingApi', () => ({
-  dryingApi: { getAllDryingRuns: vi.fn() },
-}));
+vi.mock('../api/rawIntakeApi', () => ({ rawIntakeApi: { getAllRawIntakes: vi.fn() } }));
+vi.mock('../api/batchApi', () => ({ batchApi: { getAllBatches: vi.fn() } }));
+vi.mock('../api/washSortApi', () => ({ washSortApi: { getAllWashSortRecords: vi.fn() } }));
+vi.mock('../api/dryingApi', () => ({ dryingApi: { getAllDryingRuns: vi.fn() } }));
 
 // Recharts needs a real layout engine; the dashboard assertions only need to prove
 // which chart or empty state is mounted, so the chart primitives are stubbed.
@@ -47,10 +34,10 @@ vi.mock('recharts', () => {
     AreaChart: Container,
     Area: Empty,
     BarChart: Container,
-    Bar: Container,
+    ComposedChart: Container,
+    Bar: Empty,
     LineChart: Container,
     Line: Empty,
-    ComposedChart: Container,
     PieChart: Container,
     Pie: Container,
     Cell: Empty,
@@ -59,7 +46,6 @@ vi.mock('recharts', () => {
     CartesianGrid: Empty,
     Tooltip: Empty,
     Legend: Empty,
-    ReferenceLine: Empty,
     ResponsiveContainer: Container,
   };
 });
@@ -88,19 +74,10 @@ const CHARTS = {
   energy: [{ name: 'Grid', value: 60 }],
   equipment: [{ equipment: 'Solar dryer 1', utilization: 67 }],
   quality: [{ date: '2026-11-03', passRate: 92.5 }],
-};
-
-const RECORDS = {
-  intakes: [
-    { intakeId: 'I-1', batchId: 'B-001', receivedGrade: 'A', receivedQuantityKg: 120 },
-    { intakeId: 'I-2', batchId: 'B-002', receivedGrade: 'B', receivedQuantityKg: 80 },
-  ],
-  batches: [
-    { batchId: 'B-001', currentStatus: 'WASHING' },
-    { batchId: 'B-002', currentStatus: 'DRYING' },
-  ],
-  wash: [{ batchId: 'B-001', inputQuantityKg: 120, outputQuantityKg: 100, yieldPercentage: 83.3 }],
-  drying: [{ batchId: 'B-001', durationHours: 10, energyUsageKwh: 30 }],
+  intakes: [{ batchId: 'B-1', receivedGrade: 'A', receivedQuantityKg: 120 }],
+  batches: [{ batchId: 'B-1', currentStatus: 'DRYING' }],
+  wash: [{ batchId: 'B-1', inputQuantityKg: 120, outputQuantityKg: 110, yieldPercentage: 91.7 }],
+  drying: [{ batchId: 'B-1', durationHours: 10, energyUsageKwh: 40 }],
 };
 
 const mockCharts = () => {
@@ -109,32 +86,21 @@ const mockCharts = () => {
   dashboardApi.getEnergyBreakdownData.mockResolvedValue(CHARTS.energy);
   dashboardApi.getEquipmentUtilizationData.mockResolvedValue(CHARTS.equipment);
   dashboardApi.getQualityTrendData.mockResolvedValue(CHARTS.quality);
+  rawIntakeApi.getAllRawIntakes.mockResolvedValue(CHARTS.intakes);
+  batchApi.getAllBatches.mockResolvedValue(CHARTS.batches);
+  washSortApi.getAllWashSortRecords.mockResolvedValue(CHARTS.wash);
+  dryingApi.getAllDryingRuns.mockResolvedValue(CHARTS.drying);
 };
-
-const mockRecords = () => {
-  rawIntakeApi.getAllRawIntakes.mockResolvedValue(RECORDS.intakes);
-  batchApi.getAllBatches.mockResolvedValue(RECORDS.batches);
-  washSortApi.getAllWashSortRecords.mockResolvedValue(RECORDS.wash);
-  dryingApi.getAllDryingRuns.mockResolvedValue(RECORDS.drying);
-};
-
-const renderDashboard = () =>
-  render(
-    <MemoryRouter>
-      <Dashboard />
-    </MemoryRouter>,
-  );
 
 beforeEach(() => {
   vi.clearAllMocks();
   dashboardApi.getDashboardStats.mockResolvedValue({ ...KPIS });
   mockCharts();
-  mockRecords();
 });
 
 describe('Dashboard', () => {
   it('renders the KPIs and the reporting period', async () => {
-    renderDashboard();
+    render(<Dashboard />);
 
     expect(await screen.findByText('520.00 kg')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
@@ -151,30 +117,24 @@ describe('Dashboard', () => {
   });
 
   it('renders the chart cards when data is available', async () => {
-    renderDashboard();
+    render(<Dashboard />);
 
     expect(await screen.findByText('Harvest Quantity Trend')).toBeTruthy();
     expect(screen.getAllByText('Production Output').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Quality Pass Rate Trend')).toBeTruthy();
     expect(screen.getAllByText('Equipment Utilization').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Energy Consumption Breakdown')).toBeTruthy();
+    expect(screen.getByText('Grade distribution')).toBeTruthy();
+    expect(screen.getByText('Batches per stage')).toBeTruthy();
+    expect(screen.getByText('Processing performance')).toBeTruthy();
+    expect(screen.queryByText('No grade distribution data for this period.')).toBeNull();
+    expect(screen.queryByText('No batch status data for this period.')).toBeNull();
+    expect(screen.queryByText('No processing performance data for this period.')).toBeNull();
     expect(screen.queryByText('No harvest trend data for this period.')).toBeNull();
     expect(screen.queryByText('No production output data for this period.')).toBeNull();
     expect(screen.queryByText('No quality trend data for this period.')).toBeNull();
     expect(screen.queryByText('No equipment data available.')).toBeNull();
     expect(screen.queryByText('No energy breakdown data available.')).toBeNull();
-  });
-
-  it('derives the grade, batch and processing charts from existing records', async () => {
-    renderDashboard();
-
-    expect(await screen.findByText('Grade Distribution')).toBeTruthy();
-    expect(screen.getByText('Batch Processing Status')).toBeTruthy();
-    expect(screen.getByText('Processing Performance')).toBeTruthy();
-    expect(screen.getByText(/2 batches in the pipeline/)).toBeTruthy();
-    expect(screen.queryByText('No grade distribution data for this period.')).toBeNull();
-    expect(screen.queryByText('No batch status data for this period.')).toBeNull();
-    expect(screen.queryByText('No processing performance data for this period.')).toBeNull();
   });
 
   it('renders every chart empty state when the API returns no rows', async () => {
@@ -185,11 +145,11 @@ describe('Dashboard', () => {
     dashboardApi.getEquipmentUtilizationData.mockResolvedValue([]);
     dashboardApi.getQualityTrendData.mockResolvedValue([]);
     rawIntakeApi.getAllRawIntakes.mockResolvedValue([]);
-    batchApi.getAllBatches.mockResolvedValue([]);
+    batchApi.getAllBatches.mockRejectedValueOnce(new Error('batches down'));
     washSortApi.getAllWashSortRecords.mockResolvedValue([]);
     dryingApi.getAllDryingRuns.mockResolvedValue([]);
 
-    renderDashboard();
+    render(<Dashboard />);
 
     expect(await screen.findByText('No harvest trend data for this period.')).toBeTruthy();
     expect(screen.getByText('No production output data for this period.')).toBeTruthy();
@@ -207,7 +167,7 @@ describe('Dashboard', () => {
   it('shows an error state when the KPI call fails and retries it', async () => {
     dashboardApi.getDashboardStats.mockRejectedValueOnce(new Error('KPI down'));
 
-    renderDashboard();
+    render(<Dashboard />);
 
     expect(
       await screen.findByText('Failed to load dashboard KPIs. Please try again later.'),
@@ -226,7 +186,7 @@ describe('Dashboard', () => {
       Object.assign(new Error('Forbidden'), { status: 403 }),
     );
 
-    renderDashboard();
+    render(<Dashboard />);
 
     expect(await screen.findByText(/Failed to load dashboard KPIs/)).toBeTruthy();
   });

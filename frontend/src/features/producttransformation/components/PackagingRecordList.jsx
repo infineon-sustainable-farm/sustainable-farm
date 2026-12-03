@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { useCreateParam } from '../../../shared/hooks/useCreateParam';
 import { packagingApi } from '../api/packagingApi';
@@ -35,6 +36,7 @@ const EMPTY_FILTERS = {
 
 const PackagingRecordList = ({ onOpenCompliance }) => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [records, setRecords] = useState([]);
   const [batches, setBatches] = useState([]);
   const [equipment, setEquipment] = useState([]);
@@ -211,7 +213,7 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
           <EmptyState
             message={records.length === 0 ? t('packaging.empty') : t('packaging.noMatch')}
             actionLabel={records.length === 0 ? t('packaging.new') : undefined}
-            onAction={records.length === 0 ? openCreate : undefined}
+            onAction={canEdit && records.length === 0 ? openCreate : undefined}
           />
         ) : (
           <PackagingTable
@@ -219,9 +221,9 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
             equipmentName={equipmentName}
             operatorName={operatorName}
             onOpenCompliance={onOpenCompliance}
-            onMarkExportReady={handleMarkExportReady}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onMarkExportReady={canEdit ? handleMarkExportReady : undefined}
+            onEdit={canEdit ? openEdit : undefined}
+            onDelete={canEdit ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -235,9 +237,11 @@ const PackagingRecordList = ({ onOpenCompliance }) => {
         title={t('packaging.title')}
         subtitle={t('packaging.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('packaging.new')}
-          </Button>
+          canEdit && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('packaging.new')}
+            </Button>
+          )
         }
       />
 

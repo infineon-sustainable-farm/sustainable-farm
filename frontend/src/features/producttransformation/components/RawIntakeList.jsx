@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { useCreateParam } from '../../../shared/hooks/useCreateParam';
 import { rawIntakeApi } from '../api/rawIntakeApi';
@@ -32,6 +33,7 @@ const EMPTY_FILTERS = {
 
 const RawIntakeList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [intakes, setIntakes] = useState([]);
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -190,10 +192,10 @@ const RawIntakeList = () => {
           <EmptyState
             message={intakes.length === 0 ? t('rawIntake.empty') : t('rawIntake.noMatch')}
             actionLabel={intakes.length === 0 ? t('rawIntake.new') : undefined}
-            onAction={intakes.length === 0 ? openCreate : undefined}
+            onAction={canEdit && intakes.length === 0 ? openCreate : undefined}
           />
         ) : (
-          <RawIntakeTable intakes={filteredIntakes} onEdit={openEdit} onDelete={setDeleteTarget} />
+          <RawIntakeTable intakes={filteredIntakes} onEdit={canEdit ? openEdit : undefined} onDelete={canEdit ? setDeleteTarget : undefined} />
         )}
       </>
     );
@@ -206,9 +208,11 @@ const RawIntakeList = () => {
         title={t('rawIntake.title')}
         subtitle={t('rawIntake.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('rawIntake.new')}
-          </Button>
+          canEdit && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('rawIntake.new')}
+            </Button>
+          )
         }
       />
 

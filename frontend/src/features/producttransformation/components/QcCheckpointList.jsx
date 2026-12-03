@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { qcApi } from '../api/qcApi';
 import { batchApi } from '../api/batchApi';
@@ -32,6 +33,7 @@ const EMPTY_FILTERS = {
 
 const QcCheckpointList = () => {
   const { t } = useTranslation('producttransformation');
+  const { canEdit } = useAccess('producttransformation');
   const [checkpoints, setCheckpoints] = useState([]);
   const [batches, setBatches] = useState([]);
   const [inspectors, setInspectors] = useState([]);
@@ -176,14 +178,14 @@ const QcCheckpointList = () => {
           <EmptyState
             message={checkpoints.length === 0 ? t('qc.empty') : t('qc.noMatch')}
             actionLabel={checkpoints.length === 0 ? t('qc.new') : undefined}
-            onAction={checkpoints.length === 0 ? openCreate : undefined}
+            onAction={canEdit && checkpoints.length === 0 ? openCreate : undefined}
           />
         ) : (
           <QcCheckpointTable
             checkpoints={filteredCheckpoints}
             inspectorName={inspectorName}
-            onEdit={openEdit}
-            onDelete={setDeleteTarget}
+            onEdit={canEdit ? openEdit : undefined}
+            onDelete={canEdit ? setDeleteTarget : undefined}
           />
         )}
       </>
@@ -197,9 +199,11 @@ const QcCheckpointList = () => {
         title={t('qc.title')}
         subtitle={t('qc.subtitle')}
         actions={
-          <Button icon={Plus} onClick={openCreate}>
-            {t('qc.new')}
-          </Button>
+          canEdit && (
+            <Button icon={Plus} onClick={openCreate}>
+              {t('qc.new')}
+            </Button>
+          )
         }
       />
 
