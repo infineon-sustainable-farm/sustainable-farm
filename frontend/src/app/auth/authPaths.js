@@ -7,12 +7,13 @@ export const MIN_PASSWORD_LENGTH = 12
 
 /**
  * A safe place to go after signing in: the page asked (a path of this application only), else the
- * home of the user: the Administration screen for a platform admin, the launcher otherwise.
+ * launcher. The launcher opens the only module of a one-module user, and shows a platform admin
+ * every module with the link to the Administration screen.
  */
-export function nextPath(search, user = null) {
+export function nextPath(search) {
   const next = new URLSearchParams(search).get('next')
-  if (next && next.startsWith('/') && !next.startsWith('//') && next !== '/') return next
-  return user?.globalRole === 'PLATFORM_ADMIN' ? ADMIN_PATH : '/'
+  if (next && next.startsWith('/') && !next.startsWith('//')) return next
+  return '/'
 }
 
 /** A new password long enough and confirmed. */

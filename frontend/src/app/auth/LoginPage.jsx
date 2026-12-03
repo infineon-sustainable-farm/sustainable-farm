@@ -27,7 +27,7 @@ export default function LoginPage() {
   const [expired] = useState(consumeSessionExpired)
 
   if (loading) return null
-  if (!enabled || user) return <Navigate to={nextPath(location.search, user)} replace />
+  if (!enabled || user) return <Navigate to={nextPath(location.search)} replace />
 
   async function submit(event) {
     event.preventDefault()

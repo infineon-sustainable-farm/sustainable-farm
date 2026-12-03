@@ -70,20 +70,22 @@ The demo data is one SQL file, `backend/src/main/resources/seed/demo-data.sql`, 
 
 In the `dev` profile every person of the demo directory gets an account at the first start, password `farmdemo2026` ([ADR 0005](adr/0005-authentification-et-autorisations.md)). Each one shows a case:
 
-The demo people carry the first names of the project contributors, each one on the module they own.
+The demo people carry the first names of the project contributors. Each one holds the full role of the module they own and nothing else, so the sign-in goes straight into that module.
 
-| Email (`@farm.demo`) | Roles | What it shows |
+| Email (`@farm.demo`) | Module | Role |
 |---|---|---|
-| `wilfried` | Platform admin | Lands on the Administration screen: accounts, invitations, roles; opens every module |
-| `rayane` | Editor of machinery | One module only: the sign-in goes straight into machinery |
-| `ben` | Supervisor of product transformation, reader of plants | Every stage of the line; plants is read only |
-| `christelle` | Editor of crop storage, quality inspector of product transformation | Records the quality checkpoints only |
-| `tania` | Admin of site security | Site Security with every screen and zone |
-| `esther` | Editor of plants, reception of visitor management | Runs the visits of the day; no staff, no event creation |
-| `alix` | Manager of visitor management, user of site security (dashboard and access log, open and controlled zones) | The whole visitor module; the permissions inside a module |
-| `phares` | Editor of water supply and of the farm referential, operator of product transformation | Farms, fields and zones can be changed; records washing, drying and packaging |
-| `aida` | Editor of energy supply, guide of visitor management | Sees only the visit slots she leads |
-| `marieta` | Editor of sales and marketing, reader of product transformation | Two modules |
+| `admin` | Every module and the Administration screen | Platform admin: lands on the module list, with the link to accounts, invitations and roles |
+| `rayane` | Machinery | Editor |
+| `esther` | Plants | Editor |
+| `christelle` | Crop storage | Editor |
+| `phares` | Water supply (and the farm referential) | Editor |
+| `aida` | Energy supply | Editor |
+| `marieta` | Sales and marketing | Editor |
+| `ben` | Product transformation | Supervisor (every stage) |
+| `alix` | Visitor management | Manager (the whole module) |
+| `tania` | Site security | Admin (every screen and zone) |
+
+The narrower roles (a guide, the reception, a quality inspector, a reader) are given from the Administration screen to show them.
 
 The tablet survey of the end of a visit opens without an account: `/visit-survey`.
 

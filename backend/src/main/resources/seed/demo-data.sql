@@ -25,7 +25,7 @@
 -- ----------------------------------------------------------------------------
 
 INSERT INTO person (created_at, updated_at, full_name, email, phone, active) VALUES
-    (now(), now(), 'Wilfried',   'wilfried@farm.demo',   '+226 79 31 64 08', true),
+    (now(), now(), 'Admin',      'admin@farm.demo',      '+226 79 31 64 08', true),
     (now(), now(), 'Esther',     'esther@farm.demo',     '+226 70 11 24 37', true),
     (now(), now(), 'Alix',       'alix@farm.demo',       '+226 76 42 18 90', true),
     (now(), now(), 'Aïda',       'aida@farm.demo',       '+226 71 63 05 28', true),
@@ -40,7 +40,7 @@ INSERT INTO person (created_at, updated_at, full_name, email, phone, active) VAL
 INSERT INTO staff (created_at, updated_at, person_id, role, is_active)
 SELECT now(), now(), p.id, s.role, true
 FROM (VALUES
-    ('wilfried@farm.demo',   NULL),
+    ('admin@farm.demo',      NULL),
     ('esther@farm.demo',     'MANAGER'),
     ('alix@farm.demo',       'RECEPTION'),
     ('aida@farm.demo',       'GUIDE'),
@@ -1026,13 +1026,11 @@ WHERE b.status = 'CONFIRMED';
 -- ----------------------------------------------------------------------------
 -- identity: module roles of the demo people (ADR 0005, one role per module). The demo accounts
 -- themselves are created at startup (identity, dev profile: password hashes are not kept in SQL);
--- Wilfried (app.identity.demo-admin-email) is the platform admin and enters every module. Each
--- contributor edits the module they own (docs/SETUP.md); some also read a neighbour module, Phares
--- edits the farm referential, Tania is the Site Security admin and Alix a Site Security USER
--- (screens and zones seeded by Site Security). Product Transformation has roles per stage (#118):
--- Ben supervises, Christelle inspects quality, Phares records the stages, Marieta reads; each of
--- them holds the operator record that signs what they write. Visitor Management (#117): Alix
--- manages, Esther runs the reception, Aida guides (she sees only the morning slots she leads).
+-- Admin (app.identity.demo-admin-email) is the platform admin and enters every module. Each
+-- contributor holds the full role of the module they own and nothing else, so the sign-in goes
+-- straight into that module: EDITOR, or the top role of a module with its own catalog (Product
+-- Transformation SUPERVISOR, Visitor Management MANAGER, Site Security ADMIN). Phares also edits
+-- the farm referential, which has no screen of its own.
 -- ----------------------------------------------------------------------------
 
 INSERT INTO module_role_assignment (created_at, updated_at, person_id, module, role)
@@ -1040,20 +1038,13 @@ SELECT now(), now(), p.id, r.module, r.role
 FROM (VALUES
     ('rayane@farm.demo',     'machinery',             'EDITOR'),
     ('ben@farm.demo',        'producttransformation', 'SUPERVISOR'),
-    ('ben@farm.demo',        'plants',                'VIEWER'),
     ('christelle@farm.demo', 'cropstorage',           'EDITOR'),
-    ('christelle@farm.demo', 'producttransformation', 'QC_INSPECTOR'),
     ('tania@farm.demo',      'sitesecurity',          'ADMIN'),
     ('esther@farm.demo',     'plants',                'EDITOR'),
     ('alix@farm.demo',       'visitormanagement',     'MANAGER'),
-    ('esther@farm.demo',     'visitormanagement',     'RECEPTION'),
-    ('aida@farm.demo',       'visitormanagement',     'GUIDE'),
-    ('alix@farm.demo',       'sitesecurity',          'USER'),
     ('phares@farm.demo',     'watersupply',           'EDITOR'),
     ('phares@farm.demo',     'farm',                  'EDITOR'),
-    ('phares@farm.demo',     'producttransformation', 'OPERATOR'),
     ('aida@farm.demo',       'energysupply',          'EDITOR'),
-    ('marieta@farm.demo',    'salesmarketing',        'EDITOR'),
-    ('marieta@farm.demo',    'producttransformation', 'VIEWER')
+    ('marieta@farm.demo',    'salesmarketing',        'EDITOR')
 ) AS r(email, module, role)
 JOIN person p ON p.email = r.email;
