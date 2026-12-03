@@ -63,26 +63,28 @@ export default function TourStopsTimeline({
                                 </p>
                             )}
 
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                <Button
-                                    size="sm"
-                                    variant="secondary"
-                                    icon={Pencil}
-                                    disabled={isPending}
-                                    onClick={() => onEdit(stop)}
-                                >
-                                    {t("education.actions.edit")}
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    variant="secondary"
-                                    icon={Ban}
-                                    loading={isPending}
-                                    onClick={() => setConfirmTarget(stop)}
-                                >
-                                    {t("education.actions.deactivate")}
-                                </Button>
-                            </div>
+                            {(onEdit || onDeactivate) && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        icon={Pencil}
+                                        disabled={isPending}
+                                        onClick={() => onEdit(stop)}
+                                    >
+                                        {t("education.actions.edit")}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        icon={Ban}
+                                        loading={isPending}
+                                        onClick={() => setConfirmTarget(stop)}
+                                    >
+                                        {t("education.actions.deactivate")}
+                                    </Button>
+                                </div>
+                            )}
                             {deactivateError?.id === stop.id && (
                                 <p role="alert" className="mt-1 text-xs text-error-fg">
                                     {deactivateError.message}

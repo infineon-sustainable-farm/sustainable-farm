@@ -51,6 +51,11 @@ export function fetchRegistrationsBySlot(timeSlotId) {
 }
 
 /** Every staff member, used to fill the guide selectors. */
+/** The active guides, for the guide filter and the slot form (open to every role of the module). */
+export function fetchGuides() {
+    return apiClient.get(`${VM_ENDPOINTS.TIME_SLOTS}/guides`);
+}
+
 export function fetchStaff() {
     return apiClient.get(VM_ENDPOINTS.STAFF);
 }
@@ -315,6 +320,14 @@ export function fetchFeedback({ page = 0, size = 100, visitorId, from, to } = {}
 /** Submits a feedback response (on-site tablet or linked to a survey). */
 export function submitFeedback(data) {
     return apiClient.post(VM_ENDPOINTS.FEEDBACK, data);
+}
+
+/**
+ * Submits the tablet survey without an account (public route of the backend): the answer is
+ * always recorded as ON_SITE, and any link to a visitor or a survey is ignored.
+ */
+export function submitOnSiteFeedback(data) {
+    return apiClient.post(`${VM_ENDPOINTS.FEEDBACK}/on-site`, data);
 }
 
 /** Routes a feedback response to a team ("Sales", "Energy", …). */

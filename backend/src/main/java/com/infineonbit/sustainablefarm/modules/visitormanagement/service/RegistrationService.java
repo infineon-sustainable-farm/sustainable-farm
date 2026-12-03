@@ -43,6 +43,9 @@ public interface RegistrationService {
 
     Page<RegistrationResponse> listRegistrations(int page, int size);
 
+    /** One page of the registrations of the slots a guide leads, newest first. */
+    Page<RegistrationResponse> listRegistrationsOfGuide(Long guideId, int page, int size);
+
     List<RegistrationResponse> getRegistrationsBySlot(Long timeSlotId);
 
     List<RegistrationResponse> getRegistrationsByDate(LocalDate date);

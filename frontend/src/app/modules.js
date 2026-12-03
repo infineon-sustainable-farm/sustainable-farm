@@ -8,8 +8,10 @@
  *     basePath: '/machinery',               // URL of the module home
  *     icon: Tractor,                        // lucide component, launcher tile and sidebar group
  *     nameKey: 'machinery:name',            // translated module name
- *     items: [{ to, labelKey, icon, end, sectionKey }], // sidebar links of the module, `end`
- *                                           // for its home, `sectionKey` optional (see below)
+ *     items: [{ to, labelKey, icon, end, sectionKey, roles }], // sidebar links of the module,
+ *                                           // `end` for its home, `sectionKey` optional (see
+ *                                           // below), `roles` optional: the module roles that
+ *                                           // see the link (pair it with RequireModuleRole)
  *     shell: true,                          // optional: render the module inside AppLayout
  *     sidebarFooter: LowStockNotifications, // optional: component rendered at the bottom of the
  *                                           // sidebar, above the language switcher, while the
@@ -21,13 +23,17 @@
  * `items`; items without one stay flat. A module whose items have no `sectionKey` renders as a
  * flat list, as before. Headings show only for the current module.
  *
+ * Public routes: a module may also export `publicRoutes`, a route tree open without an account
+ * and outside the shell (the visitor survey of the tablet). The backend route it calls must be a
+ * `@PublicEndpoint`; everything else stays behind the sign-in.
+ *
  * A module opts into the shared shell with `nav.shell = true` or `export const useAppShell = true`.
  * Until then it keeps its own layout. Modules without `nav` (sitesecurity, cropstorage, A12) are
  * routed but appear neither in the sidebar nor on the launcher.
  *
  * @param {Record<string, { default?: object[], nav?: object, useAppShell?: boolean }>} files
  *   result of import.meta.glob('../features/*\/routes.jsx', { eager: true }), or fakes in tests.
- * @returns {{ routes: object[], nav: object | null, shell: boolean }[]}
+ * @returns {{ routes: object[], publicRoutes: object[], nav: object | null, shell: boolean }[]}
  */
 export function collectModules(files) {
   return Object.keys(files)
@@ -37,6 +43,7 @@ export function collectModules(files) {
       const nav = file.nav ?? null
       return {
         routes: file.default ?? [],
+        publicRoutes: file.publicRoutes ?? [],
         nav,
         shell: Boolean(nav?.shell || file.useAppShell),
       }

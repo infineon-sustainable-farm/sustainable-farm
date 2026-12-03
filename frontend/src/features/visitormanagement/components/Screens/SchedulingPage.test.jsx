@@ -3,17 +3,18 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SchedulingPage from "./SchedulingPage";
+import { AccessContext } from "../../../../shared/auth/accessContext";
 import { addDays, startOfWeek, toIsoDate } from "../../utils/format";
 import {
     cancelTimeSlot,
     createTimeSlot,
-    fetchStaff,
+    fetchGuides,
     fetchTimeSlots,
 } from "../../api/visitormanagementApi";
 
 vi.mock("../../api/visitormanagementApi", () => ({
     fetchTimeSlots: vi.fn(),
-    fetchStaff: vi.fn(),
+    fetchGuides: vi.fn(),
     fetchRegistrationsBySlot: vi.fn(),
     createTimeSlot: vi.fn(),
     updateTimeSlot: vi.fn(),
@@ -32,19 +33,26 @@ const SLOT = {
     guideId: null,
 };
 
-function renderPage() {
+function renderPage(access = { enabled: false, user: null }) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
-        <QueryClientProvider client={client}>
-            <SchedulingPage />
-        </QueryClientProvider>,
+        <AccessContext.Provider value={access}>
+            <QueryClientProvider client={client}>
+                <SchedulingPage />
+            </QueryClientProvider>
+        </AccessContext.Provider>,
     );
 }
+
+const GUIDE_ACCESS = {
+    enabled: true,
+    user: { globalRole: "MEMBER", moduleAccess: { visitormanagement: { role: "GUIDE", writes: true } } },
+};
 
 describe("SchedulingPage", () => {
     beforeEach(() => {
         vi.mocked(fetchTimeSlots).mockResolvedValue([SLOT]);
-        vi.mocked(fetchStaff).mockResolvedValue([]);
+        vi.mocked(fetchGuides).mockResolvedValue([]);
         vi.mocked(createTimeSlot).mockResolvedValue({ id: 4 });
         vi.mocked(cancelTimeSlot).mockResolvedValue(undefined);
     });
@@ -90,5 +98,14 @@ describe("SchedulingPage", () => {
         fireEvent.click(within(dialog).getByRole("button", { name: "Yes" }));
         await waitFor(() => expect(vi.mocked(cancelTimeSlot).mock.calls[0]?.[0]).toEqual(3));
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("shows a guide its slots without the planning actions", async () => {
+        renderPage(GUIDE_ACCESS);
+        await screen.findByText("0/10");
+
+        expect(screen.queryByRole("button", { name: "New slot" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "edit" })).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Guide")).not.toBeInTheDocument();
     });
 });

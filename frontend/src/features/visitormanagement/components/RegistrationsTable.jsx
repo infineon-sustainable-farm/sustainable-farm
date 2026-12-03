@@ -138,7 +138,7 @@ export default function RegistrationsTable({
                 columns={columns}
                 rows={registrations}
                 emptyMessage={t("registration.empty")}
-                rowActions={renderActions}
+                rowActions={onAction || onEdit ? renderActions : undefined}
             />
             <ConfirmDialog
                 open={Boolean(cancelTarget)}

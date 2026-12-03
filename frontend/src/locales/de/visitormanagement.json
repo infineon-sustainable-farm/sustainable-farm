@@ -779,5 +779,12 @@
       },
       "footnote": "Stornierte und abgelehnte Interessenten sind hier ausgeblendet; der vollständige Datensatz bleibt in der Anmeldeliste oben."
     }
+  },
+  "publicSurvey": {
+    "title": "Ihr Besuch",
+    "subtitle": "Sagen Sie uns, wie Ihr Besuch war. Kein Konto nötig: Ihre Antwort geht direkt an das Team der Farm.",
+    "thanksTitle": "Vielen Dank!",
+    "thanksMessage": "Ihre Antwort ist gespeichert. Genießen Sie den Rest Ihres Tages auf der Farm.",
+    "nextVisitor": "Nächster Besucher"
   }
 }

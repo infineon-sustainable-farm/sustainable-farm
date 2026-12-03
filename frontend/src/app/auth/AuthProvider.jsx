@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AccessContext } from '../../shared/auth/accessContext'
 import { UNAUTHORIZED_EVENT } from '../../shared/api/client'
+import { markSessionExpired } from './sessionExpiry'
 import { AUTH_KEYS, authApi } from './authApi'
 
 /**
@@ -37,7 +38,10 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     function onUnauthorized(event) {
-      if (event.detail?.url !== '/api/me') queryClient.setQueryData(AUTH_KEYS.me, null)
+      if (event.detail?.url === '/api/me') return
+      // A user was signed in: its session ended while it worked (expired, or signed out elsewhere).
+      if (queryClient.getQueryData(AUTH_KEYS.me)) markSessionExpired()
+      queryClient.setQueryData(AUTH_KEYS.me, null)
     }
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)

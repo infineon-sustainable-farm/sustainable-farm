@@ -28,7 +28,7 @@ L'identité est construite une seule fois, dans l'application, sans fournisseur 
 
 | Couche | Paquet | Contenu |
 |---|---|---|
-| Contrat | `core.security` | `CurrentUser` (compte, personne, nom, admin plateforme, un rôle par module), `CurrentUserProvider`, `ModuleRole`, `ModuleRoleCatalog`, les annotations `@RequiresModuleRole` et `@SharedRead`, l'intercepteur de la règle par défaut. Aucune dépendance à Spring Security ni à `identity` |
+| Contrat | `core.security` | `CurrentUser` (compte, personne, nom, admin plateforme, un rôle par module), `CurrentUserProvider`, `ModuleRole`, `ModuleRoleCatalog`, les annotations `@RequiresModuleRole`, `@SharedRead` et `@PublicEndpoint`, l'intercepteur de la règle par défaut. Aucune dépendance à Spring Security ni à `identity` |
 | Implémentation | `modules.identity` (propriétaire PANK4SS) | Comptes, connexion, sessions, CSRF, liens à usage unique, rôles par module, chaîne de sécurité, implémentation de `CurrentUserProvider` |
 | Accès ouvert | `core.config.SecurityConfig` | Chaîne ouverte, sans session, de plus basse priorité : elle répond quand `identity` est absent ou désactivé |
 
@@ -73,7 +73,7 @@ Migration : `V7__identity_accounts_and_roles.sql`. Un compte n'a ni nom ni tél�
 | Hachage | BCrypt derrière le `DelegatingPasswordEncoder` de Spring Security : aucune dépendance de plus, et un algorithme plus fort pourra le remplacer sans migration (les hashes sont préfixés et mis à niveau à la connexion) |
 | Règles | 12 à 128 caractères, pas de règle de composition, refus des mots de passe courants et de l'e-mail |
 | Premier admin | Au démarrage, s'il n'existe aucun `PLATFORM_ADMIN` actif : la personne et le compte depuis `APP_ADMIN_EMAIL`, `APP_ADMIN_NAME`, `APP_ADMIN_PASSWORD`, mot de passe à changer à la première connexion |
-| Démo | En profil `dev`, sur une base sans compte : un compte par personne de l'annuaire avec un e-mail, mot de passe `farm-demo-2026` ; la personne de `app.identity.demo-admin-email` (Wilfried) est admin plateforme. Les personnes de démo portent le prénom des contributeurs du projet, chacun sur son module (docs/SETUP.md) |
+| Démo | En profil `dev`, sur une base sans compte : un compte par personne de l'annuaire avec un e-mail, mot de passe `farmdemo2026` ; la personne de `app.identity.demo-admin-email` (Wilfried) est admin plateforme. Les personnes de démo portent le prénom des contributeurs du projet, chacun sur son module (docs/SETUP.md) |
 
 ### Invitations et réinitialisation
 
@@ -91,13 +91,14 @@ Modèle des plateformes internes d'entreprise (Odoo, SAP Fiori, Microsoft 365) :
 | Niveau | Où | Contenu |
 |---|---|---|
 | Rôle global | `identity` | `PLATFORM_ADMIN` (comptes et rôles ; ouvre tous les modules avec tous les droits) ou `MEMBER` |
-| Rôle de module | Chaque module déclare un bean `ModuleRoleCatalog` dans son paquet `config` ; `identity` stocke qui le détient | **Un rôle au plus par personne et par module.** Les rôles d'un catalogue sont ordonnés et chacun dit s'il écrit (`writes`). Catalogue standard : `VIEWER` (lit), `EDITOR` (lit et écrit). sitesecurity : `USER` (lit selon ses permissions et ses zones), `ADMIN`. producttransformation (#118) : `VIEWER`, `OPERATOR` (lavage, séchage, conditionnement), `QC_INSPECTOR` (contrôle qualité), `AUDITOR` (conformité), `SUPERVISOR` (tout, dont lots, réception et équipements) ; l’opérateur d’un enregistrement est la personne connectée |
+| Rôle de module | Chaque module déclare un bean `ModuleRoleCatalog` dans son paquet `config` ; `identity` stocke qui le détient | **Un rôle au plus par personne et par module.** Les rôles d'un catalogue sont ordonnés et chacun dit s'il écrit (`writes`). Catalogue standard : `VIEWER` (lit), `EDITOR` (lit et écrit). sitesecurity : `USER` (lit selon ses permissions et ses zones), `ADMIN`. producttransformation (#118) : `VIEWER`, `OPERATOR` (lavage, séchage, conditionnement), `QC_INSPECTOR` (contrôle qualité), `AUDITOR` (conformité), `SUPERVISOR` (tout, dont lots, réception et équipements) ; l’opérateur d’un enregistrement est la personne connectée. visitormanagement (#117) : `GUIDE` (ses créneaux, leurs inscriptions et briefings), `RECEPTION` (opérations du jour), `MANAGER` (tout, dont personnel, programme, activités, événements) ; le guide est la fiche Personnel de la personne connectée |
 | Règles sur les données | Dans chaque module | Par exemple les permissions par écran et les zones de sitesecurity, gérées par sitesecurity |
 
 Règle par défaut, appliquée par `core.security.ModuleRoleInterceptor` à tout contrôleur d'un module qui a un catalogue (le module se lit dans le paquet `modules.<module>`) :
 
 | Requête | Il faut |
 |---|---|
+| `@PublicEndpoint` sur la méthode | Personne : ouverte sans compte (la protection CSRF reste) |
 | `@RequiresModuleRole` sur la méthode ou la classe | Un des rôles nommés (remplace la règle par défaut) |
 | Lecture (GET, HEAD) marquée `@SharedRead`, ou d'un référentiel partagé (`sharedReads`) | Être connecté |
 | Autre lecture | Un rôle du module |
@@ -105,6 +106,10 @@ Règle par défaut, appliquée par `core.security.ModuleRoleInterceptor` à tout
 | Admin plateforme | Toujours autorisé |
 
 Les modules sont donc protégés sans annoter leurs routes, y compris une route ajoutée plus tard. `@SharedRead` marque les listes qu'un autre module affiche (au 2026-12-02 : `GET /api/plants/variety-references`, `GET /api/machinery/equipment`, `GET /api/water-supply/plants/rainfall`, `GET /api/product-transformation/batches`). Le référentiel `farm` a un catalogue `sharedReferential` : tout utilisateur connecté le lit, son `EDITOR` le modifie (écran Fermes de watersupply). L'annuaire `staff` n'a pas de catalogue : il ne s'écrit que par visitormanagement.
+
+`@PublicEndpoint` ouvre une route sans compte : `identity` la laisse passer (elle repère la méthode du contrôleur, sans liste de chemins) et l'intercepteur ne vérifie aucun rôle. À garder rare et étroit : la route décide seule de ce qu'un anonyme peut écrire. Seule route au 2026-12-03 : `POST /api/visitor-management/feedback/on-site`, l'enquête tablette en fin de visite (canal `ON_SITE` forcé, lien visiteur ou enquête ignoré). Côté écran, un module peut exporter `publicRoutes` (page `/visit-survey`), montées hors de la connexion.
+
+Un écran réservé à certains rôles d'un module se déclare deux fois, comme pour le backend : `roles` sur l'entrée du menu (masquée aux autres) et `RequireModuleRole` sur la route (un accès par URL affiche « Accès non autorisé »). Un 401 en cours de travail renvoie à la connexion avec « Votre session a expiré » ; un 403 affiche « Accès non autorisé » quel que soit l'écran.
 
 sitesecurity lit l'identité de la plateforme par `PlatformSiteSecurityIdentityProvider`, bâti sur `CurrentUserProvider` (donc sans dépendre d'`identity`) : son rôle `USER` ou `ADMIN` vient de l'écran Administration ; les permissions par écran et les zones d'un `USER` restent dans ses tables d'opérateurs, refus par défaut sans elles.
 

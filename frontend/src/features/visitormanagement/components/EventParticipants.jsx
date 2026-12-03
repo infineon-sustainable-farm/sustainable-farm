@@ -13,7 +13,7 @@ import StatusTag from "./StatusTag";
  * registration form lives on the Registration screen (target: Event), which is the single entry
  * point for registering visitors.
  */
-export default function EventParticipants({ event, onClose }) {
+export default function EventParticipants({ event, onClose, canRegister = true }) {
     const { t } = useTranslation("visitormanagement");
     const labels = useLabels();
     const format = useVisitorFormat();
@@ -62,14 +62,16 @@ export default function EventParticipants({ event, onClose }) {
             subtitle={summary}
             actions={
                 <>
-                    <Button
-                        size="sm"
-                        icon={UserPlus}
-                        onClick={goToRegistration}
-                        title={t("events.participants.registerHint")}
-                    >
-                        {t("events.participants.register")}
-                    </Button>
+                    {canRegister && (
+                        <Button
+                            size="sm"
+                            icon={UserPlus}
+                            onClick={goToRegistration}
+                            title={t("events.participants.registerHint")}
+                        >
+                            {t("events.participants.register")}
+                        </Button>
+                    )}
                     <IconButton icon={X} tone="neutral" label={t("events.participants.close")} onClick={onClose} />
                 </>
             }

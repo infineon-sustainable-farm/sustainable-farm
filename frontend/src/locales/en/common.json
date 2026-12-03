@@ -86,7 +86,8 @@
       "forgot": "Forgot your password?",
       "refused": "Wrong email or password, or the account is not active.",
       "noAccountTitle": "No account yet?",
-      "noAccount": "Accounts are not created here: a platform admin invites you from the Administration screen, and you receive a link to choose your password."
+      "noAccount": "Accounts are not created here: a platform admin invites you from the Administration screen, and you receive a link to choose your password.",
+      "sessionExpired": "Your session expired. Sign in again to continue."
     },
     "invitation": {
       "title": "Choose your password",
@@ -252,6 +253,12 @@
       "EDITOR": "Reads and changes the data",
       "USER": "The screens and zones Site Security gives",
       "ADMIN": "Everything in Site Security"
+    },
+    "forbidden": "Access not authorized: your role does not allow this.",
+    "noRoleAccess": {
+      "title": "Access not authorized",
+      "message": "Your role in this module does not open this screen.",
+      "home": "Back to the module home"
     }
   }
 }

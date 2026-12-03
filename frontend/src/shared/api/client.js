@@ -1,4 +1,5 @@
 import axios from "axios";
+import i18n from "../i18n/i18n";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
@@ -24,6 +25,8 @@ instance.interceptors.response.use(
         const apiError = new Error(
             typeof body === "string" ? body : body?.message || error.message
         );
+        // Refused by role: one translated message, whatever the screen, instead of the raw reason.
+        if (status === 403) apiError.message = i18n.t("common:auth.forbidden");
         apiError.status = status;
         apiError.data = body;
         // The session ended (or never started): app/auth sends the user to the sign-in page.

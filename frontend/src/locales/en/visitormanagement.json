@@ -779,5 +779,12 @@
       },
       "footnote": "Cancelled and rejected prospects are hidden here; the full record stays in the registration queue above."
     }
+  },
+  "publicSurvey": {
+    "title": "Your visit",
+    "subtitle": "Tell us how your visit went. No account needed: your answer goes straight to the farm team.",
+    "thanksTitle": "Thank you!",
+    "thanksMessage": "Your answer is recorded. Enjoy the rest of your day at the farm.",
+    "nextVisitor": "Next visitor"
   }
 }

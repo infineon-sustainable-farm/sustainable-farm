@@ -86,7 +86,8 @@
       "forgot": "Mot de passe oublié ?",
       "refused": "E-mail ou mot de passe incorrect, ou compte inactif.",
       "noAccountTitle": "Pas encore de compte ?",
-      "noAccount": "Les comptes ne se créent pas ici : un admin plateforme vous invite depuis l’écran Administration, et vous recevez un lien pour choisir votre mot de passe."
+      "noAccount": "Les comptes ne se créent pas ici : un admin plateforme vous invite depuis l’écran Administration, et vous recevez un lien pour choisir votre mot de passe.",
+      "sessionExpired": "Votre session a expiré. Reconnectez-vous pour continuer."
     },
     "invitation": {
       "title": "Choisissez votre mot de passe",
@@ -252,6 +253,12 @@
       "EDITOR": "Consulte et modifie les données",
       "USER": "Les écrans et zones donnés par Site security",
       "ADMIN": "Tout dans Site security"
+    },
+    "forbidden": "Accès non autorisé : votre rôle ne le permet pas.",
+    "noRoleAccess": {
+      "title": "Accès non autorisé",
+      "message": "Votre rôle dans ce module n’ouvre pas cet écran.",
+      "home": "Retour à l'accueil du module"
     }
   }
 }

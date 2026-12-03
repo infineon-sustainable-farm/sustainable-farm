@@ -5,6 +5,7 @@ import { Button, Card, Modal } from "../../../shared/ui";
 import { useCreateActivity, useDeactivateActivity, useUpdateActivity } from "../hooks/useBooking";
 import ActivitiesTable from "./ActivitiesTable";
 import ActivityForm from "./Forms/ActivityForm";
+import { useVisitorManagementAccess } from "../hooks/useVisitorManagementAccess";
 
 /**
  * The activities of the booking screen: list with the inactive toggle, create and edit dialog,
@@ -12,6 +13,8 @@ import ActivityForm from "./Forms/ActivityForm";
  */
 export default function ActivitiesSection({ activities, activitiesError }) {
     const { t } = useTranslation("visitormanagement");
+    // RECEPTION sees the activities it books; the MANAGER creates and changes them.
+    const { canManage } = useVisitorManagementAccess();
     const [formState, setFormState] = useState({ open: false, activity: null });
     const [formKey, setFormKey] = useState(0);
     const [showInactive, setShowInactive] = useState(false);
@@ -67,9 +70,11 @@ export default function ActivitiesSection({ activities, activitiesError }) {
                         />
                         {t("booking.activities.showInactive")}
                     </label>
-                    <Button icon={Plus} onClick={() => openForm(null)}>
-                        {t("booking.activities.new")}
-                    </Button>
+                    {canManage && (
+                        <Button icon={Plus} onClick={() => openForm(null)}>
+                            {t("booking.activities.new")}
+                        </Button>
+                    )}
                 </>
             }
         >
@@ -81,8 +86,8 @@ export default function ActivitiesSection({ activities, activitiesError }) {
                         activities={visibleActivities}
                         pendingDeactivateId={pendingDeactivateId}
                         deactivateError={deactivateError}
-                        onDeactivate={(activity) => deactivateMutation.mutate(activity.id)}
-                        onEdit={openForm}
+                        onDeactivate={canManage ? (activity) => deactivateMutation.mutate(activity.id) : undefined}
+                        onEdit={canManage ? openForm : undefined}
                     />
                     <p className="mt-3 text-xs text-text-muted">{t("booking.activities.note")}</p>
                 </>

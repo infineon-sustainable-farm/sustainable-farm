@@ -11,6 +11,7 @@ import {
 import { addDays, startOfWeek, toIsoDate, useVisitorFormat } from "../../utils/format";
 import { SLOT_PRESETS } from "../../utils/scheduling";
 import { Button, ConfirmDialog, Field, Modal, PageHeader, Select } from "../../../../shared/ui";
+import { useVisitorManagementAccess } from "../../hooks/useVisitorManagementAccess";
 import SchedulingGrid from "../SchedulingGrid";
 import SlotForm from "../Forms/SlotForm";
 import { LoadError, LoadingBlock } from "../LoadState";
@@ -45,6 +46,8 @@ export default function SchedulingPage() {
 
     const { data: slots, isPending, isError, refetch, isFetching } = useTimeSlots();
     const { data: guides, isError: guidesError } = useGuides();
+    // A guide reads its own slots; RECEPTION and MANAGER plan them.
+    const { canOperate, isGuide } = useVisitorManagementAccess();
 
     const createMutation = useCreateTimeSlot();
     const updateMutation = useUpdateTimeSlot();
@@ -125,9 +128,11 @@ export default function SchedulingPage() {
             <PageHeader
                 title={t("scheduling.title")}
                 actions={
-                    <Button icon={Plus} onClick={openCreate}>
-                        {t("scheduling.newSlot")}
-                    </Button>
+                    canOperate && (
+                        <Button icon={Plus} onClick={openCreate}>
+                            {t("scheduling.newSlot")}
+                        </Button>
+                    )
                 }
             />
 
@@ -152,16 +157,18 @@ export default function SchedulingPage() {
                     </Button>
                 </div>
 
-                <Field className="min-w-40" label={t("scheduling.guide")} disabled={Boolean(guidesError)}>
-                    <Select value={guideFilter} onChange={(event) => setGuideFilter(event.target.value)}>
-                        <option value="">{t("scheduling.allGuides")}</option>
-                        {(guides ?? []).map((guide) => (
-                            <option key={guide.id} value={guide.id}>
-                                {guide.fullName}
-                            </option>
-                        ))}
-                    </Select>
-                </Field>
+                {!isGuide && (
+                    <Field className="min-w-40" label={t("scheduling.guide")} disabled={Boolean(guidesError)}>
+                        <Select value={guideFilter} onChange={(event) => setGuideFilter(event.target.value)}>
+                            <option value="">{t("scheduling.allGuides")}</option>
+                            {(guides ?? []).map((guide) => (
+                                <option key={guide.id} value={guide.id}>
+                                    {guide.fullName}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                )}
             </div>
 
             {isPending && <LoadingBlock label={t("scheduling.loading")} />}
@@ -176,8 +183,8 @@ export default function SchedulingPage() {
                         rows={rows}
                         days={days}
                         slotsByCell={slotsByCell}
-                        onEdit={openEdit}
-                        onCancel={requestCancel}
+                        onEdit={canOperate ? openEdit : undefined}
+                        onCancel={canOperate ? requestCancel : undefined}
                         cancelPendingId={cancelMutation.isPending ? cancelMutation.variables : null}
                     />
                     <p className="text-xs text-text-muted">{t("scheduling.footnote")}</p>

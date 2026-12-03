@@ -5,6 +5,7 @@ import {
     routeFeedback,
     sendSurvey,
     submitFeedback,
+    submitOnSiteFeedback,
 } from "../api/visitormanagementApi";
 
 const FEEDBACK_KEY = ["visitormanagement", "feedback"];
@@ -58,6 +59,11 @@ export function useSubmitFeedback() {
         mutationFn: submitFeedback,
         onSettled: invalidate,
     });
+}
+
+/** The tablet survey of the public page, sent without an account; nothing is cached to refresh. */
+export function useSubmitOnSiteFeedback() {
+    return useMutation({ mutationFn: submitOnSiteFeedback });
 }
 
 /** Sends a survey; only the survey list changes. */

@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.visitormanagement.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.AgriActivityRequest;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.AgriActivityResponse;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.BookingOccupancyResponse;
@@ -24,6 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.MANAGER;
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.MODULE;
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.RECEPTION;
+
 @RestController
 @RequestMapping("/api/visitor-management")
 public class BookingController {
@@ -34,6 +39,7 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @GetMapping("/activities")
     public Object activities(@RequestParam(required = false) Integer page,
                              @RequestParam(required = false) Integer size) {
@@ -43,24 +49,28 @@ public class BookingController {
         return bookingService.listActivities();
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @PostMapping("/activities")
     public ResponseEntity<AgriActivityResponse> createActivity(
             @Valid @RequestBody AgriActivityRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.createActivity(request));
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @PutMapping("/activities/{id}")
     public AgriActivityResponse updateActivity(
             @PathVariable Long id, @Valid @RequestBody AgriActivityRequest request) {
         return bookingService.updateActivity(id, request);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @DeleteMapping("/activities/{id}")
     public ResponseEntity<Void> deactivateActivity(@PathVariable Long id) {
         bookingService.deactivateActivity(id);
         return ResponseEntity.noContent().build();
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @GetMapping("/bookings")
     public Object bookings(
             @RequestParam(required = false) BookingStatus status,
@@ -75,38 +85,45 @@ public class BookingController {
         return bookingService.listBookings(status, activityId, date);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @GetMapping("/bookings/occupancy")
     public List<BookingOccupancyResponse> occupancy() {
         return bookingService.getOccupancy();
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PostMapping("/bookings")
     public ResponseEntity<BookingResponse> createBooking(
             @Valid @RequestBody BookingRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.createBooking(request));
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PutMapping("/bookings/{id}")
     public BookingResponse updateBooking(@PathVariable Long id,
                                          @Valid @RequestBody BookingRequest request) {
         return bookingService.updateBooking(id, request);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PostMapping("/bookings/{id}/pay")
     public BookingResponse markPaid(@PathVariable Long id) {
         return bookingService.markPaid(id);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PostMapping("/bookings/{id}/confirm")
     public BookingResponse confirmBooking(@PathVariable Long id) {
         return bookingService.confirmBooking(id);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PostMapping("/bookings/{id}/complete")
     public BookingResponse completeBooking(@PathVariable Long id) {
         return bookingService.completeBooking(id);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PostMapping("/bookings/{id}/cancel")
     public BookingResponse cancelBooking(@PathVariable Long id) {
         return bookingService.cancelBooking(id);
