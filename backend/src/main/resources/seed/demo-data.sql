@@ -1029,23 +1029,26 @@ WHERE b.status = 'CONFIRMED';
 -- Wilfried (app.identity.demo-admin-email) is the platform admin and enters every module. Each
 -- contributor edits the module they own (docs/SETUP.md); some also read a neighbour module, Phares
 -- edits the farm referential, Tania is the Site Security admin and Alix a Site Security USER
--- (screens and zones seeded by Site Security).
+-- (screens and zones seeded by Site Security). Product Transformation has roles per stage (#118):
+-- Ben supervises, Christelle inspects quality, Phares records the stages, Marieta reads; each of
+-- them holds the operator record that signs what they write.
 -- ----------------------------------------------------------------------------
 
 INSERT INTO module_role_assignment (created_at, updated_at, person_id, module, role)
 SELECT now(), now(), p.id, r.module, r.role
 FROM (VALUES
     ('rayane@sustainablefarm.example',     'machinery',             'EDITOR'),
-    ('ben@sustainablefarm.example',        'producttransformation', 'EDITOR'),
+    ('ben@sustainablefarm.example',        'producttransformation', 'SUPERVISOR'),
     ('ben@sustainablefarm.example',        'plants',                'VIEWER'),
     ('christelle@sustainablefarm.example', 'cropstorage',           'EDITOR'),
-    ('christelle@sustainablefarm.example', 'producttransformation', 'VIEWER'),
+    ('christelle@sustainablefarm.example', 'producttransformation', 'QC_INSPECTOR'),
     ('tania@sustainablefarm.example',      'sitesecurity',          'ADMIN'),
     ('esther@sustainablefarm.example',     'plants',                'EDITOR'),
     ('alix@sustainablefarm.example',       'visitormanagement',     'EDITOR'),
     ('alix@sustainablefarm.example',       'sitesecurity',          'USER'),
     ('phares@sustainablefarm.example',     'watersupply',           'EDITOR'),
     ('phares@sustainablefarm.example',     'farm',                  'EDITOR'),
+    ('phares@sustainablefarm.example',     'producttransformation', 'OPERATOR'),
     ('aida@sustainablefarm.example',       'energysupply',          'EDITOR'),
     ('marieta@sustainablefarm.example',    'salesmarketing',        'EDITOR'),
     ('marieta@sustainablefarm.example',    'producttransformation', 'VIEWER')

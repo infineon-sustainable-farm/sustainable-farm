@@ -164,7 +164,6 @@ describe('DryingRunList', () => {
       target: { value: '2026-11-09T12:30' },
     });
     fireEvent.change(within(dialog).getByLabelText('Equipment'), { target: { value: 'EQ-1' } });
-    fireEvent.change(within(dialog).getByLabelText('Operator'), { target: { value: 'OP-1' } });
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
 
@@ -181,7 +180,6 @@ describe('DryingRunList', () => {
         startTime: '2026-11-09T08:00:00',
         endTime: '2026-11-09T12:30:00',
         equipmentId: 'EQ-1',
-        operatorId: 'OP-1',
       }),
     );
     await waitFor(() => expect(dryingApi.getAllDryingRuns).toHaveBeenCalledTimes(2));
@@ -303,7 +301,7 @@ describe('DryingRunList', () => {
     expect(await screen.findByText('DR-1')).toBeTruthy();
   });
 
-  it('offers only dryers and dryer operators in the form', async () => {
+  it('offers only dryers in the form, and no operator picker', async () => {
     render(<DryingRunList />, { wrapper: MemoryRouter });
     await screen.findByText('DR-1');
 
@@ -316,8 +314,8 @@ describe('DryingRunList', () => {
     expect(within(dialog).getByRole('link', { name: 'Add it in Machinery' }).getAttribute('href')).toBe(
       '/machinery/equipment-registry?create=1',
     );
-    const operatorOptions = within(within(dialog).getByLabelText('Operator')).getAllByRole('option');
-    expect(operatorOptions.map((option) => option.textContent)).toEqual(['No operator', 'Issa']);
+    // The operator is the signed-in person (issue #118): nothing to pick in the form.
+    expect(within(dialog).queryByLabelText('Operator')).toBeNull();
   });
 
   it('keeps the delete dialog open with the server error when the deletion fails', async () => {

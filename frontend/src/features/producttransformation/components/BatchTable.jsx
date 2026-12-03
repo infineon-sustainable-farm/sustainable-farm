@@ -54,7 +54,8 @@ export default function BatchTable({ batches = [], onAdvance, loading = false })
       getRowKey={(row) => row.batchId}
       loading={loading}
       rowActions={(batch) =>
-        onAdvance && canAdvance(batch) && (
+        onAdvance &&
+        canAdvance(batch) && (
           <Button variant="ghost" size="sm" onClick={() => onAdvance(batch.batchId)}>
             {t('batches.advance')}
             <ArrowRight size={16} aria-hidden="true" />

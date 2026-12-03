@@ -17,14 +17,13 @@ const toForm = (record) => ({
   exportReady: Boolean(record?.exportReady),
   packagingDate: record?.packagingDate ? String(record.packagingDate).slice(0, 10) : todayIsoDate(),
   equipmentId: record?.equipmentId || '',
-  operatorId: record?.operatorId || '',
 });
 
 /**
  * Create or edit a packaging record. The record ID, the batch and the lot code are set at creation
  * and read-only afterwards. `onSubmit(form)` returns a promise; it rejects with the server error.
  */
-export default function PackagingFormModal({ open, editing, batches, equipment, operators, onClose, onSubmit }) {
+export default function PackagingFormModal({ open, editing, batches, equipment, onClose, onSubmit }) {
   const { t } = useTranslation('producttransformation');
   const [form, setForm] = useState(() => toForm(editing));
   const [formError, setFormError] = useState('');
@@ -151,29 +150,17 @@ export default function PackagingFormModal({ open, editing, batches, equipment, 
           </label>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <OwnedResourceSelect
-            label={t('packaging.equipment')}
-            value={form.equipmentId}
-            onChange={(id) => setForm((current) => ({ ...current, equipmentId: id }))}
-            options={equipment}
-            getOptionValue={(item) => item.equipmentId}
-            getOptionLabel={(item) => t('packaging.equipmentOption', { name: item.equipmentName, id: item.equipmentId })}
-            placeholder={t('packaging.noEquipment')}
-            owner={OWNER_LINKS.equipment}
-            showOwnerLinkAlways
-          />
-          <Field label={t('packaging.operator')}>
-            <Select value={form.operatorId} onChange={update('operatorId')}>
-              <option value="">{t('packaging.noOperator')}</option>
-              {operators.map((operator) => (
-                <option key={operator.operatorId} value={operator.operatorId}>
-                  {operator.operatorName}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
+        <OwnedResourceSelect
+          label={t('packaging.equipment')}
+          value={form.equipmentId}
+          onChange={(id) => setForm((current) => ({ ...current, equipmentId: id }))}
+          options={equipment}
+          getOptionValue={(item) => item.equipmentId}
+          getOptionLabel={(item) => t('packaging.equipmentOption', { name: item.equipmentName, id: item.equipmentId })}
+          placeholder={t('packaging.noEquipment')}
+          owner={OWNER_LINKS.equipment}
+          showOwnerLinkAlways
+        />
 
         <FormActions onCancel={close} saving={saving} editing={Boolean(editing)} />
       </form>

@@ -54,8 +54,11 @@ describe('product transformation module routes', () => {
 
   it.each(SCREENS)('reaches the screen at /product-transformation/%s, titled %s', async (path, title) => {
     renderAt(path ? `/product-transformation/${path}` : '/product-transformation');
-    // The screens load on first visit (React.lazy).
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    // The screens load on first visit (React.lazy). The dashboard chunk is the heaviest one, so
+    // give the whole lazy load more room than the default second when the suite runs in parallel.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: title }, { timeout: 15000 }),
+    ).toBeInTheDocument();
   });
 
   it('no longer routes the Settings placeholder', () => {

@@ -16,7 +16,6 @@ const emptyForm = () => ({
   startTime: '',
   endTime: '',
   equipmentId: '',
-  operatorId: '',
 });
 
 const toForm = (record) =>
@@ -31,7 +30,6 @@ const toForm = (record) =>
         startTime: toDateTimeLocal(record.startTime),
         endTime: toDateTimeLocal(record.endTime),
         equipmentId: record.equipmentId || '',
-        operatorId: record.operatorId || '',
       }
     : emptyForm();
 
@@ -39,7 +37,7 @@ const toForm = (record) =>
  * Create or edit a wash & sort record. The record ID and the batch are set at creation and
  * read-only afterwards. `onSubmit(form)` returns a promise; it rejects with the server error.
  */
-export default function WashSortFormModal({ open, editing, batches, equipment, operators, onClose, onSubmit }) {
+export default function WashSortFormModal({ open, editing, batches, equipment, onClose, onSubmit }) {
   const { t } = useTranslation('producttransformation');
   const [form, setForm] = useState(() => toForm(editing));
   const [formError, setFormError] = useState('');
@@ -129,11 +127,8 @@ export default function WashSortFormModal({ open, editing, batches, equipment, o
 
         <AssignmentFields
           equipmentId={form.equipmentId}
-          operatorId={form.operatorId}
           onEquipmentChange={(id) => setForm((current) => ({ ...current, equipmentId: id }))}
-          onOperatorChange={update('operatorId')}
           equipment={equipment}
-          operators={operators}
         />
 
         <FormActions onCancel={close} saving={saving} editing={Boolean(editing)} />

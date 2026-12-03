@@ -11,7 +11,6 @@ const emptyForm = () => ({
   stage: 'INTAKE',
   result: 'PENDING',
   defectsCount: '0',
-  inspectorId: '',
   checkpointTime: toDateTimeInput(new Date().toISOString()),
   defects: '',
   notes: '',
@@ -25,7 +24,6 @@ const toForm = (checkpoint) =>
         stage: checkpoint.stage || 'INTAKE',
         result: checkpoint.result || 'PENDING',
         defectsCount: String(checkpoint.defectsCount ?? 0),
-        inspectorId: checkpoint.inspectorId || '',
         checkpointTime: toDateTimeInput(checkpoint.checkpointTime) || emptyForm().checkpointTime,
         defects: checkpoint.defects || '',
         notes: checkpoint.notes || '',
@@ -36,7 +34,7 @@ const toForm = (checkpoint) =>
  * Create or edit a QC checkpoint. The checkpoint ID and the batch are set at creation and
  * read-only afterwards. `onSubmit(form)` returns a promise; it rejects with the server error.
  */
-export default function QcCheckpointFormModal({ open, editing, batches, inspectors, onClose, onSubmit }) {
+export default function QcCheckpointFormModal({ open, editing, batches, onClose, onSubmit }) {
   const { t } = useTranslation('producttransformation');
   const [form, setForm] = useState(() => toForm(editing));
   const [formError, setFormError] = useState('');
@@ -133,17 +131,6 @@ export default function QcCheckpointFormModal({ open, editing, batches, inspecto
             <Input type="datetime-local" value={form.checkpointTime} onChange={update('checkpointTime')} />
           </Field>
         </div>
-
-        <Field label={t('qc.inspector')}>
-          <Select value={form.inspectorId} onChange={update('inspectorId')}>
-            <option value="">{t('qc.noInspector')}</option>
-            {inspectors.map((operator) => (
-              <option key={operator.operatorId} value={operator.operatorId}>
-                {operator.operatorName}
-              </option>
-            ))}
-          </Select>
-        </Field>
 
         <Field label={t('qc.defects')}>
           <Textarea value={form.defects} onChange={update('defects')} rows={2} />

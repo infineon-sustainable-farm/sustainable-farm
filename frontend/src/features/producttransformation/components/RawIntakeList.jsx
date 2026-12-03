@@ -13,7 +13,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAccess } from '../../../shared/auth/useAccess';
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../../shared/ui';
 import { useCreateParam } from '../../../shared/hooks/useCreateParam';
 import { rawIntakeApi } from '../api/rawIntakeApi';
@@ -23,6 +22,7 @@ import { varietyKeyOf } from './rawIntakeOptions';
 import RawIntakeFilters from './RawIntakeFilters';
 import RawIntakeFormModal from './RawIntakeFormModal';
 import RawIntakeTable from './RawIntakeTable';
+import { useProductTransformationAccess } from './useProductTransformationAccess';
 
 const EMPTY_FILTERS = {
   batchId: 'all',
@@ -33,7 +33,7 @@ const EMPTY_FILTERS = {
 
 const RawIntakeList = () => {
   const { t } = useTranslation('producttransformation');
-  const { canEdit } = useAccess('producttransformation');
+  const { isSupervisor } = useProductTransformationAccess();
   const [intakes, setIntakes] = useState([]);
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,7 +46,7 @@ const RawIntakeList = () => {
   const [editing, setEditing] = useState(null);
   // "?create=1": another module sent the user here to receive a batch (app/ownerLinks.js).
   const [createRequested, clearCreateRequest] = useCreateParam();
-  const formOpen = showForm || createRequested;
+  const formOpen = isSupervisor && (showForm || createRequested);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -191,11 +191,15 @@ const RawIntakeList = () => {
         {filteredIntakes.length === 0 ? (
           <EmptyState
             message={intakes.length === 0 ? t('rawIntake.empty') : t('rawIntake.noMatch')}
-            actionLabel={intakes.length === 0 ? t('rawIntake.new') : undefined}
-            onAction={canEdit && intakes.length === 0 ? openCreate : undefined}
+            actionLabel={isSupervisor && intakes.length === 0 ? t('rawIntake.new') : undefined}
+            onAction={isSupervisor && intakes.length === 0 ? openCreate : undefined}
           />
         ) : (
-          <RawIntakeTable intakes={filteredIntakes} onEdit={canEdit ? openEdit : undefined} onDelete={canEdit ? setDeleteTarget : undefined} />
+          <RawIntakeTable
+            intakes={filteredIntakes}
+            onEdit={isSupervisor ? openEdit : undefined}
+            onDelete={isSupervisor ? setDeleteTarget : undefined}
+          />
         )}
       </>
     );
@@ -208,7 +212,7 @@ const RawIntakeList = () => {
         title={t('rawIntake.title')}
         subtitle={t('rawIntake.subtitle')}
         actions={
-          canEdit && (
+          isSupervisor && (
             <Button icon={Plus} onClick={openCreate}>
               {t('rawIntake.new')}
             </Button>
