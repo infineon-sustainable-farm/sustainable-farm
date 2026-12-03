@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.visitormanagement.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.StaffRequest;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.StaffResponse;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.service.StaffService;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.MANAGER;
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.MODULE;
+
 @RestController
 @RequestMapping("/api/visitor-management/staff")
 @Tag(name = "Staff", description = "Farm staff and tour guides (A5)")
@@ -31,6 +35,7 @@ public class StaffController {
         this.staffService = staffService;
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @GetMapping
     @Operation(summary = "List staff members (optionally paged with page/size)")
     public Object list(@RequestParam(required = false) Integer page,
@@ -41,12 +46,14 @@ public class StaffController {
         return staffService.list();
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @GetMapping("/{id}")
     @Operation(summary = "Get a staff member by id")
     public StaffResponse get(@PathVariable Long id) {
         return staffService.get(id);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @PostMapping
     @Operation(summary = "Create a staff member")
     public ResponseEntity<StaffResponse> create(@Valid @RequestBody StaffRequest request) {
@@ -54,12 +61,14 @@ public class StaffController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @PutMapping("/{id}")
     @Operation(summary = "Update a staff member")
     public StaffResponse update(@PathVariable Long id, @Valid @RequestBody StaffRequest request) {
         return staffService.update(id, request);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {MANAGER})
     @DeleteMapping("/{id}")
     @Operation(summary = "Deactivate a staff member")
     public ResponseEntity<Void> deactivate(@PathVariable Long id) {

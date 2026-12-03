@@ -13,3 +13,16 @@ export function useVisibleNavs(navs) {
   const context = useContext(AccessContext)
   return navs.filter((nav) => moduleAccessOf(context, nav.id).canView)
 }
+
+/**
+ * The sidebar items of a module the signed-in user may open: an item with `roles` shows only to a
+ * user holding one of them in the module (or a platform admin, or without the identity module).
+ *
+ * @param {object | null} nav `nav` export of the current module
+ */
+export function useVisibleItems(nav) {
+  const context = useContext(AccessContext)
+  if (!nav) return []
+  const access = moduleAccessOf(context, nav.id)
+  return nav.items.filter((item) => !item.roles || item.roles.some((role) => access.hasRole(role)))
+}

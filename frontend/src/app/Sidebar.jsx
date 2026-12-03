@@ -6,7 +6,7 @@ import LanguageSwitcher from './LanguageSwitcher'
 import UserMenu from './auth/UserMenu'
 import { focusOnPrimary, shellTransition } from './styles'
 import { useMediaQuery } from './useMediaQuery'
-import { useVisibleNavs } from './useVisibleNavs'
+import { useVisibleItems, useVisibleNavs } from './useVisibleNavs'
 
 const ICON_SIZE = 18
 const DESKTOP_QUERY = '(min-width: 48rem)'
@@ -155,6 +155,7 @@ export default function Sidebar({ navs }) {
   const drawerHidden = !isDesktop && !open
   const ToggleIcon = open ? X : Menu
   const ModuleFooter = activeNav?.sidebarFooter
+  const activeItems = useVisibleItems(activeNav)
 
   return (
     <div ref={containerRef} className="contents">
@@ -213,7 +214,7 @@ export default function Sidebar({ navs }) {
         )}
 
         <div className="mt-5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-          {activeNav && <ModuleItems items={activeNav.items} onNavigate={closeOnNavigate} />}
+          {activeNav && <ModuleItems items={activeItems} onNavigate={closeOnNavigate} />}
         </div>
 
         <div className="mt-auto flex flex-col gap-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">

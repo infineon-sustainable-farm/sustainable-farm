@@ -1,5 +1,6 @@
 package com.infineonbit.sustainablefarm.modules.visitormanagement.controller;
 
+import com.infineonbit.sustainablefarm.core.security.RequiresModuleRole;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.VisitorRequest;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.VisitorResponse;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.service.RegistrationService;
@@ -18,6 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.MANAGER;
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.MODULE;
+import static com.infineonbit.sustainablefarm.modules.visitormanagement.config.VisitorManagementRoleCatalog.RECEPTION;
+
 @RestController
 @RequestMapping("/api/visitor-management/visitors")
 public class VisitorController {
@@ -28,6 +33,7 @@ public class VisitorController {
         this.registrationService = registrationService;
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @GetMapping
     public Object list(@RequestParam(required = false) Integer page,
                        @RequestParam(required = false) Integer size) {
@@ -37,22 +43,26 @@ public class VisitorController {
         return registrationService.listVisitors();
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @GetMapping("/{id}")
     public VisitorResponse get(@PathVariable Long id) {
         return registrationService.getVisitor(id);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PostMapping
     public ResponseEntity<VisitorResponse> create(@Valid @RequestBody VisitorRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(registrationService.createVisitor(request));
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @PutMapping("/{id}")
     public VisitorResponse update(@PathVariable Long id, @Valid @RequestBody VisitorRequest request) {
         return registrationService.updateVisitor(id, request);
     }
 
+    @RequiresModuleRole(module = MODULE, value = {RECEPTION, MANAGER})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         registrationService.deleteVisitor(id);

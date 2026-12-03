@@ -125,7 +125,15 @@ public class SchedulingServiceImpl implements SchedulingService {
     @Transactional(readOnly = true)
     public Page<TimeSlotResponse> findAll(int page, int size) {
         return timeSlotRepository.findAll(
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "slotDate", "startTime")))
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "date", "startTime")))
+                .map(this::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<TimeSlotResponse> findAllOfGuide(Long guideId, int page, int size) {
+        return timeSlotRepository.findByGuide_Id(guideId,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "date", "startTime")))
                 .map(this::toResponse);
     }
 

@@ -56,41 +56,45 @@ export default function WorkshopsTable({ workshops, pendingAction, actionError, 
             columns={columns}
             rows={workshops}
             emptyMessage={t("education.workshops.empty")}
-            rowActions={(workshop) => {
-                const isPending = pendingAction?.id === workshop.id;
-                return (
-                    <div>
-                        <div className="flex items-center gap-1">
-                            <IconButton
-                                icon={Pencil}
-                                label={t("education.actions.edit")}
-                                disabled={isPending}
-                                onClick={() => onEdit(workshop)}
-                            />
-                            {statusActions(workshop.status).map((action) => (
-                                <IconButton
-                                    key={action}
-                                    icon={action === "publish" ? Send : Ban}
-                                    tone={action === "deactivate" ? "danger" : "primary"}
-                                    label={
-                                        action === "publish"
-                                            ? t("education.actions.publish")
-                                            : t("education.actions.deactivate")
-                                    }
-                                    disabled={isPending}
-                                    aria-busy={isPending || undefined}
-                                    onClick={() => onAction(workshop, action)}
-                                />
-                            ))}
-                        </div>
-                        {actionError?.id === workshop.id && (
-                            <p role="alert" className="mt-1 max-w-xs text-xs text-error-fg">
-                                {actionError.message}
-                            </p>
-                        )}
-                    </div>
-                );
-            }}
+            rowActions={
+                onEdit || onAction
+                    ? (workshop) => {
+                        const isPending = pendingAction?.id === workshop.id;
+                        return (
+                            <div>
+                                <div className="flex items-center gap-1">
+                                    <IconButton
+                                        icon={Pencil}
+                                        label={t("education.actions.edit")}
+                                        disabled={isPending}
+                                        onClick={() => onEdit(workshop)}
+                                    />
+                                    {statusActions(workshop.status).map((action) => (
+                                        <IconButton
+                                            key={action}
+                                            icon={action === "publish" ? Send : Ban}
+                                            tone={action === "deactivate" ? "danger" : "primary"}
+                                            label={
+                                                action === "publish"
+                                                    ? t("education.actions.publish")
+                                                    : t("education.actions.deactivate")
+                                            }
+                                            disabled={isPending}
+                                            aria-busy={isPending || undefined}
+                                            onClick={() => onAction(workshop, action)}
+                                        />
+                                    ))}
+                                </div>
+                                {actionError?.id === workshop.id && (
+                                    <p role="alert" className="mt-1 max-w-xs text-xs text-error-fg">
+                                        {actionError.message}
+                                    </p>
+                                )}
+                            </div>
+                        );
+                    }
+                    : undefined
+            }
         />
     );
 }

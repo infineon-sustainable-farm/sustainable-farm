@@ -86,7 +86,8 @@
       "forgot": "Passwort vergessen?",
       "refused": "E-Mail oder Passwort falsch, oder das Konto ist nicht aktiv.",
       "noAccountTitle": "Noch kein Konto?",
-      "noAccount": "Konten werden hier nicht angelegt: Ein Plattform-Admin lädt Sie über die Verwaltung ein, und Sie erhalten einen Link, um Ihr Passwort zu wählen."
+      "noAccount": "Konten werden hier nicht angelegt: Ein Plattform-Admin lädt Sie über die Verwaltung ein, und Sie erhalten einen Link, um Ihr Passwort zu wählen.",
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren."
     },
     "invitation": {
       "title": "Passwort wählen",
@@ -252,6 +253,12 @@
       "EDITOR": "Liest und ändert die Daten",
       "USER": "Die Seiten und Zonen, die Site Security freigibt",
       "ADMIN": "Alles in Site Security"
+    },
+    "forbidden": "Zugriff nicht erlaubt: Ihre Rolle erlaubt dies nicht.",
+    "noRoleAccess": {
+      "title": "Zugriff nicht erlaubt",
+      "message": "Ihre Rolle in diesem Modul öffnet diese Ansicht nicht.",
+      "home": "Zur Startseite des Moduls"
     }
   }
 }

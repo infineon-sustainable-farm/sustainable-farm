@@ -3,7 +3,7 @@ import {
     cancelTimeSlot,
     createTimeSlot,
     fetchRegistrationsBySlot,
-    fetchStaff,
+    fetchGuides,
     fetchTimeSlots,
     updateTimeSlot,
 } from "../api/visitormanagementApi";
@@ -26,15 +26,13 @@ export function useTimeSlots() {
 }
 
 /**
- * The active guides, for the guide filter and the slot form. Staff is fetched
- * whole (the API has no role filter) and reduced to active guides client-side,
- * so other staff roles never show up in a guide selector.
+ * The active guides, for the guide filter and the slot form. They come from the slots API
+ * (/time-slots/guides), not from the staff directory, which only a MANAGER reads.
  */
 export function useGuides() {
     return useQuery({
-        queryKey: STAFF_KEY,
-        queryFn: fetchStaff,
-        select: (staff) => staff.filter((member) => member.role === "GUIDE" && member.active),
+        queryKey: [...STAFF_KEY, "guides"],
+        queryFn: fetchGuides,
     });
 }
 

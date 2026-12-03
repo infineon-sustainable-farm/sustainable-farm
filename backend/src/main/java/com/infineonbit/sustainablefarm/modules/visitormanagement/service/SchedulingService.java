@@ -20,6 +20,9 @@ public interface SchedulingService {
 
     Page<TimeSlotResponse> findAll(int page, int size);
 
+    /** One page of the slots a guide leads, latest first. */
+    Page<TimeSlotResponse> findAllOfGuide(Long guideId, int page, int size);
+
     TimeSlotResponse findById(Long id);
 
     TimeSlotResponse create(TimeSlotRequest request);

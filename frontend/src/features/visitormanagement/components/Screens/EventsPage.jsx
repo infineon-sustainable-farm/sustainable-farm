@@ -13,11 +13,14 @@ import { LoadError, LoadingBlock } from "../LoadState";
 import EventCard from "../EventCard";
 import EventForm from "../Forms/EventForm";
 import EventParticipants from "../EventParticipants";
+import { useVisitorManagementAccess } from "../../hooks/useVisitorManagementAccess";
 
 const EVENT_TYPES = ["OPEN_DAY", "PARTNER_BUYER", "SCHOOL"];
 
 export default function EventsPage() {
     const { t } = useTranslation("visitormanagement");
+    // Every role reads the events; the MANAGER runs them, RECEPTION registers participants.
+    const { canManage, canOperate } = useVisitorManagementAccess();
     const labels = useLabels();
     const [editingEvent, setEditingEvent] = useState(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -98,9 +101,11 @@ export default function EventsPage() {
             <PageHeader
                 title={t("events.title")}
                 actions={
-                    <Button icon={Plus} onClick={openCreate}>
-                        {t("events.add")}
-                    </Button>
+                    canManage && (
+                        <Button icon={Plus} onClick={openCreate}>
+                            {t("events.add")}
+                        </Button>
+                    )
                 }
             />
 
@@ -159,10 +164,12 @@ export default function EventsPage() {
                                     event={event}
                                     pendingAction={pendingAction}
                                     actionError={actionError?.id === event.id ? actionError : null}
-                                    onAction={(target, action) =>
-                                        statusMutation.mutate({ id: target.id, action })
+                                    onAction={
+                                        canManage
+                                            ? (target, action) => statusMutation.mutate({ id: target.id, action })
+                                            : undefined
                                     }
-                                    onEdit={openEdit}
+                                    onEdit={canManage ? openEdit : undefined}
                                     onParticipants={(target) =>
                                         setSelectedEventId((current) =>
                                             current === target.id ? null : target.id,
@@ -174,7 +181,11 @@ export default function EventsPage() {
                     )}
 
                     {selectedEvent && (
-                        <EventParticipants event={selectedEvent} onClose={() => setSelectedEventId(null)} />
+                        <EventParticipants
+                            event={selectedEvent}
+                            canRegister={canOperate}
+                            onClose={() => setSelectedEventId(null)}
+                        />
                     )}
 
                     <p className="text-xs text-text-muted">{t("events.footnote")}</p>

@@ -1031,7 +1031,8 @@ WHERE b.status = 'CONFIRMED';
 -- edits the farm referential, Tania is the Site Security admin and Alix a Site Security USER
 -- (screens and zones seeded by Site Security). Product Transformation has roles per stage (#118):
 -- Ben supervises, Christelle inspects quality, Phares records the stages, Marieta reads; each of
--- them holds the operator record that signs what they write.
+-- them holds the operator record that signs what they write. Visitor Management (#117): Alix
+-- manages, Esther runs the reception, Aida guides (she sees only the morning slots she leads).
 -- ----------------------------------------------------------------------------
 
 INSERT INTO module_role_assignment (created_at, updated_at, person_id, module, role)
@@ -1044,7 +1045,9 @@ FROM (VALUES
     ('christelle@sustainablefarm.example', 'producttransformation', 'QC_INSPECTOR'),
     ('tania@sustainablefarm.example',      'sitesecurity',          'ADMIN'),
     ('esther@sustainablefarm.example',     'plants',                'EDITOR'),
-    ('alix@sustainablefarm.example',       'visitormanagement',     'EDITOR'),
+    ('alix@sustainablefarm.example',       'visitormanagement',     'MANAGER'),
+    ('esther@sustainablefarm.example',     'visitormanagement',     'RECEPTION'),
+    ('aida@sustainablefarm.example',       'visitormanagement',     'GUIDE'),
     ('alix@sustainablefarm.example',       'sitesecurity',          'USER'),
     ('phares@sustainablefarm.example',     'watersupply',           'EDITOR'),
     ('phares@sustainablefarm.example',     'farm',                  'EDITOR'),

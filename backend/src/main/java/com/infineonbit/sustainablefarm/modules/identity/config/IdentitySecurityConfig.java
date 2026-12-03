@@ -9,6 +9,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,6 +33,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.io.IOException;
 import java.util.List;
@@ -47,8 +49,9 @@ import java.util.Optional;
  *       ({@code HttpOnly}, {@code SameSite=Lax}, {@code Secure} outside development).</li>
  *   <li>CSRF for a single-page application: token in the {@code XSRF-TOKEN} cookie, sent back in
  *       the {@code X-XSRF-TOKEN} header (axios does it on the same origin).</li>
- *   <li>Open routes: sign-in, invitation, password reset, the auth status, the health check, and the
- *       API docs when {@code app.identity.public-api-docs=true}. The account and role admin API is
+ *   <li>Open routes: sign-in, invitation, password reset, the auth status, the health check, the
+ *       routes a module marks {@code @PublicEndpoint}, and the API docs when
+ *       {@code app.identity.public-api-docs=true}. The account and role admin API is
  *       for platform admins; everything else needs a signed-in user. No redirect: 401 and 403.</li>
  * </ul>
  */
@@ -62,6 +65,7 @@ public class IdentitySecurityConfig {
     @Order(1)
     public SecurityFilterChain identitySecurityFilterChain(HttpSecurity http, UserAccountRepository accounts,
             SecurityContextRepository securityContextRepository,
+            @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMappings,
             @Value("${app.identity.public-api-docs:false}") boolean publicApiDocs) throws Exception {
         http
             .securityMatcher("/**")
@@ -75,7 +79,8 @@ public class IdentitySecurityConfig {
                 auth.requestMatchers(HttpMethod.GET, "/api/auth/status").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/invitations/accept",
                             "/api/auth/password-reset", "/api/auth/password-reset/confirm").permitAll()
-                    .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll();
+                    .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
+                    .requestMatchers(new PublicEndpointMatcher(handlerMappings)).permitAll();
                 if (publicApiDocs) {
                     auth.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs", "/api-docs/**").permitAll();
                 }
