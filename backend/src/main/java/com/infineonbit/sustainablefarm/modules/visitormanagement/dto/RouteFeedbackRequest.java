@@ -1,17 +1,19 @@
 package com.infineonbit.sustainablefarm.modules.visitormanagement.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Request to route a feedback response to the responsible module owner
- * (e.g. Sales & Marketing, Energy, Plants). The target is a free-text tag
- * because the VM module must not be coupled to the other business modules.
+ * Request to route a feedback response to the person in charge of the follow-up: the response is
+ * emailed to this address, which is then shown in the "Routed to" column. An address rather than
+ * a module or a user id, because Visitor Management must not be coupled to the other modules.
  */
 public class RouteFeedbackRequest {
 
     @NotBlank(message = "routedTo is required")
-    @Size(max = 60, message = "routedTo must be at most 60 characters")
+    @Email(message = "routedTo must be an email address")
+    @Size(max = 254, message = "routedTo must be at most 254 characters")
     private String routedTo;
 
     public String getRoutedTo() {

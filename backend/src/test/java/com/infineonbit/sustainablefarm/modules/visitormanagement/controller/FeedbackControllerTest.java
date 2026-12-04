@@ -126,15 +126,23 @@ class FeedbackControllerTest {
     @Test
     void route_returns200() throws Exception {
         FeedbackResponse routed = buildFeedbackResponse(1L);
-        routed.setRoutedTo("Sales (Mariata)");
+        routed.setRoutedTo("marieta@farm.demo");
         when(feedbackService.routeFeedback(eq(1L), any(RouteFeedbackRequest.class)))
                 .thenReturn(routed);
 
         mockMvc.perform(patch("/api/visitor-management/feedback/1/route")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"routedTo\":\"Sales (Mariata)\"}"))
+                        .content("{\"routedTo\":\"marieta@farm.demo\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.routedTo").value("Sales (Mariata)"));
+                .andExpect(jsonPath("$.routedTo").value("marieta@farm.demo"));
+    }
+
+    @Test
+    void route_refusesAnAddressThatIsNotAnEmail() throws Exception {
+        mockMvc.perform(patch("/api/visitor-management/feedback/1/route")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"routedTo\":\"Sales\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

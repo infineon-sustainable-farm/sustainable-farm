@@ -264,7 +264,8 @@
     "capacityInvalid": "Die Kapazität muss eine ganze Zahl von mindestens 1 sein.",
     "dayRequired": "Wählen Sie einen Tag.",
     "saveSlot": "Zeitfenster speichern",
-    "createSlot": "Zeitfenster anlegen"
+    "createSlot": "Zeitfenster anlegen",
+    "completed": "Abgeschlossen"
   },
   "feedback": {
     "documentTitle": "Zufriedenheitsumfrage — Besucherverwaltung",
@@ -307,12 +308,14 @@
     },
     "route": {
       "open": "weiterleiten",
-      "save": "speichern",
+      "save": "senden",
       "cancel": "abbrechen",
-      "teamLabel": "Team",
-      "placeholder": "z. B. Vertrieb",
-      "required": "Das Team ist erforderlich.",
-      "tooLong": "Das Team darf höchstens {{max}} Zeichen lang sein."
+      "teamLabel": "E-Mail der zuständigen Person",
+      "placeholder": "z. B. vertrieb@farm.demo",
+      "required": "Eine E-Mail-Adresse ist erforderlich.",
+      "tooLong": "Die Adresse darf höchstens {{max}} Zeichen lang sein.",
+      "invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+      "sendFailed": "Die E-Mail konnte nicht gesendet werden. Das Feedback ist nicht weitergeleitet; versuchen Sie es erneut."
     },
     "send": {
       "title": "Umfrage senden",

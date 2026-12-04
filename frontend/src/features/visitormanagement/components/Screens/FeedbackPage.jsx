@@ -79,7 +79,12 @@ export default function FeedbackPage() {
 
     const routingId = routeMutation.isPending ? routeMutation.variables?.id : null;
     const routeError = routeMutation.isError
-        ? { id: routeMutation.variables?.id, message: routeMutation.error.message }
+        ? {
+              id: routeMutation.variables?.id,
+              // 502: the mail server did not take the email; the feedback is not routed.
+              message:
+                  routeMutation.error.status === 502 ? t("feedback.route.sendFailed") : routeMutation.error.message,
+          }
         : null;
 
     function closeSendForm() {
@@ -244,7 +249,7 @@ export default function FeedbackPage() {
                             feedback={feedback ?? []}
                             routingId={routingId}
                             routeError={routeError}
-                            onRoute={(id, data) => routeMutation.mutate({ id, data })}
+                            onRoute={(id, data, options) => routeMutation.mutate({ id, data }, options)}
                         />
                         <p className="mt-6 text-xs text-text-muted">{t("feedback.footnote")}</p>
                     </>

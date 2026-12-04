@@ -71,7 +71,7 @@ public class Feedback extends BaseEntity {
     private String comment;
 
     @Size(max = 60)
-    @Column(name = "routed_to", length = 60)
+    @Column(name = "routed_to", length = 254)
     private String routedTo;
 
     @Column(name = "submitted_at", nullable = false)
