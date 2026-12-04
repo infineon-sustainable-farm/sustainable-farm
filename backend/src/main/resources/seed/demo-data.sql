@@ -901,18 +901,6 @@ INSERT INTO agri_activity (created_at, updated_at, name, description, price_amou
     (now(), now(), 'Mango drying workshop', 'Wash, cut and dry mango slices with the processing team', 7500, 'XOF', 12, 90, true),
     (now(), now(), 'School discovery morning', 'Half-day program for school classes', 1500, 'XOF', 40, 180, true);
 
--- Two slots a day from Monday of this week to Saturday of next week; the past ones are completed.
-INSERT INTO time_slot (created_at, updated_at, slot_date, start_time, end_time, max_capacity, status, guide_id)
-SELECT now(), now(), d::date, s.start_at, s.end_at, 20, CASE WHEN d::date < CURRENT_DATE THEN 'COMPLETED' ELSE 'AVAILABLE' END,
-       st.id
-FROM generate_series(date_trunc('week', CURRENT_DATE), date_trunc('week', CURRENT_DATE) + INTERVAL '12 days',
-                     INTERVAL '1 day') AS d
-CROSS JOIN (VALUES (time '09:00', time '11:00', 'aida@farm.demo'),
-                   (time '15:00', time '17:00', 'christelle@farm.demo')) AS s (start_at, end_at, guide)
-JOIN person p ON p.email = s.guide
-JOIN staff st ON st.person_id = p.id
-WHERE EXTRACT(ISODOW FROM d) <> 7;
-
 INSERT INTO visitor (created_at, updated_at, full_name, visitor_type, group_size, email, phone, language, special_needs) VALUES
     (now(), now(), 'Ecole primaire de Tengrela',   'SCHOOL',     32, 'direction.tengrela@ecoles.example', '+226 20 91 00 11', 'French', NULL),
     (now(), now(), 'Julia Becker',                 'INDIVIDUAL',  2, 'julia.becker@mail.example',          '+49 171 5550 2468', 'German', NULL),
@@ -920,25 +908,9 @@ INSERT INTO visitor (created_at, updated_at, full_name, visitor_type, group_size
     (now(), now(), 'Women group of Beregadougou',  'GROUP',      14, 'femmes.beregadougou@assoc.example',  '+226 70 33 44 55', 'Dioula', 'Two elderly members, short walking distance'),
     (now(), now(), 'Lycee provincial de Banfora',  'SCHOOL',     28, 'lycee.banfora@ecoles.example',       '+226 20 91 02 22', 'French', NULL);
 
--- Bookings of the activities: a completed one, two confirmed, one pending, one cancelled.
-INSERT INTO booking (created_at, updated_at, visitor_id, agri_activity_id, time_slot_id, people_count, total_amount,
-                     total_currency, status, payment_status, payment_method, confirmation_sent_at)
-SELECT now(), now(), v.id, a.id, ts.id, b.people, a.price_amount * b.people, 'XOF', b.status, b.payment, b.method,
-       CASE WHEN b.status IN ('CONFIRMED', 'COMPLETED') THEN now() - INTERVAL '2 days' END
-FROM (VALUES
-    ('Julia Becker',                 'Farm tour',                 -2, time '09:00',  2, 'COMPLETED', 'PAID',     'ORANGE_MONEY'),
-    ('Women group of Beregadougou',  'Mango drying workshop',      1, time '15:00', 12, 'CONFIRMED', 'PAID',     'CASH'),
-    ('Ecole primaire de Tengrela',   'School discovery morning',   2, time '09:00', 32, 'CONFIRMED', 'UNPAID',   NULL),
-    ('Julia Becker',                 'Mango drying workshop',      4, time '15:00',  2, 'PENDING',   'UNPAID',   NULL),
-    ('Lycee provincial de Banfora',  'Farm tour',                  6, time '09:00', 20, 'CANCELLED', 'REFUNDED', 'MOOV_MONEY')
-) AS b (visitor, activity, day_offset, start_at, people, status, payment, method)
-JOIN visitor v ON v.full_name = b.visitor
-JOIN agri_activity a ON a.name = b.activity
-JOIN time_slot ts ON ts.start_time = b.start_at
- AND ts.slot_date = (SELECT min(t2.slot_date) FROM time_slot t2
-                     WHERE t2.slot_date >= CURRENT_DATE + b.day_offset AND EXTRACT(ISODOW FROM t2.slot_date) <> 7);
-
--- Visit registrations: a checked-in partner visit, a confirmed and a pending one, a visitor at the open day.
+-- No visit slot in the demo (ALIX6S): the scheduling grid starts empty and the slots are created
+-- from the screen. Bookings and slot registrations need a slot, so the demo has none either; a
+-- visitor is registered at the open day.
 INSERT INTO event (created_at, updated_at, title, event_type, start_date_time, end_date_time, max_capacity, location,
                    description, status)
 SELECT now(), now(), 'Mango open day', 'OPEN_DAY', d + time '09:00', d + time '16:00', 120, 'Ferme de Banfora',
@@ -946,28 +918,9 @@ SELECT now(), now(), 'Mango open day', 'OPEN_DAY', d + time '09:00', d + time '1
 FROM (SELECT (date_trunc('week', CURRENT_DATE) + INTERVAL '12 days')::date AS d) AS saturday;
 
 INSERT INTO registration (created_at, updated_at, visitor_id, time_slot_id, event_id, visit_purpose, is_prospect, status)
-SELECT now(), now(), v.id, ts.id, NULL, r.purpose, r.prospect, r.status
-FROM (VALUES
-    ('Hanse Trockenfrucht delegation', -1, time '09:00', 'PARTNERSHIP', false, 'CHECKED_IN'),
-    ('Ecole primaire de Tengrela',      2, time '09:00', 'EDUCATION',   false, 'CONFIRMED'),
-    ('Women group of Beregadougou',     5, time '15:00', 'PURCHASE',    true,  'PENDING')
-) AS r (visitor, day_offset, start_at, purpose, prospect, status)
-JOIN visitor v ON v.full_name = r.visitor
-JOIN time_slot ts ON ts.start_time = r.start_at
- AND ts.slot_date = (SELECT min(t2.slot_date) FROM time_slot t2
-                     WHERE t2.slot_date >= CURRENT_DATE + r.day_offset AND EXTRACT(ISODOW FROM t2.slot_date) <> 7);
-
-INSERT INTO registration (created_at, updated_at, visitor_id, time_slot_id, event_id, visit_purpose, is_prospect, status)
 SELECT now(), now(), v.id, NULL, e.id, 'TOURISM', false, 'CONFIRMED'
 FROM visitor v CROSS JOIN event e
 WHERE v.full_name = 'Julia Becker';
-
-INSERT INTO briefing (created_at, updated_at, registration_id, staff_member_person_id, status, delivered_at, signature)
-SELECT now(), now(), r.id, p.id, 'DONE', ts.slot_date + time '09:05', 'J. Petersen'
-FROM registration r
-JOIN time_slot ts ON ts.id = r.time_slot_id
-JOIN person p ON p.email = 'aida@farm.demo'
-WHERE r.status = 'CHECKED_IN';
 
 INSERT INTO tour_stop (created_at, updated_at, stop_position, name, description, duration_minutes, max_capacity, location,
                        demo, safety_notes, active) VALUES
@@ -1013,15 +966,6 @@ INSERT INTO feedback (created_at, updated_at, visitor_id, visitor_name, survey_s
                       briefing_clear, educational_value, recommend, routed_to, submitted_at)
 VALUES (now(), now(), NULL, 'Anonymous visitor', NULL, 'ON_SITE', 3, 'Too hot in the afternoon, more shade at the dryer please.',
         'yes', 'medium', 'maybe', NULL, now() - INTERVAL '6 days');
-
--- The confirmed bookings, announced to the water team (water supply visitor events, visit id
--- booking-<id> as Visitor Management sends it).
-INSERT INTO water_visitor_events (created_at, updated_at, visit_id, group_name, expected_at, zones, conflict)
-SELECT now(), now(), 'booking-' || b.id, v.full_name, ts.slot_date + ts.start_time, '', false
-FROM booking b
-JOIN visitor v ON v.id = b.visitor_id
-JOIN time_slot ts ON ts.id = b.time_slot_id
-WHERE b.status = 'CONFIRMED';
 
 -- ----------------------------------------------------------------------------
 -- identity: module roles of the demo people (ADR 0005, one role per module). The demo accounts
