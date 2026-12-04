@@ -260,5 +260,12 @@
       "message": "Ihre Rolle in diesem Modul öffnet diese Ansicht nicht.",
       "home": "Zur Startseite des Moduls"
     }
+  },
+  "datePicker": {
+    "open": "Datum wählen",
+    "previous": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "today": "Heute",
+    "clear": "Löschen"
   }
 }

@@ -121,6 +121,12 @@
 
 /* Base styles */
 @layer base {
+  /* The application has a light theme only: native controls (scrollbars, date and select menus) stay
+     light even when the system is dark. */
+  :root {
+    color-scheme: light;
+  }
+
   html,
   body,
   #root {
