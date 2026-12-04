@@ -908,9 +908,18 @@ INSERT INTO visitor (created_at, updated_at, full_name, visitor_type, group_size
     (now(), now(), 'Women group of Beregadougou',  'GROUP',      14, 'femmes.beregadougou@assoc.example',  '+226 70 33 44 55', 'Dioula', 'Two elderly members, short walking distance'),
     (now(), now(), 'Lycee provincial de Banfora',  'SCHOOL',     28, 'lycee.banfora@ecoles.example',       '+226 20 91 02 22', 'French', NULL);
 
--- No visit slot in the demo (ALIX6S): the scheduling grid starts empty and the slots are created
--- from the screen. Bookings and slot registrations need a slot, so the demo has none either; a
--- visitor is registered at the open day.
+-- Two visit slots only (ALIX6S): Monday and Tuesday morning of this week, with no visitor. Once
+-- their date has passed they are completed, the case the scheduling grid shows with its
+-- "Completed" badge; the other slots are created from the screen. No booking and no slot
+-- registration in the demo; a visitor is registered at the open day.
+INSERT INTO time_slot (created_at, updated_at, slot_date, start_time, end_time, max_capacity, status, guide_id)
+SELECT now(), now(), d::date, time '09:00', time '11:00', 20,
+       CASE WHEN d::date < CURRENT_DATE THEN 'COMPLETED' ELSE 'AVAILABLE' END, st.id
+FROM generate_series(date_trunc('week', CURRENT_DATE), date_trunc('week', CURRENT_DATE) + INTERVAL '1 day',
+                     INTERVAL '1 day') AS d
+JOIN person p ON p.email = 'aida@farm.demo'
+JOIN staff st ON st.person_id = p.id;
+
 INSERT INTO event (created_at, updated_at, title, event_type, start_date_time, end_date_time, max_capacity, location,
                    description, status)
 SELECT now(), now(), 'Mango open day', 'OPEN_DAY', d + time '09:00', d + time '16:00', 120, 'Ferme de Banfora',

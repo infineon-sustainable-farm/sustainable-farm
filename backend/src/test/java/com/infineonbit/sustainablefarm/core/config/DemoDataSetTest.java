@@ -55,12 +55,12 @@ class DemoDataSetTest {
     /**
      * Tables of the integrated modules that the data set leaves empty on purpose: the IoT valve
      * commands are written by the valve gateway, the growth phase shares are corrections of
-     * defaults the code holds. Visitor Management has no visit slot in the demo (ALIX6S): the
-     * scheduling grid starts empty, so the bookings, the slot briefings and their water supply
-     * announcements are empty too. The excluded modules (sitesecurity, cropstorage) are not checked.
+     * defaults the code holds. Visitor Management has two visit slots and no visitor on them in the
+     * demo (ALIX6S), so there is no booking, no slot briefing and no water supply announcement of a
+     * booking. The excluded modules (sitesecurity, cropstorage) are not checked.
      */
     private static final List<String> EMPTY_ON_PURPOSE = List.of("iot_commands", "growth_phase_yield_share",
-            "time_slot", "booking", "briefing", "water_visitor_events");
+            "booking", "briefing", "water_visitor_events");
 
     /**
      * Identity tables filled outside the SQL data set (ADR 0005): the accounts at startup (they

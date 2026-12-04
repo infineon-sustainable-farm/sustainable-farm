@@ -1,6 +1,6 @@
 import { Ban, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { IconButton } from "../../../shared/ui";
+import { Badge, IconButton } from "../../../shared/ui";
 import { toIsoDate, useVisitorFormat } from "../utils/format";
 import { useSlotRegistrations } from "../hooks/useScheduling";
 
@@ -10,9 +10,12 @@ import { useSlotRegistrations } from "../hooks/useScheduling";
  */
 const HIDDEN_STATUSES = new Set(["CANCELLED"]);
 
+/* A completed or cancelled slot is over: no edit, no cancel. */
+const CLOSED_STATUSES = new Set(["COMPLETED", "CANCELLED"]);
+
 // Grid lines in the light teal of the theme; the header and the time column in dark green
 // (primary-pressed), white text (ALIX6S's reference rendering, mapped onto the brand tokens).
-const CELL = "border-b border-r border-primary-tint p-3 align-top";
+const CELL = "border-b border-r border-border-divider p-3 align-top";
 const HEAD_CELL = "sticky top-0 border-r border-on-primary/15 bg-primary-pressed px-3 py-2.5 text-on-primary";
 
 function isSlotFull(slot) {
@@ -53,12 +56,14 @@ function SlotCell({ slot, onEdit, onCancel, cancelPendingId }) {
     );
 
     const isCancelling = cancelPendingId === slot.id;
+    const isCompleted = slot.status === "COMPLETED";
+    const canChange = (onEdit || onCancel) && !isSlotFull(slot) && !CLOSED_STATUSES.has(slot.status);
 
     return (
         <td className={CELL}>
             <div className="flex items-start justify-between gap-1">
-                <BookedPill slot={slot} />
-                {(onEdit || onCancel) && !isSlotFull(slot) && (
+                {isCompleted ? <Badge tone="neutral">{t("scheduling.completed")}</Badge> : <BookedPill slot={slot} />}
+                {canChange && (
                     <span className="flex">
                         <IconButton
                             icon={Pencil}
@@ -148,7 +153,7 @@ export default function SchedulingGrid({ rows, days, slotsByCell, onEdit, onCanc
                         <tr key={row.key} className="hover:bg-primary-tint/50">
                             <th
                                 scope="row"
-                                className="border-r border-b border-primary-tint bg-primary-pressed/95 px-3 py-3 text-center text-xs font-semibold whitespace-nowrap text-on-primary uppercase"
+                                className="border-r border-b border-on-primary/25 bg-primary-pressed/95 px-3 py-3 text-center text-xs font-semibold whitespace-nowrap text-on-primary uppercase"
                             >
                                 {format.timeRange(row.startTime, row.endTime)}
                             </th>

@@ -5,6 +5,7 @@ import FeedbackPage from "./FeedbackPage";
 
 const mutation = () => ({ mutate: vi.fn(), reset: vi.fn(), isPending: false, isError: false, error: null });
 const sendMutation = mutation();
+const routeMutation = mutation();
 
 vi.mock("../../hooks/useFeedback", () => ({
     useFeedbackList: () => ({
@@ -15,7 +16,7 @@ vi.mock("../../hooks/useFeedback", () => ({
     useSurveys: () => ({ data: [], isPending: false, isError: false }),
     useSubmitFeedback: () => mutation(),
     useSendSurvey: () => sendMutation,
-    useRouteFeedback: () => mutation(),
+    useRouteFeedback: () => routeMutation,
 }));
 
 vi.mock("../../hooks/useVisitors", () => ({
@@ -51,7 +52,25 @@ describe("FeedbackPage", () => {
     it("reveals the route input of a response", () => {
         render(<FeedbackPage />);
         fireEvent.click(screen.getByRole("button", { name: "route" }));
-        fireEvent.click(screen.getByRole("button", { name: "save" }));
-        expect(screen.getByRole("alert")).toHaveTextContent("Team is required.");
+        fireEvent.click(screen.getByRole("button", { name: "send" }));
+        expect(screen.getByRole("alert")).toHaveTextContent("An email address is required.");
+    });
+
+    it("emails a response to the address of the person in charge", () => {
+        render(<FeedbackPage />);
+        fireEvent.click(screen.getByRole("button", { name: "route" }));
+        const field = screen.getByLabelText("Email of the person in charge");
+
+        fireEvent.change(field, { target: { value: "Sales" } });
+        fireEvent.click(screen.getByRole("button", { name: "send" }));
+        expect(screen.getByRole("alert")).toHaveTextContent("Enter a valid email address.");
+        expect(routeMutation.mutate).not.toHaveBeenCalled();
+
+        fireEvent.change(field, { target: { value: " marieta@farm.demo " } });
+        fireEvent.click(screen.getByRole("button", { name: "send" }));
+        expect(routeMutation.mutate).toHaveBeenCalledWith(
+            { id: 7, data: { routedTo: "marieta@farm.demo" } },
+            expect.objectContaining({ onSuccess: expect.any(Function) }),
+        );
     });
 });

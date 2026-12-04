@@ -264,7 +264,8 @@
     "capacityInvalid": "Capacity must be a whole number of at least 1.",
     "dayRequired": "Pick a day.",
     "saveSlot": "Save slot",
-    "createSlot": "Create slot"
+    "createSlot": "Create slot",
+    "completed": "Completed"
   },
   "feedback": {
     "documentTitle": "Satisfaction Survey — Visitor Management",
@@ -307,12 +308,14 @@
     },
     "route": {
       "open": "route",
-      "save": "save",
+      "save": "send",
       "cancel": "cancel",
-      "teamLabel": "Team",
-      "placeholder": "e.g. Sales",
-      "required": "Team is required.",
-      "tooLong": "Team must be at most {{max}} characters."
+      "teamLabel": "Email of the person in charge",
+      "placeholder": "e.g. sales@farm.demo",
+      "required": "An email address is required.",
+      "tooLong": "The address must be at most {{max}} characters.",
+      "invalid": "Enter a valid email address.",
+      "sendFailed": "The email could not be sent. The feedback is not routed; try again."
     },
     "send": {
       "title": "Send survey",
