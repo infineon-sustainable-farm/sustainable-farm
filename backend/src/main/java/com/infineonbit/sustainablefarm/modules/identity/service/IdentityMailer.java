@@ -1,10 +1,11 @@
 package com.infineonbit.sustainablefarm.modules.identity.service;
 
+import com.infineonbit.sustainablefarm.core.notification.EmailLayout;
+import com.infineonbit.sustainablefarm.core.notification.EmailLayout.Lang;
 import com.infineonbit.sustainablefarm.core.notification.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.HtmlUtils;
 
 /**
  * The emails of identity: an invitation and a password reset, each with its one-time link. Sent
@@ -25,21 +26,40 @@ class IdentityMailer {
 
     /** @return whether the email was really sent (false with the console notification) */
     boolean sendInvitation(String email, String fullName, String linkPath) {
-        return send(email, "Sustainable Farm: your account",
-                "Hello " + fullName + ",", "An account was created for you on Sustainable Farm. Choose your password with this link, valid 48 hours:", linkPath);
+        String html = EmailLayout.of(Lang.EN)
+                .preheader("Your Sustainable Farm account is ready: choose your password.")
+                .eyebrow("Your account")
+                .title("Welcome to Sustainable Farm")
+                .paragraph(greeting(fullName))
+                .paragraph("An account was created for you on Sustainable Farm, the platform of the farm from the "
+                        + "orchard to export. To sign in, first choose your password.")
+                .button("Choose my password", link(linkPath))
+                .note("This link works once and stays valid for 48 hours. If you were not expecting this "
+                        + "invitation, you can ignore this email.")
+                .build();
+        return notificationService.send(email, "Sustainable Farm: your account", html) && mailEnabled;
     }
 
     boolean sendPasswordReset(String email, String fullName, String linkPath) {
-        return send(email, "Sustainable Farm: reset your password",
-                "Hello " + fullName + ",", "Choose a new password with this link, valid 1 hour. If you did not ask for it, ignore this email.", linkPath);
+        String html = EmailLayout.of(Lang.EN)
+                .preheader("Choose a new password for your Sustainable Farm account.")
+                .eyebrow("Password")
+                .title("Reset your password")
+                .paragraph(greeting(fullName))
+                .paragraph("We received a request to reset the password of your Sustainable Farm account. "
+                        + "Choose a new one with the button below.")
+                .button("Choose a new password", link(linkPath))
+                .note("This link works once and stays valid for 1 hour. If you did not ask for it, ignore this "
+                        + "email: your password does not change.")
+                .build();
+        return notificationService.send(email, "Sustainable Farm: reset your password", html) && mailEnabled;
     }
 
-    private boolean send(String email, String subject, String greeting, String text, String linkPath) {
-        String link = publicUrl.replaceAll("/+$", "") + linkPath;
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;\">"
-                + "<p>" + HtmlUtils.htmlEscape(greeting) + "</p>"
-                + "<p>" + HtmlUtils.htmlEscape(text) + "</p>"
-                + "<p><a href=\"" + HtmlUtils.htmlEscape(link) + "\">" + HtmlUtils.htmlEscape(link) + "</a></p></div>";
-        return notificationService.send(email, subject, html) && mailEnabled;
+    private static String greeting(String fullName) {
+        return fullName == null || fullName.isBlank() ? "Hello," : "Hello " + fullName + ",";
+    }
+
+    private String link(String linkPath) {
+        return publicUrl.replaceAll("/+$", "") + linkPath;
     }
 }
