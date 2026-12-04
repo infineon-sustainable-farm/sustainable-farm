@@ -100,6 +100,16 @@ describe("SchedulingPage", () => {
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     });
 
+    it("shows a completed slot with its badge and without edit or cancel", async () => {
+        vi.mocked(fetchTimeSlots).mockResolvedValue([{ ...SLOT, status: "COMPLETED" }]);
+        renderPage();
+
+        expect(await screen.findByText("Completed")).toBeInTheDocument();
+        expect(screen.queryByText("0/10")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "edit" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "cancel" })).not.toBeInTheDocument();
+    });
+
     it("shows a guide its slots without the planning actions", async () => {
         renderPage(GUIDE_ACCESS);
         await screen.findByText("0/10");

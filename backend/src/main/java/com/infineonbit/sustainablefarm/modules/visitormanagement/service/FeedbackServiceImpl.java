@@ -1,6 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.visitormanagement.service;
 
 import com.infineonbit.sustainablefarm.core.exception.BusinessRuleException;
+import com.infineonbit.sustainablefarm.core.notification.NotificationService;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.FeedbackRequest;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.FeedbackResponse;
@@ -16,11 +17,13 @@ import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.Visitor;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.FeedbackRepository;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.SurveySendRepository;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.VisitorRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.Collections;
@@ -35,13 +38,16 @@ public class FeedbackServiceImpl implements FeedbackService {
     private final FeedbackRepository feedbackRepository;
     private final SurveySendRepository surveySendRepository;
     private final VisitorRepository visitorRepository;
+    private final NotificationService notificationService;
 
     public FeedbackServiceImpl(FeedbackRepository feedbackRepository,
                                SurveySendRepository surveySendRepository,
-                               VisitorRepository visitorRepository) {
+                               VisitorRepository visitorRepository,
+                               NotificationService notificationService) {
         this.feedbackRepository = feedbackRepository;
         this.surveySendRepository = surveySendRepository;
         this.visitorRepository = visitorRepository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -156,7 +162,14 @@ public class FeedbackServiceImpl implements FeedbackService {
     @Transactional
     public FeedbackResponse routeFeedback(Long id, RouteFeedbackRequest request) {
         Feedback feedback = getFeedbackEntity(id);
-        feedback.setRoutedTo(request.getRoutedTo());
+        String to = request.getRoutedTo().trim();
+        // The response is emailed first; it is marked as routed only when the mail left.
+        BookingEmailBuilder.MailContent mail = FeedbackEmailBuilder.routed(feedback);
+        if (!notificationService.send(to, mail.subject(), mail.html())) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "The email could not be sent; the feedback is not routed.");
+        }
+        feedback.setRoutedTo(to);
         feedbackRepository.save(feedback);
         feedbackRepository.flush();
         return FeedbackResponse.from(feedback);

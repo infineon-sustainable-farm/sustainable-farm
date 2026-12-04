@@ -4,11 +4,14 @@ import { Button, Input, Table } from "../../../shared/ui";
 import { useVisitorFormat } from "../utils/format";
 import RatingValue from "./RatingValue";
 
-const MAX_TEAM_LENGTH = 60;
+const MAX_EMAIL_LENGTH = 254;
+// Same shape the backend checks (@Email): something@domain.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 
 /**
- * The "Routed to" cell: the team is displayed once routed; until then a "route" button reveals a
- * small input. The API caps the team name at 60 characters.
+ * The "Routed to" cell: the address the response was emailed to, once routed; until then a
+ * "route" button reveals an email field and "send". The response is emailed to the person in
+ * charge of the follow-up; the form stays open with the error when the email could not be sent.
  */
 function RouteCell({ feedback, isRouting, routeError, onRoute }) {
     const { t } = useTranslation("visitormanagement");
@@ -35,27 +38,32 @@ function RouteCell({ feedback, isRouting, routeError, onRoute }) {
             setFieldError(t("feedback.route.required"));
             return;
         }
-        if (value.length > MAX_TEAM_LENGTH) {
-            setFieldError(t("feedback.route.tooLong", { max: MAX_TEAM_LENGTH }));
+        if (value.length > MAX_EMAIL_LENGTH) {
+            setFieldError(t("feedback.route.tooLong", { max: MAX_EMAIL_LENGTH }));
+            return;
+        }
+        if (!EMAIL_PATTERN.test(value)) {
+            setFieldError(t("feedback.route.invalid"));
             return;
         }
         setFieldError(null);
-        onRoute(feedback.id, { routedTo: value });
-        setEditing(false);
+        onRoute(feedback.id, { routedTo: value }, { onSuccess: () => setEditing(false) });
     }
 
     const error = fieldError ?? routeError;
 
     return (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-1">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
                 <Input
+                    type="email"
+                    autoComplete="email"
                     value={routedTo}
                     onChange={(event) => setRoutedTo(event.target.value)}
                     aria-label={t("feedback.route.teamLabel")}
                     placeholder={t("feedback.route.placeholder")}
                     aria-invalid={error ? true : undefined}
-                    className="w-32"
+                    className="w-56"
                 />
                 <Button size="sm" type="submit" disabled={isRouting}>
                     {t("feedback.route.save")}
@@ -81,7 +89,7 @@ function RouteCell({ feedback, isRouting, routeError, onRoute }) {
     );
 }
 
-/** The feedback responses, each one routable to the team that owns the follow-up. */
+/** The feedback responses, each one routable by email to the person in charge of the follow-up. */
 export default function FeedbackTable({ feedback, routingId, routeError, onRoute }) {
     const { t } = useTranslation("visitormanagement");
     const format = useVisitorFormat();

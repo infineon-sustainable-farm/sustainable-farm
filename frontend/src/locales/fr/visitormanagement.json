@@ -264,7 +264,8 @@
     "capacityInvalid": "La capacité doit être un nombre entier d’au moins 1.",
     "dayRequired": "Choisissez un jour.",
     "saveSlot": "Enregistrer le créneau",
-    "createSlot": "Créer le créneau"
+    "createSlot": "Créer le créneau",
+    "completed": "Terminé"
   },
   "feedback": {
     "documentTitle": "Enquête de satisfaction — Gestion des visiteurs",
@@ -307,12 +308,14 @@
     },
     "route": {
       "open": "transmettre",
-      "save": "enregistrer",
+      "save": "envoyer",
       "cancel": "annuler",
-      "teamLabel": "Équipe",
-      "placeholder": "p. ex. Ventes",
-      "required": "L’équipe est obligatoire.",
-      "tooLong": "L’équipe ne doit pas dépasser {{max}} caractères."
+      "teamLabel": "E-mail du responsable",
+      "placeholder": "p. ex. ventes@farm.demo",
+      "required": "Une adresse e-mail est obligatoire.",
+      "tooLong": "L’adresse ne doit pas dépasser {{max}} caractères.",
+      "invalid": "Saisissez une adresse e-mail valide.",
+      "sendFailed": "L’e-mail n’a pas pu être envoyé. Le feedback n’est pas transmis ; réessayez."
     },
     "send": {
       "title": "Envoyer l’enquête",

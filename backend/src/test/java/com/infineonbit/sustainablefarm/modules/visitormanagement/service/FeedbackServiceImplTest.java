@@ -1,6 +1,7 @@
 package com.infineonbit.sustainablefarm.modules.visitormanagement.service;
 
 import com.infineonbit.sustainablefarm.core.exception.BusinessRuleException;
+import com.infineonbit.sustainablefarm.core.notification.NotificationService;
 import com.infineonbit.sustainablefarm.core.exception.ResourceNotFoundException;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.FeedbackRequest;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.dto.FeedbackResponse;
@@ -21,6 +22,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
@@ -29,6 +32,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,6 +48,8 @@ class FeedbackServiceImplTest {
     private SurveySendRepository surveySendRepository;
     @Mock
     private VisitorRepository visitorRepository;
+    @Mock
+    private NotificationService notificationService;
     @InjectMocks
     private FeedbackServiceImpl service;
 
@@ -177,16 +187,34 @@ class FeedbackServiceImplTest {
     }
 
     @Test
-    void routeFeedback_success() {
+    void routeFeedback_emailsTheResponse_thenRecordsTheAddress() {
         Feedback feedback = buildFeedback(4, null);
         when(feedbackRepository.findById(5L)).thenReturn(Optional.of(feedback));
         when(feedbackRepository.save(any(Feedback.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(notificationService.send(anyString(), anyString(), anyString())).thenReturn(true);
 
         RouteFeedbackRequest req = new RouteFeedbackRequest();
-        req.setRoutedTo("Sales (Mariata)");
+        req.setRoutedTo(" marieta@farm.demo ");
         FeedbackResponse response = service.routeFeedback(5L, req);
 
-        assertThat(response.getRoutedTo()).isEqualTo("Sales (Mariata)");
+        verify(notificationService).send(eq("marieta@farm.demo"), contains("4/5"), anyString());
+        assertThat(response.getRoutedTo()).isEqualTo("marieta@farm.demo");
+    }
+
+    @Test
+    void routeFeedback_mailNotSent_isNotRouted() {
+        Feedback feedback = buildFeedback(4, null);
+        when(feedbackRepository.findById(5L)).thenReturn(Optional.of(feedback));
+        when(notificationService.send(anyString(), anyString(), anyString())).thenReturn(false);
+
+        RouteFeedbackRequest req = new RouteFeedbackRequest();
+        req.setRoutedTo("marieta@farm.demo");
+
+        assertThatThrownBy(() -> service.routeFeedback(5L, req))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY));
+        assertThat(feedback.getRoutedTo()).isNull();
+        verify(feedbackRepository, never()).save(any(Feedback.class));
     }
 
     @Test
@@ -194,7 +222,7 @@ class FeedbackServiceImplTest {
         when(feedbackRepository.findById(999L)).thenReturn(Optional.empty());
 
         RouteFeedbackRequest req = new RouteFeedbackRequest();
-        req.setRoutedTo("Team");
+        req.setRoutedTo("team@farm.demo");
 
         assertThatThrownBy(() -> service.routeFeedback(999L, req))
                 .isInstanceOf(ResourceNotFoundException.class);
