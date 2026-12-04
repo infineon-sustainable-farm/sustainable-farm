@@ -17,6 +17,7 @@ import com.infineonbit.sustainablefarm.modules.visitormanagement.entity.Visitor;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.FeedbackRepository;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.SurveySendRepository;
 import com.infineonbit.sustainablefarm.modules.visitormanagement.repository.VisitorRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -39,6 +40,10 @@ public class FeedbackServiceImpl implements FeedbackService {
     private final SurveySendRepository surveySendRepository;
     private final VisitorRepository visitorRepository;
     private final NotificationService notificationService;
+
+    /** Address of the application, for the button of the feedback email (none when blank). */
+    @Value("${app.identity.public-url:}")
+    private String publicUrl;
 
     public FeedbackServiceImpl(FeedbackRepository feedbackRepository,
                                SurveySendRepository surveySendRepository,
@@ -164,7 +169,7 @@ public class FeedbackServiceImpl implements FeedbackService {
         Feedback feedback = getFeedbackEntity(id);
         String to = request.getRoutedTo().trim();
         // The response is emailed first; it is marked as routed only when the mail left.
-        BookingEmailBuilder.MailContent mail = FeedbackEmailBuilder.routed(feedback);
+        BookingEmailBuilder.MailContent mail = FeedbackEmailBuilder.routed(feedback, publicUrl);
         if (!notificationService.send(to, mail.subject(), mail.html())) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "The email could not be sent; the feedback is not routed.");
