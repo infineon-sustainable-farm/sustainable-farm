@@ -260,5 +260,12 @@
       "message": "Votre rôle dans ce module n’ouvre pas cet écran.",
       "home": "Retour à l'accueil du module"
     }
+  },
+  "datePicker": {
+    "open": "Choisir une date",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "today": "Aujourd'hui",
+    "clear": "Effacer"
   }
 }
