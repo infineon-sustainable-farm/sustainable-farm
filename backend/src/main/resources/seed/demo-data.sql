@@ -901,14 +901,15 @@ INSERT INTO agri_activity (created_at, updated_at, name, description, price_amou
     (now(), now(), 'Mango drying workshop', 'Wash, cut and dry mango slices with the processing team', 7500, 'XOF', 12, 90, true),
     (now(), now(), 'School discovery morning', 'Half-day program for school classes', 1500, 'XOF', 40, 180, true);
 
--- Two slots a day from Monday of this week to Saturday of next week; the past ones are completed.
+-- Two slots a day, the farm's own hours (9-11 and 14-16, as the scheduling grid), from Monday of
+-- this week to Saturday of next week; the past ones are completed.
 INSERT INTO time_slot (created_at, updated_at, slot_date, start_time, end_time, max_capacity, status, guide_id)
 SELECT now(), now(), d::date, s.start_at, s.end_at, 20, CASE WHEN d::date < CURRENT_DATE THEN 'COMPLETED' ELSE 'AVAILABLE' END,
        st.id
 FROM generate_series(date_trunc('week', CURRENT_DATE), date_trunc('week', CURRENT_DATE) + INTERVAL '12 days',
                      INTERVAL '1 day') AS d
 CROSS JOIN (VALUES (time '09:00', time '11:00', 'aida@farm.demo'),
-                   (time '15:00', time '17:00', 'christelle@farm.demo')) AS s (start_at, end_at, guide)
+                   (time '14:00', time '16:00', 'christelle@farm.demo')) AS s (start_at, end_at, guide)
 JOIN person p ON p.email = s.guide
 JOIN staff st ON st.person_id = p.id
 WHERE EXTRACT(ISODOW FROM d) <> 7;
@@ -927,9 +928,9 @@ SELECT now(), now(), v.id, a.id, ts.id, b.people, a.price_amount * b.people, 'XO
        CASE WHEN b.status IN ('CONFIRMED', 'COMPLETED') THEN now() - INTERVAL '2 days' END
 FROM (VALUES
     ('Julia Becker',                 'Farm tour',                 -2, time '09:00',  2, 'COMPLETED', 'PAID',     'ORANGE_MONEY'),
-    ('Women group of Beregadougou',  'Mango drying workshop',      1, time '15:00', 12, 'CONFIRMED', 'PAID',     'CASH'),
+    ('Women group of Beregadougou',  'Mango drying workshop',      1, time '14:00', 12, 'CONFIRMED', 'PAID',     'CASH'),
     ('Ecole primaire de Tengrela',   'School discovery morning',   2, time '09:00', 32, 'CONFIRMED', 'UNPAID',   NULL),
-    ('Julia Becker',                 'Mango drying workshop',      4, time '15:00',  2, 'PENDING',   'UNPAID',   NULL),
+    ('Julia Becker',                 'Mango drying workshop',      4, time '14:00',  2, 'PENDING',   'UNPAID',   NULL),
     ('Lycee provincial de Banfora',  'Farm tour',                  6, time '09:00', 20, 'CANCELLED', 'REFUNDED', 'MOOV_MONEY')
 ) AS b (visitor, activity, day_offset, start_at, people, status, payment, method)
 JOIN visitor v ON v.full_name = b.visitor
@@ -950,7 +951,7 @@ SELECT now(), now(), v.id, ts.id, NULL, r.purpose, r.prospect, r.status
 FROM (VALUES
     ('Hanse Trockenfrucht delegation', -1, time '09:00', 'PARTNERSHIP', false, 'CHECKED_IN'),
     ('Ecole primaire de Tengrela',      2, time '09:00', 'EDUCATION',   false, 'CONFIRMED'),
-    ('Women group of Beregadougou',     5, time '15:00', 'PURCHASE',    true,  'PENDING')
+    ('Women group of Beregadougou',     5, time '14:00', 'PURCHASE',    true,  'PENDING')
 ) AS r (visitor, day_offset, start_at, purpose, prospect, status)
 JOIN visitor v ON v.full_name = r.visitor
 JOIN time_slot ts ON ts.start_time = r.start_at
