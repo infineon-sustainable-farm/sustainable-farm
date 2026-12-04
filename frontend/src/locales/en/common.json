@@ -260,5 +260,12 @@
       "message": "Your role in this module does not open this screen.",
       "home": "Back to the module home"
     }
+  },
+  "datePicker": {
+    "open": "Choose a date",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "clear": "Clear"
   }
 }
