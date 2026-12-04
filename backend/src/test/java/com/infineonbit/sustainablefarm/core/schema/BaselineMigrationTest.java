@@ -100,7 +100,7 @@ class BaselineMigrationTest {
     @Test
     void theReferenceDataAndTheDevSeedsAreLoaded() {
         for (String table : List.of("variety_reference", "person", "farm", "block", "zone", "water_sources",
-                "energy_component", "equipment", "batch", "time_slot", "health_issue_reference")) {
+                "energy_component", "equipment", "batch", "visitor", "health_issue_reference")) {
             Integer rows = jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
             assertThat(rows).as("rows in %s", table).isPositive();
         }
